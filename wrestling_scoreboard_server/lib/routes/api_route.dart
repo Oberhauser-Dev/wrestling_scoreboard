@@ -37,12 +37,16 @@ class ApiRoute {
       final controller = ShelfController.getControllerFromDataType(dataType)!;
       final typeRoute = '/${controller.tableName}';
       if (controller is OrderableController) {
-        router.restrictedPostOne('$typeRoute/<id|[0-9]+>/reorder', controller.postRequestReorder);
+        router.restrictedPostOne(
+          '$typeRoute/<id|[0-9]+>/reorder',
+          controller.postRequestReorder,
+          controller.writePrivilege,
+        );
       }
-      router.restrictedPost(typeRoute, controller.postRequestSingle);
-      router.restrictedDeleteOne('$typeRoute/<id|[0-9]+>', controller.deleteRequestSingle);
-      router.restrictedGet('${typeRoute}s', controller.getRequestMany);
-      router.restrictedGetOne('$typeRoute/<id|[0-9]+>', controller.getRequestSingle);
+      router.restrictedPost(typeRoute, controller.postRequestSingle, controller.writePrivilege);
+      router.restrictedDeleteOne('$typeRoute/<id|[0-9]+>', controller.deleteRequestSingle, controller.writePrivilege);
+      router.restrictedGet('${typeRoute}s', controller.getRequestMany, controller.readPrivilege);
+      router.restrictedGetOne('$typeRoute/<id|[0-9]+>', controller.getRequestSingle, controller.readPrivilege);
     }
 
     // Generate GET endpoints simple object relations
@@ -62,6 +66,7 @@ class ApiRoute {
             substitutionValues: {'id': id},
             obfuscate: user?.obfuscate ?? true,
           ),
+          controller.readPrivilege,
         );
       });
     });

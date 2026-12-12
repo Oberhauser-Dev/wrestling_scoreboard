@@ -217,5 +217,9 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     }
   }
 
-  UserPrivilege get controllerPrivilege => UserPrivilege.none;
+  /// The minimum privilege to read entities of this controller, also applies to broadcasts.
+  UserPrivilege get readPrivilege => UserPrivilege.none;
+
+  /// The minimum privilege to create, update or delete entities of this controller.
+  UserPrivilege get writePrivilege => UserPrivilege.write;
 }

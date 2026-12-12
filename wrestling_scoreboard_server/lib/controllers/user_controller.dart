@@ -237,5 +237,8 @@ class SecuredUserController extends ShelfController<SecuredUser> {
   }
 
   @override
-  UserPrivilege get controllerPrivilege => UserPrivilege.admin;
+  UserPrivilege get readPrivilege => UserPrivilege.admin;
+
+  @override
+  UserPrivilege get writePrivilege => UserPrivilege.admin;
 }
