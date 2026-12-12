@@ -95,7 +95,7 @@ void unicastUpdateSingle<T extends DataObject>(Future<T> Function(bool obfuscate
   _unicast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     user: user,
-    requiredPrivilege: ShelfController.getControllerFromDataType(T)!.controllerPrivilege,
+    requiredPrivilege: ShelfController.getControllerFromDataType(T)!.readPrivilege,
   );
 }
 
@@ -106,7 +106,7 @@ void broadcastUpdateSingle<T extends DataObject>(
 }) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
-    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
+    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).readPrivilege,
   );
 }
 
@@ -121,7 +121,7 @@ void broadcastUpdateMany<T extends DataObject>(
     (obfuscate) async => jsonEncode(
       manyToJson(await builder(obfuscate), T, CRUD.update, isRaw: false, filterType: filterType, filterId: filterId),
     ),
-    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
+    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).readPrivilege,
   );
 }
 
@@ -142,7 +142,7 @@ void broadcastUpdateManyRaw(
         filterId: filterId,
       ),
     ),
-    requiredPrivilege: ShelfController.getControllerFromDataType(dataType)!.controllerPrivilege,
+    requiredPrivilege: ShelfController.getControllerFromDataType(dataType)!.readPrivilege,
   );
 }
 
@@ -362,14 +362,13 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
   }
 }
 
-/// Modifying an entity requires write privileges, or even higher ones, if the entity itself is restricted (e.g. users).
 void _checkWritePrivilege(
   ShelfController controller,
   UserPrivilege privilege, {
   required CRUD operation,
   required int? id,
 }) {
-  if (privilege < UserPrivilege.write || privilege < controller.controllerPrivilege) {
+  if (privilege < controller.writePrivilege) {
     throw Exception('Not allowed to perform ${operation.name} operation on ${controller.tableName}/$id');
   }
 }
@@ -390,7 +389,7 @@ Future<int> handleSingle<T extends DataObject>({
       return jsonEncode(
         singleToJson(obfuscate ? await controller.getSingle(single.id!, obfuscate: true) : single, T, operation),
       );
-    }, requiredPrivilege: controller.controllerPrivilege);
+    }, requiredPrivilege: controller.readPrivilege);
   } else if (operation == CRUD.create) {
     single = single.copyWithId(await controller.createSingle(single)) as T;
   } else if (operation == CRUD.delete) {
@@ -432,7 +431,7 @@ Future<int> handleSingleRaw<T extends DataObject>({
       return jsonEncode(
         singleToJson(obfuscate ? await controller.getSingleRaw(single['id'], obfuscate: true) : single, T, operation),
       );
-    }, requiredPrivilege: controller.controllerPrivilege);
+    }, requiredPrivilege: controller.readPrivilege);
   } else if (operation == CRUD.create) {
     single['id'] = await controller.createSingleRaw(single);
   } else if (operation == CRUD.delete) {
