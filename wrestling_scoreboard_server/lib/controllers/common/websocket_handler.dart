@@ -364,18 +364,28 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
   }
 }
 
+/// Modifying an entity requires write privileges, or even higher ones, if the entity itself is restricted (e.g. users).
+void _checkWritePrivilege(
+  ShelfController controller,
+  UserPrivilege privilege, {
+  required CRUD operation,
+  required int? id,
+}) {
+  if (privilege < UserPrivilege.write || privilege < controller.controllerPrivilege) {
+    throw Exception('Not allowed to perform ${operation.name} operation on ${controller.tableName}/$id');
+  }
+}
+
 Future<int> handleSingle<T extends DataObject>({
   required CRUD operation,
   required T single,
   UserPrivilege privilege = UserPrivilege.write,
 }) async {
   _logger.fine('${operation.name.toUpperCase()} ${single.tableName}/${single.id}');
-  final controller = ShelfController.getControllerFromDataType(T);
+  final controller = ShelfController.getControllerFromDataType(T)!;
+  if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single.id);
   if (operation == CRUD.update) {
-    if (privilege < UserPrivilege.write) {
-      throw Exception('Not allowed to perform update operation on ${single.tableName}/${single.id}');
-    }
-    await controller!.updateSingle(single);
+    await controller.updateSingle(single);
     _broadcast((obfuscate) async {
       // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
       return jsonEncode(
@@ -383,15 +393,9 @@ Future<int> handleSingle<T extends DataObject>({
       );
     }, requiredPrivilege: controller.controllerPrivilege);
   } else if (operation == CRUD.create) {
-    if (privilege < UserPrivilege.write) {
-      throw Exception('Not allowed to perform create operation on ${single.tableName}/${single.id}');
-    }
-    single = single.copyWithId(await controller!.createSingle(single)) as T;
+    single = single.copyWithId(await controller.createSingle(single)) as T;
   } else if (operation == CRUD.delete) {
-    if (privilege < UserPrivilege.write) {
-      throw Exception('Not allowed to perform delete operation on ${single.tableName}/${single.id}');
-    }
-    await controller!.deleteSingle(single.id!);
+    await controller.deleteSingle(single.id!);
   }
   if (operation == CRUD.create || operation == CRUD.delete) {
     // Update doesn't need to update filtered lists, as it should already be listened to the object itself, which gets an update event
@@ -412,12 +416,10 @@ Future<int> handleSingleRaw<T extends DataObject>({
   UserPrivilege privilege = UserPrivilege.write,
 }) async {
   _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}/${single['id']}');
-  final controller = ShelfController.getControllerFromDataType(T);
+  final controller = ShelfController.getControllerFromDataType(T)!;
+  if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single['id']);
   if (operation == CRUD.update) {
-    if (privilege < UserPrivilege.write) {
-      throw Exception('Not allowed to perform update operation on ${getTableNameFromType(T)}/${single['id']}');
-    }
-    await controller!.updateSingleRaw(single);
+    await controller.updateSingleRaw(single);
     _broadcast((obfuscate) async {
       // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
       return jsonEncode(
@@ -425,15 +427,9 @@ Future<int> handleSingleRaw<T extends DataObject>({
       );
     }, requiredPrivilege: controller.controllerPrivilege);
   } else if (operation == CRUD.create) {
-    if (privilege < UserPrivilege.write) {
-      throw Exception('Not allowed to perform create operation on ${getTableNameFromType(T)}/${single['id']}');
-    }
-    single['id'] = await controller!.createSingleRaw(single);
+    single['id'] = await controller.createSingleRaw(single);
   } else if (operation == CRUD.delete) {
-    if (privilege < UserPrivilege.write) {
-      throw Exception('Not allowed to perform delete operation on ${getTableNameFromType(T)}/${single['id']}');
-    }
-    await controller!.deleteSingle(single['id']);
+    await controller.deleteSingle(single['id']);
   }
   if (operation == CRUD.create || operation == CRUD.delete) {
     // Update doesn't need to update filtered lists, as it should already be listened to the object itself, which gets an update event
