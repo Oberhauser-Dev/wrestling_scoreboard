@@ -209,7 +209,7 @@ abstract class EntityController<T extends DataObject> {
     int? filterId,
     List<T> Function(List<T> previous)? modify,
   }) async {
-    final conditions = ['${directDataObjectRelations[T]![filterType]!.first} = @fid'];
+    final conditions = ['${directDataObjectRelations[T]![filterType]!.first.foreignKey} = @fid'];
     final substitutionValues = {'fid': filterId};
     final previous = await getMany(conditions: conditions, substitutionValues: substitutionValues, obfuscate: false);
     if (modify != null) dataObjects = modify(previous);

@@ -29,7 +29,7 @@ mixin OrderableController<T extends PosOrderable> on ShelfController<T> {
 
     final indexedFilter = Iterable<int>.generate(filterTypes.length);
     final conditions = indexedFilter
-        .map((i) => '${directDataObjectRelations[T]![filterTypes[i]]!.first} = @fid$i')
+        .map((i) => '${directDataObjectRelations[T]![filterTypes[i]]!.first.foreignKey} = @fid$i')
         .toList();
     await _reorder(
       conditions: conditions,
@@ -42,7 +42,7 @@ mixin OrderableController<T extends PosOrderable> on ShelfController<T> {
     for (final i in indexedFilter) {
       broadcastUpdateMany<T>(
         (obfuscate) async => await getMany(
-          conditions: ['${directDataObjectRelations[T]![filterTypes[i]]!.first} = @fid'],
+          conditions: ['${directDataObjectRelations[T]![filterTypes[i]]!.first.foreignKey} = @fid'],
           substitutionValues: {'fid': filterIds[i]},
           obfuscate: obfuscate,
         ),
@@ -70,8 +70,8 @@ WITH renumbered AS (
     ROW_NUMBER() OVER (ORDER BY ${orderByStmt == null ? '' : '$orderByStmt, '}ot.pos, t.pos) - 1 AS new_pos
   FROM $tableName AS t
   JOIN $orderTable AS ot
-    ON t.${directDataObjectRelations[T]![orderType]!.first} = ot.id
-  WHERE t.${directDataObjectRelations[T]![filterType]!.first} = @fid
+    ON t.${directDataObjectRelations[T]![orderType]!.first.foreignKey} = ot.id
+  WHERE t.${directDataObjectRelations[T]![filterType]!.first.foreignKey} = @fid
 )
 UPDATE $tableName AS tgt
 SET pos = rn.new_pos
@@ -82,7 +82,7 @@ WHERE tgt.id = rn.id;
 
     broadcastUpdateMany<T>(
       (obfuscate) async => await getMany(
-        conditions: ['${directDataObjectRelations[T]![filterType]!.first} = @fid'],
+        conditions: ['${directDataObjectRelations[T]![filterType]!.first.foreignKey} = @fid'],
         substitutionValues: {'fid': filterId},
         obfuscate: obfuscate,
       ),

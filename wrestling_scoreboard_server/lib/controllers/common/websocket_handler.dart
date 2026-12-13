@@ -192,9 +192,9 @@ void _broadcastUpdateManyRawInListOfFilter(
 /// Update filtered lists (often the list they are contained in).
 /// Currently do not update list of all entities, as it should only be used in dependant cases.
 void broadcastDependants<T extends DataObject>(T single) async {
-  directDataObjectRelations[T]?.forEach((propertyType, properties) {
-    for (final property in properties) {
-      _broadcastUpdateManyInListOfFilter(single, filterType: propertyType, propertyTableRef: property);
+  directDataObjectRelations[T]?.forEach((propertyType, relations) {
+    for (final relation in relations.where((relation) => relation.isListed)) {
+      _broadcastUpdateManyInListOfFilter(single, filterType: propertyType, propertyTableRef: relation.foreignKey);
     }
   });
 
@@ -289,9 +289,9 @@ void broadcastDependants<T extends DataObject>(T single) async {
 }
 
 void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) async {
-  directDataObjectRelations[T]?.forEach((propertyType, properties) {
-    for (final property in properties) {
-      _broadcastUpdateManyRawInListOfFilter(T, single, propertyType, property, const []);
+  directDataObjectRelations[T]?.forEach((propertyType, relations) {
+    for (final relation in relations.where((relation) => relation.isListed)) {
+      _broadcastUpdateManyRawInListOfFilter(T, single, propertyType, relation.foreignKey, const []);
     }
   });
 
