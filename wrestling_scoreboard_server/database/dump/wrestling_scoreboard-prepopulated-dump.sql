@@ -2241,7 +2241,7 @@ COPY public.membership (id, person_id, club_id, no, org_sync_id, organization_id
 --
 
 COPY public.migration (semver, min_client_version) FROM stdin;
-0.3.16	0.3.15
+0.3.17-pre.1	0.3.15
 \.
 
 
@@ -3360,6 +3360,14 @@ ALTER TABLE ONLY public.competition_lineup_membership
 
 
 --
+-- Name: competition competition_organization_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.competition
+    ADD CONSTRAINT competition_organization_id_fk FOREIGN KEY (organization_id) REFERENCES public.organization(id);
+
+
+--
 -- Name: competition_participation competition_participation_competition_lineup_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
 --
 
@@ -3717,6 +3725,14 @@ ALTER TABLE ONLY public.team_match
 
 ALTER TABLE ONLY public.team_match
     ADD CONSTRAINT team_match_lineup_id_fk_2 FOREIGN KEY (guest_id) REFERENCES public.team_lineup(id);
+
+
+--
+-- Name: team_match team_match_organization_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.team_match
+    ADD CONSTRAINT team_match_organization_id_fk FOREIGN KEY (organization_id) REFERENCES public.organization(id);
 
 
 --
