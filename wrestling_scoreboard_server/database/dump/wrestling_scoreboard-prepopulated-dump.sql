@@ -2241,7 +2241,7 @@ COPY public.membership (id, person_id, club_id, no, org_sync_id, organization_id
 --
 
 COPY public.migration (semver, min_client_version) FROM stdin;
-0.3.17-pre.3	0.3.15
+0.3.17-pre.4	0.3.15
 \.
 
 
@@ -3174,10 +3174,248 @@ ALTER TABLE ONLY public.wrestling_event
 
 
 --
+-- Name: age_category_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX age_category_organization_id_index ON public.age_category USING btree (organization_id);
+
+
+--
+-- Name: athlete_bout_state_membership_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX athlete_bout_state_membership_id_index ON public.athlete_bout_state USING btree (membership_id);
+
+
+--
+-- Name: bout_action_bout_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX bout_action_bout_id_index ON public.bout_action USING btree (bout_id);
+
+
+--
+-- Name: bout_blue_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX bout_blue_id_index ON public.bout USING btree (blue_id);
+
+
+--
 -- Name: bout_config_id_uindex; Type: INDEX; Schema: public; Owner: wrestling
 --
 
 CREATE UNIQUE INDEX bout_config_id_uindex ON public.bout_config USING btree (id);
+
+
+--
+-- Name: bout_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX bout_organization_id_index ON public.bout USING btree (organization_id);
+
+
+--
+-- Name: bout_red_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX bout_red_id_index ON public.bout USING btree (red_id);
+
+
+--
+-- Name: bout_result_rule_bout_config_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX bout_result_rule_bout_config_id_index ON public.bout_result_rule USING btree (bout_config_id);
+
+
+--
+-- Name: club_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX club_organization_id_index ON public.club USING btree (organization_id);
+
+
+--
+-- Name: competition_age_category_age_category_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_age_category_age_category_id_index ON public.competition_age_category USING btree (age_category_id);
+
+
+--
+-- Name: competition_age_category_competition_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_age_category_competition_id_index ON public.competition_age_category USING btree (competition_id);
+
+
+--
+-- Name: competition_bout_bout_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_bout_bout_id_index ON public.competition_bout USING btree (bout_id);
+
+
+--
+-- Name: competition_bout_competition_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_bout_competition_id_index ON public.competition_bout USING btree (competition_id);
+
+
+--
+-- Name: competition_bout_config_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_bout_config_id_index ON public.competition USING btree (bout_config_id);
+
+
+--
+-- Name: competition_bout_weight_category_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_bout_weight_category_id_index ON public.competition_bout USING btree (weight_category_id);
+
+
+--
+-- Name: competition_lineup_club_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_lineup_club_id_index ON public.competition_lineup USING btree (club_id);
+
+
+--
+-- Name: competition_lineup_competition_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_lineup_competition_id_index ON public.competition_lineup USING btree (competition_id);
+
+
+--
+-- Name: competition_lineup_membership_membership_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_lineup_membership_membership_id_index ON public.competition_lineup_membership USING btree (membership_id);
+
+
+--
+-- Name: competition_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_organization_id_index ON public.competition USING btree (organization_id);
+
+
+--
+-- Name: competition_participation_competition_lineup_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_participation_competition_lineup_id_index ON public.competition_participation USING btree (competition_lineup_id);
+
+
+--
+-- Name: competition_participation_membership_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_participation_membership_id_index ON public.competition_participation USING btree (membership_id);
+
+
+--
+-- Name: competition_participation_weight_category_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_participation_weight_category_id_index ON public.competition_participation USING btree (weight_category_id);
+
+
+--
+-- Name: competition_person_competition_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_person_competition_id_index ON public.competition_person USING btree (competition_id);
+
+
+--
+-- Name: competition_person_person_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_person_person_id_index ON public.competition_person USING btree (person_id);
+
+
+--
+-- Name: competition_system_affiliation_competition_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_system_affiliation_competition_id_index ON public.competition_system_affiliation USING btree (competition_id);
+
+
+--
+-- Name: competition_system_phase_system_affiliation_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_system_phase_system_affiliation_id_index ON public.competition_system_phase USING btree (competition_system_affiliation_id);
+
+
+--
+-- Name: competition_weight_category_competition_age_category_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_weight_category_competition_age_category_id_index ON public.competition_weight_category USING btree (competition_age_category_id);
+
+
+--
+-- Name: competition_weight_category_competition_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_weight_category_competition_id_index ON public.competition_weight_category USING btree (competition_id);
+
+
+--
+-- Name: competition_weight_category_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_weight_category_organization_id_index ON public.competition_weight_category USING btree (organization_id);
+
+
+--
+-- Name: competition_weight_category_system_affiliation_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_weight_category_system_affiliation_id_index ON public.competition_weight_category USING btree (competition_system_affiliation_id);
+
+
+--
+-- Name: competition_weight_category_weight_class_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX competition_weight_category_weight_class_id_index ON public.competition_weight_category USING btree (weight_class_id);
+
+
+--
+-- Name: division_bout_config_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX division_bout_config_id_index ON public.division USING btree (bout_config_id);
+
+
+--
+-- Name: division_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX division_organization_id_index ON public.division USING btree (organization_id);
+
+
+--
+-- Name: division_parent_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX division_parent_id_index ON public.division USING btree (parent_id);
+
+
+--
+-- Name: division_weight_class_division_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX division_weight_class_division_id_index ON public.division_weight_class USING btree (division_id);
 
 
 --
@@ -3188,10 +3426,38 @@ CREATE UNIQUE INDEX division_weight_class_id_uindex ON public.division_weight_cl
 
 
 --
+-- Name: division_weight_class_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX division_weight_class_organization_id_index ON public.division_weight_class USING btree (organization_id);
+
+
+--
+-- Name: division_weight_class_weight_class_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX division_weight_class_weight_class_id_index ON public.division_weight_class USING btree (weight_class_id);
+
+
+--
 -- Name: event_person_id_uindex; Type: INDEX; Schema: public; Owner: wrestling
 --
 
 CREATE UNIQUE INDEX event_person_id_uindex ON public.competition_person USING btree (id);
+
+
+--
+-- Name: league_division_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX league_division_id_index ON public.league USING btree (division_id);
+
+
+--
+-- Name: league_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX league_organization_id_index ON public.league USING btree (organization_id);
 
 
 --
@@ -3202,6 +3468,13 @@ CREATE UNIQUE INDEX league_team_participation_id_uindex ON public.league_team_pa
 
 
 --
+-- Name: league_team_participation_team_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX league_team_participation_team_id_index ON public.league_team_participation USING btree (team_id);
+
+
+--
 -- Name: league_weight_class_id_uindex; Type: INDEX; Schema: public; Owner: wrestling
 --
 
@@ -3209,10 +3482,185 @@ CREATE UNIQUE INDEX league_weight_class_id_uindex ON public.league_weight_class 
 
 
 --
+-- Name: league_weight_class_league_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX league_weight_class_league_id_index ON public.league_weight_class USING btree (league_id);
+
+
+--
+-- Name: league_weight_class_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX league_weight_class_organization_id_index ON public.league_weight_class USING btree (organization_id);
+
+
+--
+-- Name: league_weight_class_weight_class_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX league_weight_class_weight_class_id_index ON public.league_weight_class USING btree (weight_class_id);
+
+
+--
+-- Name: membership_club_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX membership_club_id_index ON public.membership USING btree (club_id);
+
+
+--
+-- Name: membership_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX membership_organization_id_index ON public.membership USING btree (organization_id);
+
+
+--
+-- Name: organization_parent_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX organization_parent_id_index ON public.organization USING btree (parent_id);
+
+
+--
+-- Name: person_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX person_organization_id_index ON public.person USING btree (organization_id);
+
+
+--
+-- Name: secured_user_person_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX secured_user_person_id_index ON public.secured_user USING btree (person_id);
+
+
+--
+-- Name: team_club_affiliation_club_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_club_affiliation_club_id_index ON public.team_club_affiliation USING btree (club_id);
+
+
+--
+-- Name: team_lineup_membership_membership_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_lineup_membership_membership_id_index ON public.team_lineup_membership USING btree (membership_id);
+
+
+--
+-- Name: team_lineup_participation_membership_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_lineup_participation_membership_id_index ON public.team_lineup_participation USING btree (membership_id);
+
+
+--
+-- Name: team_lineup_participation_weight_class_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_lineup_participation_weight_class_id_index ON public.team_lineup_participation USING btree (weight_class_id);
+
+
+--
+-- Name: team_lineup_team_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_lineup_team_id_index ON public.team_lineup USING btree (team_id);
+
+
+--
+-- Name: team_match_bout_bout_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_bout_bout_id_index ON public.team_match_bout USING btree (bout_id);
+
+
+--
 -- Name: team_match_bout_id_uindex; Type: INDEX; Schema: public; Owner: wrestling
 --
 
 CREATE UNIQUE INDEX team_match_bout_id_uindex ON public.team_match_bout USING btree (id);
+
+
+--
+-- Name: team_match_bout_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_bout_organization_id_index ON public.team_match_bout USING btree (organization_id);
+
+
+--
+-- Name: team_match_bout_team_match_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_bout_team_match_id_index ON public.team_match_bout USING btree (team_match_id);
+
+
+--
+-- Name: team_match_bout_weight_class_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_bout_weight_class_id_index ON public.team_match_bout USING btree (weight_class_id);
+
+
+--
+-- Name: team_match_guest_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_guest_id_index ON public.team_match USING btree (guest_id);
+
+
+--
+-- Name: team_match_home_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_home_id_index ON public.team_match USING btree (home_id);
+
+
+--
+-- Name: team_match_league_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_league_id_index ON public.team_match USING btree (league_id);
+
+
+--
+-- Name: team_match_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_organization_id_index ON public.team_match USING btree (organization_id);
+
+
+--
+-- Name: team_match_person_person_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_person_person_id_index ON public.team_match_person USING btree (person_id);
+
+
+--
+-- Name: team_match_person_team_match_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_match_person_team_match_id_index ON public.team_match_person USING btree (team_match_id);
+
+
+--
+-- Name: team_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX team_organization_id_index ON public.team USING btree (organization_id);
+
+
+--
+-- Name: wrestling_event_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX wrestling_event_organization_id_index ON public.wrestling_event USING btree (organization_id);
 
 
 --
