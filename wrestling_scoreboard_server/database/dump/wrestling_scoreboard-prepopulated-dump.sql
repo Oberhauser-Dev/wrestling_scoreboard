@@ -2241,7 +2241,7 @@ COPY public.membership (id, person_id, club_id, no, org_sync_id, organization_id
 --
 
 COPY public.migration (semver, min_client_version) FROM stdin;
-0.3.17-pre.2	0.3.15
+0.3.17-pre.3	0.3.15
 \.
 
 
@@ -3252,7 +3252,7 @@ ALTER TABLE ONLY public.bout
 --
 
 ALTER TABLE ONLY public.bout
-    ADD CONSTRAINT bout_participant_state_id_fk FOREIGN KEY (red_id) REFERENCES public.athlete_bout_state(id) ON DELETE CASCADE;
+    ADD CONSTRAINT bout_participant_state_id_fk FOREIGN KEY (red_id) REFERENCES public.athlete_bout_state(id) ON DELETE SET NULL;
 
 
 --
@@ -3260,7 +3260,7 @@ ALTER TABLE ONLY public.bout
 --
 
 ALTER TABLE ONLY public.bout
-    ADD CONSTRAINT bout_participant_state_id_fk_2 FOREIGN KEY (blue_id) REFERENCES public.athlete_bout_state(id) ON DELETE CASCADE;
+    ADD CONSTRAINT bout_participant_state_id_fk_2 FOREIGN KEY (blue_id) REFERENCES public.athlete_bout_state(id) ON DELETE SET NULL;
 
 
 --

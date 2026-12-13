@@ -110,6 +110,18 @@ void main() {
       expect(await getIds(AthleteBoutState), containsAll([newStateId, bout.b!.id]));
     });
 
+    test('Bouts are kept without the athlete, if the membership is deleted', () async {
+      final bout = mockedData.tmb1.bout;
+      final matchBoutIds = await getIds(TeamMatchBout);
+      expect((await delete(Membership, bout.r!.membership.id!)).statusCode, 200);
+
+      expect(await getIds(TeamMatchBout), matchBoutIds);
+      expect(await getIds(AthleteBoutState), isNot(contains(bout.r!.id)));
+      final raw = await ShelfController.getControllerFromDataType(Bout)!.getSingleRaw(bout.id!, obfuscate: false);
+      expect([raw['red_id'], raw['blue_id']], [null, bout.b!.id]);
+      expect(raw['bout_result'], bout.result?.name);
+    });
+
     test('Weight class is only deleted, if it is not used anymore', () async {
       final matchBoutIds = await getIds(TeamMatchBout);
       expect((await delete(LeagueWeightClass, mockedData.leagueWc57.id!)).statusCode, 200);

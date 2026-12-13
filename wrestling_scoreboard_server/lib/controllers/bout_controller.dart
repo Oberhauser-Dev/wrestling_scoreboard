@@ -31,7 +31,7 @@ class BoutController extends ShelfController<Bout> with OrganizationalController
     // Raw data may only contain some of the columns, the others keep their value.
     final stateIds = stateColumns.map((column) => (data.containsKey(column) ? data : previous)[column] as int?);
     for (final stateId in previousStateIds.difference(stateIds.toSet())) {
-      // A state is expected to belong to a single bout only, as deleting it also deletes the bouts using it.
+      // A state is expected to belong to a single bout only, as deleting it removes it from all bouts.
       await AthleteBoutStateController().deleteSingle(stateId);
     }
     return id;
