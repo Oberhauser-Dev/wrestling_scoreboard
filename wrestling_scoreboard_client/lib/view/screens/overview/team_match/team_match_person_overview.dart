@@ -39,6 +39,7 @@ class TeamMatchPersonOverview extends ConsumerWidget {
         final description = InfoWidget(
           obj: teamMatchPerson,
           editPage: TeamMatchPersonEdit(
+            initialTeamMatch: teamMatchPerson.teamMatch,
             initialOrganization: teamMatchPerson.teamMatch.organization!,
             teamMatchPerson: teamMatchPerson,
           ),

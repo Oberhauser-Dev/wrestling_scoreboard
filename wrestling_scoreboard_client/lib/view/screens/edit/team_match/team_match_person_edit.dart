@@ -6,17 +6,18 @@ import 'package:wrestling_scoreboard_client/localization/team_match.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/edit.dart';
+import 'package:wrestling_scoreboard_client/view/widgets/grouped_list.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 
 class TeamMatchPersonEdit extends ConsumerStatefulWidget {
   final TeamMatchPerson? teamMatchPerson;
-  final TeamMatch? initialTeamMatch;
+  final TeamMatch initialTeamMatch;
   final Organization initialOrganization;
   final Person? initialPerson;
 
   const TeamMatchPersonEdit({
     this.teamMatchPerson,
-    this.initialTeamMatch,
+    required this.initialTeamMatch,
     this.initialPerson,
     required this.initialOrganization,
     super.key,
@@ -29,9 +30,8 @@ class TeamMatchPersonEdit extends ConsumerStatefulWidget {
 class TeamMatchPersonEditState extends ConsumerState<TeamMatchPersonEdit> {
   final _formKey = GlobalKey<FormState>();
 
-  Iterable<TeamMatch>? _availableTeamMatchs;
   Iterable<Person>? _availablePersons;
-  TeamMatch? _teamMatch;
+  late final TeamMatch _teamMatch;
   Person? _person;
   late PersonRole? _personRole;
 
@@ -68,25 +68,8 @@ class TeamMatchPersonEditState extends ConsumerState<TeamMatchPersonEdit> {
           },
         ),
       ),
-      ListTile(
-        title: SearchableDropdown<TeamMatch>.stringItems(
-          icon: const Icon(Icons.leaderboard),
-          selectedItem: _teamMatch,
-          label: localizations.match,
-          context: context,
-          allowEmpty: false,
-          onSaved: (TeamMatch? value) => setState(() {
-            _teamMatch = value;
-          }),
-          itemAsString: (u) => u.localize(context),
-          asyncItems: (String filter) async {
-            _availableTeamMatchs ??= await (await ref.read(
-              dataManagerProvider,
-            )).readMany<TeamMatch, Organization>(filterObject: widget.initialOrganization);
-            return _availableTeamMatchs!.toList();
-          },
-        ),
-      ),
+      // The form is always opened for a certain match.
+      ContentItem.icon(iconData: Icons.leaderboard, title: _teamMatch.localize(context), subtitle: localizations.match),
       ListTile(
         leading: const Icon(Icons.label),
         title: SimpleDropdown<PersonRole>(
@@ -114,7 +97,7 @@ class TeamMatchPersonEditState extends ConsumerState<TeamMatchPersonEdit> {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
       await (await ref.read(dataManagerProvider)).createOrUpdateSingle(
-        TeamMatchPerson(id: widget.teamMatchPerson?.id, person: _person!, teamMatch: _teamMatch!, role: _personRole!),
+        TeamMatchPerson(id: widget.teamMatchPerson?.id, person: _person!, teamMatch: _teamMatch, role: _personRole!),
       );
       navigator.pop();
     }
