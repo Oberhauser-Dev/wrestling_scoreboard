@@ -154,14 +154,15 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
 
       // Update list of persons for its organization
       broadcastUpdateMany<Person>(
-        (obfuscate) async =>
-            await OrganizationController().getPersons(user?.obfuscate ?? true, keepPerson.organization!.id!),
+        (obfuscate) async => await OrganizationController().getPersons(obfuscate, keepPerson.organization!.id!),
         filterType: Organization,
         filterId: keepPerson.organization!.id,
       );
 
       // Broadcast the updated information
-      broadcastUpdateSingle<Person>((obfuscate) async => keepPerson);
+      broadcastUpdateSingle<Person>(
+        (obfuscate) async => obfuscate ? await getSingle(keepPerson.id!, obfuscate: true) : keepPerson,
+      );
 
       return Response.ok('{"status": "success"}');
     } on FormatException catch (e) {
