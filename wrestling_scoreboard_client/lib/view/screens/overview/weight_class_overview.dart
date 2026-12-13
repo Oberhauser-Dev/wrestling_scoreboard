@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/localization/weight_class.dart';
 import 'package:wrestling_scoreboard_client/localization/wrestling_style.dart';
-import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/common.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/consumer.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/font.dart';
@@ -21,7 +20,7 @@ mixin WeightClassOverview<T extends DataObject> implements AbstractOverview<Weig
     required String classLocale,
     String? details,
     required Widget editPage,
-    required VoidCallback onDelete,
+    required Future<void> Function() onDelete,
     required List<Widget> tiles,
     List<DefaultResponsiveScaffoldActionItem> actions = const [],
     required int dataId,
@@ -37,10 +36,7 @@ mixin WeightClassOverview<T extends DataObject> implements AbstractOverview<Weig
         final description = InfoWidget(
           obj: weightClass,
           editPage: editPage,
-          onDelete: () async {
-            onDelete();
-            (await ref.read(dataManagerProvider)).deleteSingle<WeightClass>(weightClass);
-          },
+          onDelete: onDelete,
           classLocale: classLocale,
           children: [
             ...tiles,

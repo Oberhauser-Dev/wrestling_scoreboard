@@ -5,7 +5,6 @@ import 'package:wrestling_scoreboard_client/localization/bout_utils.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/localization/duration.dart';
 import 'package:wrestling_scoreboard_client/provider/local_preferences_provider.dart';
-import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/utils/duration.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/common.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/membership_overview.dart';
@@ -27,7 +26,7 @@ mixin BoutOverview<T extends DataObject> implements AbstractOverview<Bout, T> {
     required String classLocale,
     String? details,
     required Widget editPage,
-    required VoidCallback onDelete,
+    required Future<void> Function() onDelete,
     required List<Widget> tiles,
     List<DefaultResponsiveScaffoldActionItem> actions = const [],
     required int dataId,
@@ -44,10 +43,7 @@ mixin BoutOverview<T extends DataObject> implements AbstractOverview<Bout, T> {
         final description = InfoWidget(
           obj: bout,
           editPage: editPage,
-          onDelete: () async {
-            onDelete();
-            (await ref.read(dataManagerProvider)).deleteSingle<Bout>(bout);
-          },
+          onDelete: onDelete,
           classLocale: classLocale,
           children: [
             ...tiles,

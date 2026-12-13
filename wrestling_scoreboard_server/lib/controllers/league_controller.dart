@@ -120,8 +120,8 @@ class LeagueController extends ShelfController<League> with OrganizationalContro
         );
       },
       onDeleted: (previous) async {
-        await TeamLineupController().deleteSingle(previous.home.id!);
-        await TeamLineupController().deleteSingle(previous.guest.id!);
+        await TeamLineupController().tryDeleteSingle(previous.home.id!);
+        await TeamLineupController().tryDeleteSingle(previous.guest.id!);
       },
     );
     yield (++step) / totalSteps;

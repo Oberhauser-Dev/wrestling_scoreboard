@@ -108,7 +108,7 @@ mixin OrganizationalController<T extends Organizational> on ShelfController<T> {
         if (onDelete != null) {
           await onDelete(prev);
         }
-        if (await deleteSingle(prev.id!) && onDeleted != null) {
+        if (await tryDeleteSingle(prev.id!) && onDeleted != null) {
           await onDeleted(prev);
         }
       }),

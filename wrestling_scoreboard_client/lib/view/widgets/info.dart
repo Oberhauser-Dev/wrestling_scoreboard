@@ -10,7 +10,7 @@ class InfoWidget extends StatelessWidget {
   final Widget? editPage;
   final List<Widget> children;
   final String classLocale;
-  final VoidCallback? onDelete;
+  final Future<void> Function()? onDelete;
   final List<Widget> actions;
 
   const InfoWidget({
@@ -49,8 +49,9 @@ class InfoWidget extends StatelessWidget {
                       child: Text('${localizations.remove} $classLocale?'),
                     );
                     if (confirmDelete && context.mounted) {
-                      Navigator.of(context).pop();
-                      onDelete!();
+                      // Only leave the page, if the deletion was successful.
+                      await catchAsync(context, onDelete!);
+                      if (context.mounted) Navigator.of(context).pop();
                     }
                   },
                 ),

@@ -109,13 +109,6 @@ class OrganizationController extends ShelfController<Organization> with ImportCo
         );
         return division.copyWith(boutConfig: boutConfig);
       },
-      onDeleted: (previous) async {
-        await BoutResultRuleController().deleteMany(
-          conditions: ['bout_config_id=@id'],
-          substitutionValues: {'id': previous.boutConfig.id},
-        );
-        await BoutConfigController().deleteSingle(previous.boutConfig.id!);
-      },
     );
     yield (++step) / totalSteps;
 
@@ -142,7 +135,6 @@ class OrganizationController extends ShelfController<Organization> with ImportCo
           );
           return current.copyWith(weightClass: weightClass);
         },
-        onDeleted: (toBeDeleted) async => await WeightClassController().deleteSingle(toBeDeleted.weightClass.id!),
       );
 
       final groupedLeagueWeightClasses = leagueWeightClasses.toList().groupListsBy((lwc) => lwc.league);
@@ -161,7 +153,6 @@ class OrganizationController extends ShelfController<Organization> with ImportCo
             );
             return current.copyWith(weightClass: weightClass);
           },
-          onDeleted: (toBeDeleted) async => await WeightClassController().deleteSingle(toBeDeleted.weightClass.id!),
         );
       });
 

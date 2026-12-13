@@ -135,15 +135,9 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
   }
 
   Future<Response> deleteRequestSingle(Request request, User? user, String idStr) async {
-    final id = int.parse(idStr);
-    try {
-      final single = await getSingle(id, obfuscate: false);
-      await handleSingle(operation: CRUD.delete, single: single, privilege: user!.privilege);
-      return Response.ok(jsonEncode(true));
-    } catch (e, st) {
-      _logger.warning('Could not delete single $T ($idStr).', e, st);
-      return Response.ok(jsonEncode(false));
-    }
+    final single = await getSingle(int.parse(idStr), obfuscate: false);
+    await handleSingle(operation: CRUD.delete, single: single, privilege: user!.privilege);
+    return Response.ok(jsonEncode(true));
   }
 
   static ShelfController? getControllerFromDataType(Type t) {

@@ -13,7 +13,7 @@ abstract class AbstractOverview<T extends DataObject, E extends DataObject> {
     required String classLocale,
     String? details,
     required Widget editPage,
-    required VoidCallback onDelete,
+    required Future<void> Function() onDelete,
     required List<Widget> tiles,
     List<DefaultResponsiveScaffoldActionItem> actions = const [],
     required int dataId,
@@ -24,8 +24,6 @@ abstract class AbstractOverview<T extends DataObject, E extends DataObject> {
 }
 
 abstract class AbstractOverviewTab<T extends DataObject> {
-  Future<void> onDelete(BuildContext context, WidgetRef ref, {required T single});
-
   (Tab, Widget) buildTab(BuildContext context, {required T initialData});
 }
 

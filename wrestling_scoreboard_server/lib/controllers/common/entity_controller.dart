@@ -225,7 +225,7 @@ abstract class EntityController<T extends DataObject> {
     _logger.finer(
       'updateOnDiffMany: Update list of data objects <$T>: (updating: ${unchangedDataObjects.length}, creating: ${creatingDataObjects.length}, deleting: ${deletingPrevDataObjects.length})',
     );
-    await Future.wait(deletingPrevDataObjects.map((prev) => deleteSingle(prev.id!)));
+    await Future.wait(deletingPrevDataObjects.map((prev) => tryDeleteSingle(prev.id!)));
     creatingDataObjects = await createManyReturn(creatingDataObjects);
     final newDataObjects = [...unchangedDataObjects, ...creatingDataObjects];
     if (creatingDataObjects.isNotEmpty || deletingPrevDataObjects.isNotEmpty) {
@@ -257,13 +257,46 @@ abstract class EntityController<T extends DataObject> {
     });
   }
 
-  Future<bool> deleteSingle(int id) async {
+  /// Deletes the entity, and also the shared entities it references, if these are not used by others.
+  ///
+  /// Throws a [ConflictException], if the entity is still in use.
+  Future<void> deleteSingle(int id) async {
+    final sharedEntities = await _getSharedEntities(id);
     try {
       await deleteSingleStmt.bind({'id': id}).toList();
-    } on psql.PgException catch (_) {
+    } on psql.ForeignKeyViolationException catch (e) {
+      throw ConflictException('$T with id "$id" cannot be deleted, as it is still used by "${e.tableName}"');
+    }
+    for (final (:type, :id) in sharedEntities) {
+      // The foreign key constraints prevent deleting it, if it is still in use.
+      await ShelfController.getControllerFromDataType(type)!.tryDeleteSingle(id);
+    }
+  }
+
+  /// Returns false instead of throwing, if the entity is still in use.
+  Future<bool> tryDeleteSingle(int id) async {
+    try {
+      await deleteSingle(id);
+      return true;
+    } on ConflictException catch (e) {
+      _logger.fine(e.message);
       return false;
     }
-    return true;
+  }
+
+  /// Returns the referenced entities, which may also be used by others, e.g. the weight class of a league.
+  Future<Iterable<({Type type, int id})>> _getSharedEntities(int id) async {
+    final relations = (directDataObjectRelations[T] ?? const {}).entries.where(
+      (relation) => sharedDataObjectTypes.contains(relation.key),
+    );
+    if (relations.isEmpty) return const [];
+    final many = await getManyRaw(conditions: ['id = @id'], substitutionValues: {'id': id}, obfuscate: false);
+    return [
+      for (final raw in many)
+        for (final MapEntry(key: type, value: typeRelations) in relations)
+          for (final relation in typeRelations)
+            if (raw[relation.foreignKey] case final int id) (type: type, id: id),
+    ];
   }
 
   Future<void> deleteMany({

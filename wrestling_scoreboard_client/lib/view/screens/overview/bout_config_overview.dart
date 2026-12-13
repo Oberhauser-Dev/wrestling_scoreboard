@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wrestling_scoreboard_client/localization/bout_result_rule.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/localization/duration.dart';
-import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/bout_config_edit.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/bout_result_rule_edit.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/bout_result_rule_overview.dart';
@@ -80,10 +78,5 @@ mixin class BoutConfigOverviewTab implements AbstractOverviewTab<BoutConfig> {
       },
     );
     return (Tab(child: HeadingText(localizations.boutConfig)), tabContent);
-  }
-
-  @override
-  Future<void> onDelete(BuildContext context, WidgetRef ref, {required BoutConfig single}) async {
-    await (await ref.read(dataManagerProvider)).deleteSingle<BoutConfig>(single);
   }
 }

@@ -44,10 +44,7 @@ class DivisionOverview extends ConsumerWidget with BoutConfigOverviewTab {
         final description = InfoWidget(
           obj: division,
           editPage: DivisionEdit(division: division),
-          onDelete: () async {
-            await (await ref.read(dataManagerProvider)).deleteSingle<Division>(division);
-            if (context.mounted) await super.onDelete(context, ref, single: division.boutConfig);
-          },
+          onDelete: () async => (await ref.read(dataManagerProvider)).deleteSingle<Division>(division),
           classLocale: localizations.division,
           children: [
             ContentItem.icon(title: division.name, subtitle: localizations.name, iconData: Icons.description),
