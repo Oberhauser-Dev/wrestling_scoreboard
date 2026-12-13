@@ -13,7 +13,7 @@ import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 import 'common.dart';
 
 void main() {
-  group('Relation routes', () {
+  group('Relations', () {
     final mockedData = MockedData();
     late PostgresDb db;
     late HttpServer instance;
@@ -58,6 +58,17 @@ void main() {
           reason: '$type',
         );
       }
+    });
+
+    test('All foreign keys have an index', () async {
+      final rows = await db.connection.execute('''
+        SELECT c.conrelid::regclass::text || '.' || a.attname
+        FROM pg_constraint AS c
+        JOIN pg_attribute AS a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+        WHERE c.contype = 'f' AND c.connamespace = 'public'::regnamespace AND NOT EXISTS (
+          SELECT 1 FROM pg_index AS i WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1]
+        );''');
+      expect(rows.map((row) => row.first), isEmpty);
     });
   });
 }
