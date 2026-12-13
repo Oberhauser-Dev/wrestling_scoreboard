@@ -3,6 +3,7 @@ import 'package:shelf_router/shelf_router.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/club_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/orderable_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_controller.dart';
@@ -46,19 +47,20 @@ class ApiRoute {
 
     // Generate GET endpoints simple object relations
     directDataObjectRelations.forEach((dataObjectType, relationMap) {
+      final controller = ShelfController.getControllerFromDataType(dataObjectType)!;
       relationMap.forEach((propertyType, properties) {
-        for (final property in properties) {
-          router.restrictedGetOne(
-            '/${getTableNameFromType(propertyType)}/<id|[0-9]+>/${getTableNameFromType(dataObjectType)}s',
-            (Request request, User? user, String id) =>
-                ShelfController.getControllerFromDataType(dataObjectType)!.handleGetRequestMany(
-                  isRaw: request.isRaw,
-                  conditions: ['$property = @id'],
-                  substitutionValues: {'id': id},
-                  obfuscate: user?.obfuscate ?? true,
-                ),
-          );
-        }
+        // The path only contains the types, so combine all foreign keys, e.g. the red and the blue athlete of a bout.
+        final conditions = properties.map((property) => '$property = @id').toList();
+        router.restrictedGetOne(
+          '/${getTableNameFromType(propertyType)}/<id|[0-9]+>/${getTableNameFromType(dataObjectType)}s',
+          (Request request, User? user, String id) => controller.handleGetRequestMany(
+            isRaw: request.isRaw,
+            conditions: conditions,
+            conjunction: Conjunction.or,
+            substitutionValues: {'id': id},
+            obfuscate: user?.obfuscate ?? true,
+          ),
+        );
       });
     });
 
