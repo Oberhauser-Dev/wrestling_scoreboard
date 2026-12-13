@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:postgres/postgres.dart' as psql;
 import 'package:test/test.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_common/src/mocked_data.dart';
@@ -47,6 +48,16 @@ void main() {
       final bout = mockedData.getBouts().firstWhere((bout) => bout.r != null && bout.b != null);
       expect(await getIds('athlete_bout_state/${bout.r!.id}/bouts'), {bout.id});
       expect(await getIds('athlete_bout_state/${bout.b!.id}/bouts'), {bout.id});
+    });
+
+    test('Events cannot reference a missing organization', () async {
+      for (final type in [TeamMatch, Competition]) {
+        await expectLater(
+          db.connection.execute('UPDATE ${getTableNameFromType(type)} SET organization_id = 999'),
+          throwsA(isA<psql.ForeignKeyViolationException>()),
+          reason: '$type',
+        );
+      }
     });
   });
 }
