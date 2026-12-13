@@ -13,112 +13,127 @@ const Map<Type, List<String>> dataObjectOrder = {
   CompetitionSystemAffiliation: ['max_contestants'],
 };
 
-const Map<Type, Map<Type, List<String>>> directDataObjectRelations = {
+/// Describes how an entity references a target entity by a single foreign key.
+class DataObjectRelation {
+  /// The column of the entity, which references the target, e.g. `club_id`.
+  final String foreignKey;
+
+  /// Whether the entities can be listed by the target, e.g. all memberships of a club.
+  /// For such lists an endpoint is generated, and they are broadcast on changes.
+  final bool isListed;
+
+  const DataObjectRelation(this.foreignKey, {this.isListed = true});
+}
+
+/// The relations of an entity type to the types it directly references, grouped by the referenced type.
+///
+/// Foreign keys, which are not listed, can be omitted.
+const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations = {
   Bout: {
-    AthleteBoutState: ['red_id', 'blue_id'],
+    AthleteBoutState: [DataObjectRelation('red_id'), DataObjectRelation('blue_id')],
   },
   BoutResultRule: {
-    BoutConfig: ['bout_config_id'],
+    BoutConfig: [DataObjectRelation('bout_config_id')],
   },
   Membership: {
-    Club: ['club_id'],
-    Person: ['person_id'],
+    Club: [DataObjectRelation('club_id')],
+    Person: [DataObjectRelation('person_id')],
   },
   BoutAction: {
-    Bout: ['bout_id'],
+    Bout: [DataObjectRelation('bout_id')],
   },
   Organization: {
-    Organization: ['parent_id'],
+    Organization: [DataObjectRelation('parent_id')],
   },
   Division: {
-    Organization: ['organization_id'],
-    Division: ['parent_id'],
+    Organization: [DataObjectRelation('organization_id')],
+    Division: [DataObjectRelation('parent_id')],
   },
   Club: {
-    Organization: ['organization_id'],
+    Organization: [DataObjectRelation('organization_id')],
   },
   Person: {
-    Organization: ['organization_id'],
+    Organization: [DataObjectRelation('organization_id')],
   },
   AgeCategory: {
-    Organization: ['organization_id'],
+    Organization: [DataObjectRelation('organization_id')],
   },
   Competition: {
-    Organization: ['organization_id'],
+    Organization: [DataObjectRelation('organization_id')],
   },
   League: {
-    Division: ['division_id'],
-    Organization: ['organization_id'],
+    Division: [DataObjectRelation('division_id')],
+    Organization: [DataObjectRelation('organization_id')],
   },
   Team: {
-    Organization: ['organization_id'],
+    Organization: [DataObjectRelation('organization_id')],
   },
   LeagueTeamParticipation: {
-    League: ['league_id'],
-    Team: ['team_id'],
+    League: [DataObjectRelation('league_id')],
+    Team: [DataObjectRelation('team_id')],
   },
   TeamMatch: {
-    League: ['league_id'],
+    League: [DataObjectRelation('league_id')],
   },
   TeamClubAffiliation: {
-    Club: ['club_id'],
-    Team: ['team_id'],
+    Club: [DataObjectRelation('club_id')],
+    Team: [DataObjectRelation('team_id')],
   },
   TeamLineupParticipation: {
-    TeamLineup: ['lineup_id'],
-    Membership: ['membership_id'],
+    TeamLineup: [DataObjectRelation('lineup_id')],
+    Membership: [DataObjectRelation('membership_id')],
   },
   TeamLineupMembership: {
-    TeamLineup: ['lineup_id'],
-    Membership: ['membership_id'],
+    TeamLineup: [DataObjectRelation('lineup_id')],
+    Membership: [DataObjectRelation('membership_id')],
   },
   CompetitionParticipation: {
-    CompetitionLineup: ['competition_lineup_id'],
-    Membership: ['membership_id'],
-    CompetitionWeightCategory: ['weight_category_id'],
+    CompetitionLineup: [DataObjectRelation('competition_lineup_id')],
+    Membership: [DataObjectRelation('membership_id')],
+    CompetitionWeightCategory: [DataObjectRelation('weight_category_id')],
   },
   TeamMatchBout: {
-    TeamMatch: ['team_match_id'],
+    TeamMatch: [DataObjectRelation('team_match_id')],
   },
   TeamMatchPerson: {
-    TeamMatch: ['team_match_id'],
-    Person: ['person_id'],
+    TeamMatch: [DataObjectRelation('team_match_id')],
+    Person: [DataObjectRelation('person_id')],
   },
   CompetitionBout: {
-    Competition: ['competition_id'],
-    CompetitionWeightCategory: ['weight_category_id'],
+    Competition: [DataObjectRelation('competition_id')],
+    CompetitionWeightCategory: [DataObjectRelation('weight_category_id')],
   },
   CompetitionLineup: {
-    Competition: ['competition_id'],
-    Club: ['club_id'],
+    Competition: [DataObjectRelation('competition_id')],
+    Club: [DataObjectRelation('club_id')],
   },
   CompetitionLineupMembership: {
-    CompetitionLineup: ['competition_lineup_id'],
-    Membership: ['membership_id'],
+    CompetitionLineup: [DataObjectRelation('competition_lineup_id')],
+    Membership: [DataObjectRelation('membership_id')],
   },
   CompetitionPerson: {
-    Competition: ['competition_id'],
-    Person: ['person_id'],
+    Competition: [DataObjectRelation('competition_id')],
+    Person: [DataObjectRelation('person_id')],
   },
   CompetitionWeightCategory: {
-    Competition: ['competition_id'],
-    CompetitionAgeCategory: ['competition_age_category_id'],
-    WeightClass: ['weight_class_id'],
+    Competition: [DataObjectRelation('competition_id')],
+    CompetitionAgeCategory: [DataObjectRelation('competition_age_category_id')],
+    WeightClass: [DataObjectRelation('weight_class_id')],
   },
   CompetitionAgeCategory: {
-    Competition: ['competition_id'],
-    AgeCategory: ['age_category_id'],
+    Competition: [DataObjectRelation('competition_id')],
+    AgeCategory: [DataObjectRelation('age_category_id')],
   },
   CompetitionSystemAffiliation: {
-    Competition: ['competition_id'],
+    Competition: [DataObjectRelation('competition_id')],
   },
   CompetitionSystemPhase: {
-    CompetitionSystemAffiliation: ['competition_system_affiliation_id'],
+    CompetitionSystemAffiliation: [DataObjectRelation('competition_system_affiliation_id')],
   },
   DivisionWeightClass: {
-    Division: ['division_id'],
+    Division: [DataObjectRelation('division_id')],
   },
   LeagueWeightClass: {
-    League: ['league_id'],
+    League: [DataObjectRelation('league_id')],
   },
 };

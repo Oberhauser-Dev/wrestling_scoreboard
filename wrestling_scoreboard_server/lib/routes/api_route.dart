@@ -48,9 +48,11 @@ class ApiRoute {
     // Generate GET endpoints simple object relations
     directDataObjectRelations.forEach((dataObjectType, relationMap) {
       final controller = ShelfController.getControllerFromDataType(dataObjectType)!;
-      relationMap.forEach((propertyType, properties) {
+      relationMap.forEach((propertyType, relations) {
+        final listedRelations = relations.where((relation) => relation.isListed);
+        if (listedRelations.isEmpty) return;
         // The path only contains the types, so combine all foreign keys, e.g. the red and the blue athlete of a bout.
-        final conditions = properties.map((property) => '$property = @id').toList();
+        final conditions = listedRelations.map((relation) => '${relation.foreignKey} = @id').toList();
         router.restrictedGetOne(
           '/${getTableNameFromType(propertyType)}/<id|[0-9]+>/${getTableNameFromType(dataObjectType)}s',
           (Request request, User? user, String id) => controller.handleGetRequestMany(
