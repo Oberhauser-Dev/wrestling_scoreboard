@@ -22,7 +22,7 @@ void main() {
       db = PostgresDb();
       await db.open();
       await db.reset();
-      final types = dataTypes.where((t) => ![User, SecuredUser, ScratchBout].contains(t)).toList();
+      final types = dataTypes.where((t) => !ignoredDataTypes.contains(t)).toList();
       for (final dataType in types.reversed) {
         await ShelfController.getControllerFromDataType(dataType)!.createMany(mockedData.getByType(dataType));
       }

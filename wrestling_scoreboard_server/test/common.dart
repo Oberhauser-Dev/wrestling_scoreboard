@@ -2,6 +2,9 @@ import 'package:http/http.dart' as http;
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 
+/// Data types without mocked data, which the tests skip when iterating over all data types.
+const ignoredDataTypes = [User, SecuredUser, ScratchBout];
+
 Future<Map<String, String>> getAuthHeaders(String apiUrl) async {
   final defaultHeaders = {'Content-Type': 'application/json'};
 

@@ -148,9 +148,7 @@ void main() {
         final instance = await server.init();
 
         for (final dataType in dataTypes) {
-          if (dataType == User) continue;
-          if (dataType == SecuredUser) continue;
-          if (dataType == ScratchBout) continue;
+          if (ignoredDataTypes.contains(dataType)) continue;
 
           final tableName = getTableNameFromType(dataType);
           final url = 'http://${instance.address.address}:${instance.port}/api/${tableName}s';
@@ -170,9 +168,7 @@ void main() {
 
         // CREATE and READ
         for (final dataType in dataTypes.reversed) {
-          if (dataType == User) continue;
-          if (dataType == SecuredUser) continue;
-          if (dataType == ScratchBout) continue;
+          if (ignoredDataTypes.contains(dataType)) continue;
 
           final objs = mockedData.getByType(dataType);
           if (objs.isEmpty) throw 'No mocked datatypes provided for $dataType';
@@ -194,9 +190,7 @@ void main() {
 
         // DELETE
         for (final dataType in dataTypes) {
-          if (dataType == User) continue;
-          if (dataType == SecuredUser) continue;
-          if (dataType == ScratchBout) continue;
+          if (ignoredDataTypes.contains(dataType)) continue;
 
           // Following entities should get deleted by its providing entity:
           // e.g. Bout is deleted by TeamMatchBout, or CompetitionBout.
