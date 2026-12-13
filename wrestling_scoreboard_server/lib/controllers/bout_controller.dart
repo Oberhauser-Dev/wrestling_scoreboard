@@ -19,6 +19,24 @@ class BoutController extends ShelfController<Bout> with OrganizationalController
 
   BoutController._internal() : super();
 
+  /// Also deletes the states of athletes, which do not participate in the bout anymore.
+  /// Typed updates are covered as well, as they are saved as raw data.
+  @override
+  Future<int> updateSingleRaw(Map<String, dynamic> data) async {
+    final previous = await getSingleRaw(data['id'] as int, obfuscate: false);
+    final id = await super.updateSingleRaw(data);
+
+    const stateColumns = ['red_id', 'blue_id'];
+    final previousStateIds = stateColumns.map((column) => previous[column] as int?).nonNulls.toSet();
+    // Raw data may only contain some of the columns, the others keep their value.
+    final stateIds = stateColumns.map((column) => (data.containsKey(column) ? data : previous)[column] as int?);
+    for (final stateId in previousStateIds.difference(stateIds.toSet())) {
+      // A state is expected to belong to a single bout only, as deleting it also deletes the bouts using it.
+      await AthleteBoutStateController().deleteSingle(stateId);
+    }
+    return id;
+  }
+
   @override
   Future<void> deleteSingle(int id) async {
     final boutRaw = await getSingleRaw(id, obfuscate: false);

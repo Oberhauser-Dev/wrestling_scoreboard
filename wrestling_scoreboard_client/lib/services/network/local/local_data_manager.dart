@@ -90,10 +90,20 @@ class LocalDataManager extends MockDataManager {
   @override
   Future<int> createOrUpdateSingle<T extends DataObject>(T single) async {
     List<T> allMany = await getLocalData<T>();
+    final previous = single.id == null ? null : allMany.where((element) => element.id == single.id).firstOrNull;
     (single, allMany) = _handleUpdateSingle<T>(single, allMany);
     await getLocalDataNotifier<T>().setState(allMany);
     broadcastDependants<T>(single);
+    if (previous is Bout && single is Bout) await _deleteUnusedAthleteBoutStates(previous, single);
     return single.id!;
+  }
+
+  /// Like the server, deletes the states of athletes, which do not participate in the [bout] anymore.
+  Future<void> _deleteUnusedAthleteBoutStates(Bout previous, Bout bout) async {
+    final stateIds = {bout.r?.id, bout.b?.id};
+    for (final state in [previous.r, previous.b].nonNulls) {
+      if (!stateIds.contains(state.id)) await deleteSingle<AthleteBoutState>(state);
+    }
   }
 
   (T, List<T>) _handleUpdateSingle<T extends DataObject>(T single, List<T> allMany) {
