@@ -122,11 +122,10 @@ class SecuredUserController extends ShelfController<SecuredUser> {
   }
 
   @override
-  Future<bool> deleteSingle(int id) async {
+  Future<void> deleteSingle(int id) async {
     final existingSecuredUser = await getSingle(id, obfuscate: false);
-    final success = await super.deleteSingle(id);
-    if (supportEmail && success) await sendAccountDeletionEmail(existingSecuredUser);
-    return success;
+    await super.deleteSingle(id);
+    if (supportEmail) await sendAccountDeletionEmail(existingSecuredUser);
   }
 
   Future<SecuredUser?> getSingleByUsername(String username) async {

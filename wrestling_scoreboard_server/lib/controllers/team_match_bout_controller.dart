@@ -16,11 +16,12 @@ class TeamMatchBoutController extends ShelfController<TeamMatchBout>
   }
 
   @override
-  Future<bool> deleteSingle(int id) async {
+  Future<void> deleteSingle(int id) async {
     final teamMatchBoutRaw = await getSingleRaw(id, obfuscate: false);
     final boutId = teamMatchBoutRaw['bout_id'] as int;
+    // Delete it before the bout, which would remove it by cascade, so that its shared entities are still known.
+    await super.deleteSingle(id);
     await BoutController().deleteSingle(boutId);
-    return super.deleteSingle(id);
   }
 
   Future<List<TeamMatchBout>> getByTeamMatch(int id, {required bool obfuscate}) async {

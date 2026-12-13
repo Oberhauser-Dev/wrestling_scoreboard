@@ -2098,7 +2098,7 @@ COPY public.membership (id, person_id, club_id, no, org_sync_id, organization_id
 --
 
 COPY public.migration (semver, min_client_version) FROM stdin;
-0.3.17-pre.1	0.3.15
+0.3.17-pre.2	0.3.15
 \.
 
 
@@ -3010,7 +3010,7 @@ ALTER TABLE ONLY public.bout
 --
 
 ALTER TABLE ONLY public.bout_result_rule
-    ADD CONSTRAINT bout_result_rule_bout_config_id_fk FOREIGN KEY (bout_config_id) REFERENCES public.bout_config(id);
+    ADD CONSTRAINT bout_result_rule_bout_config_id_fk FOREIGN KEY (bout_config_id) REFERENCES public.bout_config(id) ON DELETE CASCADE;
 
 
 --
@@ -3066,7 +3066,7 @@ ALTER TABLE ONLY public.competition_bout
 --
 
 ALTER TABLE ONLY public.competition
-    ADD CONSTRAINT competition_bout_config_id_fk FOREIGN KEY (bout_config_id) REFERENCES public.bout_config(id) ON DELETE CASCADE;
+    ADD CONSTRAINT competition_bout_config_id_fk FOREIGN KEY (bout_config_id) REFERENCES public.bout_config(id);
 
 
 --
@@ -3194,7 +3194,7 @@ ALTER TABLE ONLY public.competition_weight_category
 --
 
 ALTER TABLE ONLY public.competition_weight_category
-    ADD CONSTRAINT competition_weight_category_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id) ON DELETE CASCADE;
+    ADD CONSTRAINT competition_weight_category_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id);
 
 
 --
@@ -3202,7 +3202,7 @@ ALTER TABLE ONLY public.competition_weight_category
 --
 
 ALTER TABLE ONLY public.division
-    ADD CONSTRAINT division_bout_config_id_fk FOREIGN KEY (bout_config_id) REFERENCES public.bout_config(id) ON DELETE CASCADE;
+    ADD CONSTRAINT division_bout_config_id_fk FOREIGN KEY (bout_config_id) REFERENCES public.bout_config(id);
 
 
 --
@@ -3242,7 +3242,7 @@ ALTER TABLE ONLY public.division_weight_class
 --
 
 ALTER TABLE ONLY public.division_weight_class
-    ADD CONSTRAINT division_weight_class_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id) ON DELETE CASCADE;
+    ADD CONSTRAINT division_weight_class_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id);
 
 
 --
@@ -3306,7 +3306,7 @@ ALTER TABLE ONLY public.league_weight_class
 --
 
 ALTER TABLE ONLY public.league_weight_class
-    ADD CONSTRAINT league_weight_class_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id) ON DELETE CASCADE;
+    ADD CONSTRAINT league_weight_class_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id);
 
 
 --
@@ -3402,7 +3402,7 @@ ALTER TABLE ONLY public.team_lineup_participation
 --
 
 ALTER TABLE ONLY public.team_lineup_participation
-    ADD CONSTRAINT team_lineup_participation_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id) ON DELETE CASCADE;
+    ADD CONSTRAINT team_lineup_participation_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id);
 
 
 --
@@ -3442,7 +3442,7 @@ ALTER TABLE ONLY public.team_match_bout
 --
 
 ALTER TABLE ONLY public.team_match_bout
-    ADD CONSTRAINT team_match_bout_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id) ON DELETE CASCADE;
+    ADD CONSTRAINT team_match_bout_weight_class_id_fk FOREIGN KEY (weight_class_id) REFERENCES public.weight_class(id);
 
 
 --

@@ -108,10 +108,7 @@ class CompetitionOverview extends ConsumerWidget with BoutConfigOverviewTab {
             final description = InfoWidget(
               obj: competition,
               editPage: CompetitionEdit(competition: competition),
-              onDelete: () async {
-                await (await ref.read(dataManagerProvider)).deleteSingle<Competition>(competition);
-                if (context.mounted) await super.onDelete(context, ref, single: competition.boutConfig);
-              },
+              onDelete: () async => (await ref.read(dataManagerProvider)).deleteSingle<Competition>(competition),
               classLocale: localizations.competition,
               children: [
                 ContentItem.icon(title: competition.name, subtitle: localizations.name, iconData: Icons.description),

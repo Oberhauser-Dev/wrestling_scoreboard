@@ -35,7 +35,7 @@ mixin AbstractPersonOverview<T extends DataObject> implements AbstractOverview<P
     required String classLocale,
     String? details,
     required Widget editPage,
-    required VoidCallback? onDelete,
+    required Future<void> Function() onDelete,
     List<Widget>? tiles,
     List<DefaultResponsiveScaffoldActionItem> actions = const [],
     Map<Tab, Widget> Function(Person data)? buildRelations,
@@ -51,10 +51,7 @@ mixin AbstractPersonOverview<T extends DataObject> implements AbstractOverview<P
         final description = InfoWidget(
           obj: person,
           editPage: editPage,
-          onDelete: () async {
-            if (onDelete != null) onDelete();
-            (await ref.read(dataManagerProvider)).deleteSingle<Person>(person);
-          },
+          onDelete: onDelete,
           classLocale: classLocale,
           actions: [
             Restricted(
@@ -144,8 +141,7 @@ class PersonOverview extends ConsumerWidget with AbstractPersonOverview<Person> 
           subClassData: person,
           classLocale: localizations.person,
           editPage: PersonEdit(person: person, initialOrganization: person.organization ?? initialOrganization),
-          // Already covered in parent
-          onDelete: null,
+          onDelete: () async => (await ref.read(dataManagerProvider)).deleteSingle<Person>(person),
           buildRelations: (Person person) => {
             Tab(child: HeadingText(localizations.memberships)): FilterableManyConsumer<Membership, Person>.add(
               context: context,

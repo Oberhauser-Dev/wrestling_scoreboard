@@ -93,7 +93,7 @@ class ScratchBoutOverview extends ConsumerWidget with BoutOverview<ScratchBout>,
                   subClassData: scratchBout,
                   buildRelations: (boutConfig) => {boutConfigTab: boutConfigTabContent},
                   boutConfig: boutConfig,
-                  onDelete: () {},
+                  onDelete: () async => (await ref.read(dataManagerProvider)).deleteSingle<Bout>(bout),
                 );
               },
             );

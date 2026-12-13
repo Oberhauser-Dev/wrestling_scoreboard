@@ -16,11 +16,11 @@ class CompetitionBoutController extends ShelfController<CompetitionBout> with Or
   CompetitionBoutController._internal() : super();
 
   @override
-  Future<bool> deleteSingle(int id) async {
+  Future<void> deleteSingle(int id) async {
     final competitionBoutRaw = await getSingleRaw(id, obfuscate: false);
     final boutId = competitionBoutRaw['bout_id'] as int;
     await BoutController().deleteSingle(boutId);
-    return super.deleteSingle(id);
+    await super.deleteSingle(id);
   }
 
   static String get _currentCompetitionBoutOfMatQuery =>

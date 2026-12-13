@@ -118,7 +118,7 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
               ),
             );
 
-            final wasDeleted = await MembershipController().deleteSingle(deleteMembership.id!);
+            final wasDeleted = await MembershipController().tryDeleteSingle(deleteMembership.id!);
             if (!wasDeleted) return Response.badRequest(body: 'Membership ${deleteMembership.id} could not be deleted');
           } else {
             // Keep if membership doesn't exist yet
@@ -146,7 +146,7 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
           prename: keepPerson.prename,
           surname: keepPerson.surname,
         );
-        final wasDeleted = await deleteSingle(deletePerson.id!);
+        final wasDeleted = await tryDeleteSingle(deletePerson.id!);
         if (!wasDeleted) return Response.badRequest(body: 'Person ${deletePerson.id} could not be deleted');
       }
 

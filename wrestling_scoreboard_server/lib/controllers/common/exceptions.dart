@@ -1,3 +1,15 @@
+/// The request conflicts with the current state, e.g. if an entity is still in use.
+class ConflictException implements Exception {
+  String message;
+
+  ConflictException(this.message);
+
+  @override
+  String toString() {
+    return 'ConflictException(message: "$message")';
+  }
+}
+
 class InvalidParameterException implements Exception {
   String message;
 

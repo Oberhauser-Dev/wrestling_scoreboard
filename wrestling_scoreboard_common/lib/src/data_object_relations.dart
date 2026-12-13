@@ -13,6 +13,9 @@ const Map<Type, List<String>> dataObjectOrder = {
   CompetitionSystemAffiliation: ['max_contestants'],
 };
 
+/// Types, of which a single entity may be used by multiple others, e.g. one bout config by two divisions.
+const Set<Type> sharedDataObjectTypes = {WeightClass, BoutConfig, BoutResultRule};
+
 /// Describes how an entity references a target entity by a single foreign key.
 class DataObjectRelation {
   /// The column of the entity, which references the target, e.g. `club_id`.
@@ -27,7 +30,8 @@ class DataObjectRelation {
 
 /// The relations of an entity type to the types it directly references, grouped by the referenced type.
 ///
-/// Foreign keys, which are not listed, can be omitted.
+/// Foreign keys, which are not listed, can be omitted, unless they reference a shared entity:
+/// it is deleted together with the last entity using it, see [sharedDataObjectTypes].
 const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations = {
   Bout: {
     AthleteBoutState: [DataObjectRelation('red_id'), DataObjectRelation('blue_id')],
@@ -48,6 +52,7 @@ const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations =
   Division: {
     Organization: [DataObjectRelation('organization_id')],
     Division: [DataObjectRelation('parent_id')],
+    BoutConfig: [DataObjectRelation('bout_config_id', isListed: false)],
   },
   Club: {
     Organization: [DataObjectRelation('organization_id')],
@@ -60,6 +65,7 @@ const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations =
   },
   Competition: {
     Organization: [DataObjectRelation('organization_id')],
+    BoutConfig: [DataObjectRelation('bout_config_id', isListed: false)],
   },
   League: {
     Division: [DataObjectRelation('division_id')],
@@ -82,6 +88,7 @@ const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations =
   TeamLineupParticipation: {
     TeamLineup: [DataObjectRelation('lineup_id')],
     Membership: [DataObjectRelation('membership_id')],
+    WeightClass: [DataObjectRelation('weight_class_id', isListed: false)],
   },
   TeamLineupMembership: {
     TeamLineup: [DataObjectRelation('lineup_id')],
@@ -94,6 +101,7 @@ const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations =
   },
   TeamMatchBout: {
     TeamMatch: [DataObjectRelation('team_match_id')],
+    WeightClass: [DataObjectRelation('weight_class_id', isListed: false)],
   },
   TeamMatchPerson: {
     TeamMatch: [DataObjectRelation('team_match_id')],
@@ -132,8 +140,10 @@ const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations =
   },
   DivisionWeightClass: {
     Division: [DataObjectRelation('division_id')],
+    WeightClass: [DataObjectRelation('weight_class_id', isListed: false)],
   },
   LeagueWeightClass: {
     League: [DataObjectRelation('league_id')],
+    WeightClass: [DataObjectRelation('weight_class_id', isListed: false)],
   },
 };

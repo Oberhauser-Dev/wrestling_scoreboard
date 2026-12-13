@@ -205,6 +205,13 @@ void main() {
             final body = jsonEncode(singleToJson(obj, dataType, CRUD.delete));
             final tableUrl = '$apiUrl/${obj.tableName}';
             final uri = Uri.parse('$tableUrl/${obj.id}');
+
+            // Shared entities are already deleted together with the last entity using them.
+            if (sharedDataObjectTypes.contains(dataType) &&
+                (await http.get(uri, headers: authHeaders)).statusCode == 404) {
+              continue;
+            }
+
             final deleteRes = await http.delete(uri, headers: authHeaders, body: body);
             expect(deleteRes.statusCode, 200, reason: deleteRes.body);
 
