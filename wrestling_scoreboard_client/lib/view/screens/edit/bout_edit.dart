@@ -149,9 +149,7 @@ abstract class BoutEditState<T extends BoutEdit> extends ConsumerState<T> implem
         AthleteBoutState? oldAthleteBoutState,
       ) async {
         if (newMembership != oldAthleteBoutState?.membership) {
-          if (oldAthleteBoutState != null) {
-            await (await ref.read(dataManagerProvider)).deleteSingle<AthleteBoutState>(oldAthleteBoutState);
-          }
+          // The old state is deleted by the server, as soon as the bout doesn't use it anymore.
           if (newMembership != null) {
             final newAthleteBoutState = AthleteBoutState(membership: newMembership);
             return newAthleteBoutState.copyWithId(

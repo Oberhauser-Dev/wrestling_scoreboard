@@ -69,6 +69,47 @@ void main() {
       expect(await getIds(Division), divisionIds);
     });
 
+    test('Replacing the athletes of a bout deletes their previous states, but not the bout', () async {
+      final boutController = ShelfController.getControllerFromDataType(Bout)!;
+      final teamMatchBout = mockedData.getTeamMatchBouts().first;
+      final bout = teamMatchBout.bout;
+      Future<List<Object?>> getAthletes() async {
+        final raw = await boutController.getSingleRaw(bout.id!, obfuscate: false);
+        return [raw['red_id'], raw['blue_id']];
+      }
+
+      Future<void> update(Bout bout) => boutController.updateSingle(bout);
+
+      final newState = AthleteBoutState(membership: mockedData.r2);
+      final newStateWithId = newState.copyWithId(await create(newState));
+      await update(bout.copyWith(r: newStateWithId));
+      expect(await getAthletes(), [newStateWithId.id, bout.b!.id]);
+      expect(await getIds(AthleteBoutState), allOf(isNot(contains(bout.r!.id)), contains(bout.b!.id)));
+
+      // Both athletes are still in use after swapping them.
+      await update(bout.copyWith(r: bout.b, b: newStateWithId));
+      expect(await getAthletes(), [bout.b!.id, newStateWithId.id]);
+
+      await update(bout.copyWith(r: null, b: newStateWithId));
+      expect(await getAthletes(), [null, newStateWithId.id]);
+      expect(await getIds(AthleteBoutState), isNot(contains(bout.b!.id)));
+      expect(await getIds(TeamMatchBout), contains(teamMatchBout.id));
+    });
+
+    test('Replacing the athletes of a bout via raw data deletes their previous states', () async {
+      final boutController = ShelfController.getControllerFromDataType(Bout)!;
+      final bout = mockedData.getTeamMatchBouts().first.bout;
+
+      final newState = AthleteBoutState(membership: mockedData.r2);
+      final newStateId = await create(newState);
+      // Only contains the red athlete, so the blue one is kept.
+      await boutController.updateSingleRaw({'id': bout.id, 'red_id': newStateId});
+      expect(await getIds(AthleteBoutState), allOf(isNot(contains(bout.r!.id)), contains(bout.b!.id)));
+
+      await boutController.updateSingleRaw({'id': bout.id, 'comment': 'Without athletes'});
+      expect(await getIds(AthleteBoutState), containsAll([newStateId, bout.b!.id]));
+    });
+
     test('Weight class is only deleted, if it is not used anymore', () async {
       final matchBoutIds = await getIds(TeamMatchBout);
       expect((await delete(LeagueWeightClass, mockedData.leagueWc57.id!)).statusCode, 200);
