@@ -21,7 +21,8 @@ final defaultProviderScope = ProviderScope(
     // ignores [Error]s (which are generally programming errors)
     if (error is ProviderException || error is Error) return null;
     // ignores [RestException]s with status code 400 (which means the user has a wrong configuration)
-    if (error is RestException && error.response.statusCode == 400) return null;
+    // or 404 (which means the entity does not exist)
+    if (error is RestException && const {400, 404}.contains(error.response.statusCode)) return null;
     return getRetryDuration(retryCount);
   },
   child: WrestlingScoreboardApp(),

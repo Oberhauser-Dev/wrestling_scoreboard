@@ -8,3 +8,13 @@ class InvalidParameterException implements Exception {
     return 'InvalidParameterException(message: "$message")';
   }
 }
+
+/// The requested entity does not exist.
+class NotFoundException extends InvalidParameterException {
+  NotFoundException(super.message);
+
+  @override
+  String toString() {
+    return 'NotFoundException(message: "$message")';
+  }
+}
