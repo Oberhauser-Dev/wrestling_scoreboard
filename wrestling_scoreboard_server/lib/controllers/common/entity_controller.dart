@@ -74,7 +74,7 @@ abstract class EntityController<T extends DataObject> {
   Future<Map<String, dynamic>> getSingleRaw(int id, {required bool obfuscate}) async {
     final resStream = getSingleRawStmt.bind({'id': id});
     final many = await resStream.toColumnMap().toList();
-    if (many.isEmpty) throw InvalidParameterException('$T with id "$id" not found');
+    if (many.isEmpty) throw NotFoundException('$T with id "$id" not found');
     final data = many.first;
     return obfuscate ? this.obfuscate(data) : data;
   }

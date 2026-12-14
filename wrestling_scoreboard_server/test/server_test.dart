@@ -218,7 +218,7 @@ void main() {
             expect(wasSuccessful, true);
 
             final getRes = await http.get(Uri.parse('$tableUrl/${obj.id}'), headers: authHeaders);
-            expect(getRes.statusCode, 400);
+            expect(getRes.statusCode, 404);
           }
         }
 

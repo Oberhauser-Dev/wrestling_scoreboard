@@ -36,7 +36,7 @@ mixin OrganizationalController<T extends Organizational> on ShelfController<T> {
     }
     final resStream = getSingleOfOrgRawStmt.bind({'orgSyncId': orgSyncId, 'orgId': orgId});
     final many = await resStream.toColumnMap().toList();
-    if (many.isEmpty) throw InvalidParameterException('$T with orgSyncId "$orgSyncId" not found');
+    if (many.isEmpty) throw NotFoundException('$T with orgSyncId "$orgSyncId" not found');
     return many.first;
   }
 
@@ -68,7 +68,7 @@ mixin OrganizationalController<T extends Organizational> on ShelfController<T> {
         onUpdatedOrCreated(previous, current);
       }
       return current;
-    } on InvalidParameterException catch (_) {
+    } on NotFoundException catch (_) {
       if (onUpdateOrCreate != null) {
         dataObject = await onUpdateOrCreate(null);
       }
