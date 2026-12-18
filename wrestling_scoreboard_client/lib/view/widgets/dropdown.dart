@@ -225,6 +225,9 @@ class _SearchableDropdownFieldState<T> extends State<_SearchableDropdownField<T>
               // ListView's viewport can't report intrinsic dimensions, which MenuAnchor needs
               // to size and animate the popup, and would throw as soon as the menu opens.
               child: SingleChildScrollView(
+                // The menu panel scrolls itself already. Both must not attach to the PrimaryScrollController,
+                // which happens by default on mobile platforms, or its Scrollbar throws.
+                primary: false,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
