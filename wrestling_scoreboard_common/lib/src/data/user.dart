@@ -47,7 +47,7 @@ abstract class User with _$User implements AbstractUser {
   factory User.fromJson(Map<String, Object?> json) => _$UserFromJson(json);
 
   static Future<User> fromRaw(Map<String, dynamic> e, GetSingleOfTypeCallback getSingle) async {
-    final personId = e['personId'] as int?;
+    final personId = e['person_id'] as int?;
     final privilege = e['privilege'] as String;
     return User(
       id: e['id'] as int?,
@@ -134,7 +134,7 @@ abstract class SecuredUser with _$SecuredUser implements AbstractUser {
   factory SecuredUser.fromJson(Map<String, Object?> json) => _$SecuredUserFromJson(json);
 
   static Future<SecuredUser> fromRaw(Map<String, dynamic> e, GetSingleOfTypeCallback getSingle) async {
-    final personId = e['personId'] as int?;
+    final personId = e['person_id'] as int?;
     final privilege = e['privilege'] as String;
     return SecuredUser(
       id: e['id'] as int?,
