@@ -17,6 +17,7 @@ import 'package:wrestling_scoreboard_client/view/screens/overview/common.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/competition/competition_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/person_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/shared/actions.dart';
+import 'package:wrestling_scoreboard_client/view/screens/overview/shared/user_permission_list.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/team_match/division_overview.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/consumer.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/font.dart';
@@ -95,7 +96,10 @@ class OrganizationOverview extends ConsumerWidget {
               dataObject: organization,
               label: localizations.organization,
               details: organization.name,
-              actions: [?importAction],
+              actions: [
+                ?importAction,
+                UserPermissionsActionItem(context: context, scope: organization),
+              ],
               tabs: [
                 Tab(child: HeadingText(localizations.info)),
                 Tab(child: HeadingText(localizations.divisions)),
