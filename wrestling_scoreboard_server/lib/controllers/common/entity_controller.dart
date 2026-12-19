@@ -34,6 +34,8 @@ Map<Type, psql.Type> typeDartToCodeMap = {
 };
 
 abstract class EntityController<T extends DataObject> {
+  Type get dataType => T;
+
   final _logger = Logger('EntityController<$T>');
   late final String tableName;
   String primaryKeyName;

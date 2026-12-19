@@ -5,6 +5,7 @@ import 'package:wrestling_scoreboard_server/controllers/bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/orderable_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_weight_category_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class CompetitionBoutController extends ShelfController<CompetitionBout> with OrderableController<CompetitionBout> {
   static final CompetitionBoutController _singleton = CompetitionBoutController._internal();
@@ -31,7 +32,7 @@ class CompetitionBoutController extends ShelfController<CompetitionBout> with Or
         WHERE cb.mat = @mat AND b.bout_result IS NULL;''';
 
   @override
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
+  Future<Response> handlePostRequestSingle(Map<String, Object?> json, AccessControl access) async {
     final updatedCompetitionBout = parseSingleJson<CompetitionBout>(json);
     final obfuscate = false;
     if (updatedCompetitionBout.bout.result == null) {
@@ -57,7 +58,7 @@ class CompetitionBoutController extends ShelfController<CompetitionBout> with Or
         }
       }
     }
-    return super.handlePostRequestSingle(json);
+    return super.handlePostRequestSingle(json, access);
   }
 
   Future<void> processOnResult(CompetitionBout competitionBout) async {

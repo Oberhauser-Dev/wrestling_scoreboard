@@ -15,6 +15,7 @@ import 'package:wrestling_scoreboard_server/controllers/team_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_lineup_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/auth.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
 
@@ -22,7 +23,8 @@ final _logger = Logger('Websocket');
 
 final Map<WebSocketChannel, User?> webSocketPool = <WebSocketChannel, User?>{};
 
-void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserPrivilege requiredPrivilege}) async {
+/// The [controller] determines, who receives the data, and for whom it is obfuscated.
+void _broadcast(Future<String> Function(bool obfuscate) builder, {required ShelfController controller}) async {
   // We only build and assign the values, if one is actually subscribed and has the permission to read it.
   Future<String>? futureData;
   Future<String>? futureObfuscatedData;
@@ -45,10 +47,10 @@ void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserP
     webSocketPool.entries.map(
       (poolEntry) => _addDataToWsChannel(
         channel: poolEntry.key,
-        userPrivilege: poolEntry.value?.privilege ?? UserPrivilege.none,
+        user: poolEntry.value,
         buildData: buildData,
         buildObfuscatedData: buildObfuscatedData,
-        requiredPrivilege: requiredPrivilege,
+        controller: controller,
       ),
     ),
   );
@@ -56,18 +58,16 @@ void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserP
 
 Future<void> _addDataToWsChannel({
   required WebSocketChannel channel,
-  required UserPrivilege userPrivilege,
-  required UserPrivilege requiredPrivilege,
+  required User? user,
+  required ShelfController controller,
   required Future<String> Function() buildData,
   required Future<String> Function() buildObfuscatedData,
 }) async {
   // Avoid sending data if not having the permission.
-  if (userPrivilege < requiredPrivilege) {
-    return;
-  }
+  final access = AccessControl(user);
+  if (!await access.canRead(controller)) return;
 
-  // Send obfuscated data to users with no read privilege
-  if (userPrivilege <= UserPrivilege.none) {
+  if (await access.mustObfuscate()) {
     channel.sink.add(await buildObfuscatedData());
   } else {
     channel.sink.add(await buildData());
@@ -77,16 +77,16 @@ Future<void> _addDataToWsChannel({
 void _unicast(
   Future<String> Function(bool obfuscate) builder, {
   required User user,
-  required UserPrivilege requiredPrivilege,
+  required ShelfController controller,
 }) {
   final entry = webSocketPool.entries.singleWhereOrNull((element) => element.value?.id == user.id);
   if (entry != null) {
     _addDataToWsChannel(
       channel: entry.key,
-      userPrivilege: entry.value?.privilege ?? UserPrivilege.none,
+      user: entry.value,
       buildData: () => builder(false),
       buildObfuscatedData: () => builder(true),
-      requiredPrivilege: requiredPrivilege,
+      controller: controller,
     );
   }
 }
@@ -95,7 +95,7 @@ void unicastUpdateSingle<T extends DataObject>(Future<T> Function(bool obfuscate
   _unicast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     user: user,
-    requiredPrivilege: ShelfController.getControllerFromDataType(T)!.readPrivilege,
+    controller: ShelfController.getControllerFromDataType(T)!,
   );
 }
 
@@ -106,7 +106,7 @@ void broadcastUpdateSingle<T extends DataObject>(
 }) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
-    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).readPrivilege,
+    controller: controller ?? ShelfController.getControllerFromDataType(T)!,
   );
 }
 
@@ -121,7 +121,7 @@ void broadcastUpdateMany<T extends DataObject>(
     (obfuscate) async => jsonEncode(
       manyToJson(await builder(obfuscate), T, CRUD.update, isRaw: false, filterType: filterType, filterId: filterId),
     ),
-    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).readPrivilege,
+    controller: controller ?? ShelfController.getControllerFromDataType(T)!,
   );
 }
 
@@ -142,7 +142,7 @@ void broadcastUpdateManyRaw(
         filterId: filterId,
       ),
     ),
-    requiredPrivilege: ShelfController.getControllerFromDataType(dataType)!.readPrivilege,
+    controller: ShelfController.getControllerFromDataType(dataType)!,
   );
 }
 
@@ -362,26 +362,16 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
   }
 }
 
-void _checkWritePrivilege(
-  ShelfController controller,
-  UserPrivilege privilege, {
-  required CRUD operation,
-  required int? id,
-}) {
-  if (privilege < controller.writePrivilege) {
-    throw Exception('Not allowed to perform ${operation.name} operation on ${controller.tableName}/$id');
-  }
-}
-
 Future<int> handleSingle<T extends DataObject>({
   required CRUD operation,
   required T single,
-  UserPrivilege privilege = UserPrivilege.write,
+  required AccessControl access,
 }) async {
   _logger.fine('${operation.name.toUpperCase()} ${single.tableName}/${single.id}');
   _checkIsNoAccount(T);
   final controller = ShelfController.getControllerFromDataType(T)!;
-  if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single.id);
+  // Throws, if the user is not allowed to perform the operation.
+  await access.checkWrite(controller, operation: operation, id: single.id);
   if (operation == CRUD.update) {
     await controller.updateSingle(single);
     _broadcast((obfuscate) async {
@@ -389,7 +379,7 @@ Future<int> handleSingle<T extends DataObject>({
       return jsonEncode(
         singleToJson(obfuscate ? await controller.getSingle(single.id!, obfuscate: true) : single, T, operation),
       );
-    }, requiredPrivilege: controller.readPrivilege);
+    }, controller: controller);
   } else if (operation == CRUD.create) {
     single = single.copyWithId(await controller.createSingle(single)) as T;
   } else if (operation == CRUD.delete) {
@@ -418,12 +408,12 @@ void _checkIsNoAccount(Type type) {
 Future<int> handleSingleRaw<T extends DataObject>({
   required CRUD operation,
   required Map<String, dynamic> single,
-  UserPrivilege privilege = UserPrivilege.write,
+  required AccessControl access,
 }) async {
   _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}/${single['id']}');
   _checkIsNoAccount(T);
   final controller = ShelfController.getControllerFromDataType(T)!;
-  if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single['id']);
+  await access.checkWrite(controller, operation: operation, id: single['id']);
   if (operation == CRUD.update) {
     await controller.updateSingleRaw(single);
     _broadcast((obfuscate) async {
@@ -431,7 +421,7 @@ Future<int> handleSingleRaw<T extends DataObject>({
       return jsonEncode(
         singleToJson(obfuscate ? await controller.getSingleRaw(single['id'], obfuscate: true) : single, T, operation),
       );
-    }, requiredPrivilege: controller.readPrivilege);
+    }, controller: controller);
   } else if (operation == CRUD.create) {
     single['id'] = await controller.createSingleRaw(single);
   } else if (operation == CRUD.delete) {
@@ -448,11 +438,7 @@ Future<int> handleSingleRaw<T extends DataObject>({
   return single['id'];
 }
 
-Future<void> handleMany<T extends DataObject>({
-  required CRUD operation,
-  required ManyDataObject<T> many,
-  UserPrivilege privilege = UserPrivilege.none,
-}) {
+Future<void> handleMany<T extends DataObject>({required CRUD operation, required ManyDataObject<T> many}) {
   _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}s');
   throw DataUnimplementedError(operation, many.runtimeType);
 }
@@ -460,7 +446,6 @@ Future<void> handleMany<T extends DataObject>({
 Future<void> handleManyRaw<T extends DataObject>({
   required CRUD operation,
   required ManyDataObject<Map<String, dynamic>> many,
-  UserPrivilege privilege = UserPrivilege.none,
 }) {
   _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}s');
   throw DataUnimplementedError(operation, many.runtimeType);
@@ -468,33 +453,33 @@ Future<void> handleManyRaw<T extends DataObject>({
 
 final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? subProtocol) {
   _logger.fine('New websocket connection: ${webSocket.hashCode}');
-  UserPrivilege privilege = UserPrivilege.none;
+  User? user;
   webSocketPool[webSocket] = null;
   webSocket.stream.listen(
     (message) async {
       final json = jsonDecode(message);
       if (json['authorization'] != null) {
         final authService = BearerAuthService.fromHeader(json['authorization']);
-        final user = await authService.getUser();
-        // Upgrade user & privilege
-        privilege = user?.privilege ?? UserPrivilege.none;
+        user = await authService.getUser();
         webSocketPool[webSocket] = user;
         return;
       }
+      // One per message, as the permissions of the user may have changed in the meantime.
+      final access = AccessControl(user);
       await handleGenericJson(
         json,
         handleSingle: <T extends DataObject>({required CRUD operation, required T single}) async =>
-            handleSingle<T>(operation: operation, single: single, privilege: privilege),
+            handleSingle<T>(operation: operation, single: single, access: access),
         handleMany: <T extends DataObject>({required CRUD operation, required ManyDataObject<T> many}) async =>
-            handleMany<T>(operation: operation, many: many, privilege: privilege),
+            handleMany<T>(operation: operation, many: many),
         handleSingleRaw:
             <T extends DataObject>({required CRUD operation, required Map<String, dynamic> single}) async =>
-                handleSingleRaw<T>(operation: operation, single: single, privilege: privilege),
+                handleSingleRaw<T>(operation: operation, single: single, access: access),
         handleManyRaw:
             <T extends DataObject>({
               required CRUD operation,
               required ManyDataObject<Map<String, dynamic>> many,
-            }) async => handleManyRaw<T>(operation: operation, many: many, privilege: privilege),
+            }) async => handleManyRaw<T>(operation: operation, many: many),
       );
     },
     onDone: () {

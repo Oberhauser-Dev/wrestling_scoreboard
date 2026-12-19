@@ -9,6 +9,7 @@ import 'package:wrestling_scoreboard_server/controllers/common/organizational_co
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_bout_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class BoutController extends ShelfController<Bout> with OrganizationalController<Bout> {
   static final BoutController _singleton = BoutController._internal();
@@ -56,7 +57,7 @@ class BoutController extends ShelfController<Bout> with OrganizationalController
   }
 
   @override
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
+  Future<Response> handlePostRequestSingle(Map<String, Object?> json, AccessControl access) async {
     final updatedBout = parseSingleJson<Bout>(json);
     // A created bout may also carry an id (e.g. on import), but does not exist yet.
     if (json['operation'] == CRUD.update.name && updatedBout.id != null) {
@@ -73,7 +74,7 @@ class BoutController extends ShelfController<Bout> with OrganizationalController
         return Response.ok(jsonEncode(updatedBout.id));
       }
     }
-    final res = await super.handlePostRequestSingle(json);
+    final res = await super.handlePostRequestSingle(json, access);
     await processOnResult(updatedBout);
     return res;
   }
