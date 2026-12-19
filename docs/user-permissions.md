@@ -1,6 +1,6 @@
-# Scoped user permissions (draft)
+# User permissions
 
-Design for [#288](https://github.com/Oberhauser-Dev/wrestling_scoreboard/issues/288). Implementation is in progress.
+Introduced by [#288](https://github.com/Oberhauser-Dev/wrestling_scoreboard/issues/288).
 
 A user has at most one global permission, which grants a `UserPrivilege` on all entities. Without it, the global privilege
 is `none`. Scoped permissions additionally grant a `UserPrivilege` on an organization, club, competition or team match,
@@ -35,6 +35,11 @@ and on everything below it. They only extend the global privilege:
     grant `write`, they decide on their own, who can see personal data. It may be limited to the own organization later.
 - **Delegation:** A scoped `admin` can manage the permissions of the same scope or below, but never global privileges.
   To select a user, scoped admins can list and read all accounts without their credentials.
+- **Client:** Asks the server for the effective privilege on an entity (`GET /<type>/<id>/privilege`), instead of
+  duplicating the resolving logic. Actions on an entity are shown with `write` on it, adding to a list with `write` on
+  the entity the list belongs to. Some can still be rejected by the server, e.g. a club cannot delete itself.
+  It only asks, if the global privilege is not sufficient and the user has scoped permissions at all. The latter are
+  cached, so a newly granted permission can take some minutes or a restart to show up.
 - **Managing permissions:** Global admins manage them on the page of a user, in the tab "Permissions", including the
   global one. Global and scoped admins can also manage them on the page of the organization, club, competition or match.
 
@@ -64,11 +69,3 @@ Possible later: Let admins approve changes, e.g. of persons, instead of rejectin
 | Club         | Memberships and their persons, teams, matches of these teams                                        |
 | Competition  | Lineups, categories, participations, persons and bouts of the competition                           |
 | Team match   | Both lineups, persons and bouts of the match                                                        |
-
-**Steps**
-
-1. Model, migration, and API for global admins to manage permissions
-2. Enforce scoped `write`
-3. Apply scoped `read` to obfuscated data (requests, search and WebSocket broadcasts)
-4. Delegation by scoped admins
-5. Client: show actions by effective privilege, manage permissions

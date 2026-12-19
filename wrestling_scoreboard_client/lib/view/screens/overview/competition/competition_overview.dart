@@ -29,6 +29,7 @@ import 'package:wrestling_scoreboard_client/view/screens/overview/competition/co
 import 'package:wrestling_scoreboard_client/view/screens/overview/scratch_bout_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/shared/actions.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/shared/competition_bout_list.dart';
+import 'package:wrestling_scoreboard_client/view/screens/overview/shared/user_permission_list.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/consumer.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dialogs.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/font.dart';
@@ -367,6 +368,7 @@ class CompetitionOverview extends ConsumerWidget with BoutConfigOverviewTab {
                   label: localizations.display,
                   style: ResponsiveScaffoldActionItemStyle.elevatedIconAndText,
                 ),
+                UserPermissionsActionItem(context: context, scope: competition),
               ],
             );
           },
