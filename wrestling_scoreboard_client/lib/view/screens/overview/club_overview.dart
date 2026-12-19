@@ -10,6 +10,7 @@ import 'package:wrestling_scoreboard_client/view/screens/edit/team_club_affiliat
 import 'package:wrestling_scoreboard_client/view/screens/edit/team_edit.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/common.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/membership_overview.dart';
+import 'package:wrestling_scoreboard_client/view/screens/overview/shared/user_permission_list.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/team_overview.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/consumer.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/font.dart';
@@ -57,6 +58,7 @@ class ClubOverview extends ConsumerWidget {
           dataObject: club,
           label: localizations.club,
           details: club.name,
+          actions: [UserPermissionsActionItem(context: context, scope: club)],
           tabs: [
             Tab(child: HeadingText(localizations.info)),
             Tab(child: HeadingText(localizations.teams)),

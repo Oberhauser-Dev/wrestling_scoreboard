@@ -65,6 +65,11 @@ and on everything below it. They only extend the global privilege:
     grant `write`, they decide on their own, who can see personal data. It may be limited to the own organization later.
 - **Delegation:** A scoped `admin` can manage the permissions of the same scope or below, but never global privileges.
   To select a user, scoped admins can list all accounts without their credentials.
+  - **Client:** Asks the server for the effective privilege on an entity (`GET /<type>/<id>/privilege`), instead of
+    duplicating the resolving logic. Actions on an entity are shown with `write` on it, adding to a list with `write` on
+    the entity the list belongs to. Some can still be rejected by the server, e.g. a club cannot delete itself.
+  It only asks, if the global privilege is not sufficient and the user has scoped permissions at all. The latter are
+  cached, so a newly granted permission can take some minutes or a restart to show up.
 - **Managing permissions:** Global admins manage them on the page of a user, in the tab "Permissions", including the
   global one. Global and scoped admins can also manage them on the page of the organization, club, competition or match.
 
