@@ -30,6 +30,7 @@ import 'package:wrestling_scoreboard_server/controllers/league_weight_class_cont
 import 'package:wrestling_scoreboard_server/controllers/membership_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/person_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/user_permission_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_club_affiliation_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_lineup_controller.dart';
@@ -50,6 +51,12 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
 
   Future<Response> getRequestSingle(Request request, AccessControl access, String id) async {
     return handleGetRequestSingle(int.parse(id), isRaw: request.isRaw, obfuscate: await access.mustObfuscate());
+  }
+
+  /// The effective privilege of the user on the entity, e.g. to only offer permitted actions.
+  Future<Response> getRequestPrivilege(Request request, AccessControl access, String id) async {
+    final privilege = await access.getPrivilege(this, int.parse(id));
+    return Response.ok(jsonEncode(privilege.name));
   }
 
   Future<Response> getRequestMany(Request request, AccessControl access) async {
@@ -205,6 +212,8 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
         return PersonController();
       case const (SecuredUser):
         return SecuredUserController();
+      case const (UserPermission):
+        return UserPermissionController();
       case const (Team):
         return TeamController();
       case const (TeamClubAffiliation):

@@ -61,6 +61,7 @@ class ApiRoute {
         controller.getRequestSingle,
         check: PermissionCheck.entity(controller: controller, privilege: UserPrivilege.read),
       );
+      router.restrictedGetOne('$typeRoute/<id|[0-9]+>/privilege', controller.getRequestPrivilege);
     }
 
     // Generate GET endpoints simple object relations
@@ -100,6 +101,7 @@ class ApiRoute {
 
     final authController = AuthController();
     router.restrictedGet('/auth/user', authController.requestUser);
+    router.restrictedGet('/auth/user/${UserPermission.cTableName}s', authController.requestUserPermissions);
     router.post('/auth/sign_in', authController.signIn);
     router.post('/auth/${UserVerification.cTableName}', authController.signInVerification);
     router.post('/auth/sign_up', authController.signUp);
@@ -109,8 +111,9 @@ class ApiRoute {
     router.post('/auth/${VerificationCodeRequest.cTableName}', authController.requestVerificationCode);
 
     final userController = SecuredUserController();
+    // Global and scoped admins: Accounts without credentials
+    router.restrictedGet('/${User.cTableName}s', userController.getRequestMany, check: PermissionCheck.anyAdmin());
     // Admin: Accounts are only exposed as users without credentials, never as secured users.
-    router.restrictedGet('/${User.cTableName}s', userController.getRequestMany, check: globalAdmin);
     router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle, check: globalAdmin);
     router.restrictedPost('/${User.cTableName}', userController.postRequestSingle, check: globalAdmin);
     router.restrictedDeleteOne(

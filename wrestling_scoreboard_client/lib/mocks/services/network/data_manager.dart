@@ -553,8 +553,16 @@ class MockDataManager extends DataManager {
 
   @override
   Future<User?> getUser() async {
-    return User(username: 'admin', privilege: UserPrivilege.admin, person: null, createdAt: DateTime.now());
+    return User(username: 'admin', person: null, createdAt: DateTime.now());
   }
+
+  @override
+  Future<List<UserPermission>> getUserPermissions() async => [
+    UserPermission(user: (await getUser())!, privilege: UserPrivilege.admin, isGlobal: true),
+  ];
+
+  @override
+  Future<UserPrivilege> getPrivilege({required String tableName, required int id}) async => UserPrivilege.admin;
 
   @override
   Future<String> updateUser(User user) {

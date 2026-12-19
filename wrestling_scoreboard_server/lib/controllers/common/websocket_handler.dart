@@ -18,13 +18,19 @@ import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
 import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/auth.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
+import 'package:wrestling_scoreboard_server/services/scope_resolver.dart';
 
 final _logger = Logger('Websocket');
 
 final Map<WebSocketChannel, User?> webSocketPool = <WebSocketChannel, User?>{};
 
-/// The [controller] determines, who receives the data, and for whom it is obfuscated.
-void _broadcast(Future<String> Function(bool obfuscate) builder, {required ShelfController controller}) async {
+/// The [entity] is the one, or the one whose list is sent. It determines, who receives the data,
+/// and for whom it is obfuscated.
+void _broadcast(
+  Future<String> Function(bool obfuscate) builder, {
+  required ShelfController controller,
+  required EntityRef? entity,
+}) async {
   // We only build and assign the values, if one is actually subscribed and has the permission to read it.
   Future<String>? futureData;
   Future<String>? futureObfuscatedData;
@@ -51,6 +57,7 @@ void _broadcast(Future<String> Function(bool obfuscate) builder, {required Shelf
         buildData: buildData,
         buildObfuscatedData: buildObfuscatedData,
         controller: controller,
+        entity: entity,
       ),
     ),
   );
@@ -60,12 +67,13 @@ Future<void> _addDataToWsChannel({
   required WebSocketChannel channel,
   required User? user,
   required ShelfController controller,
+  required EntityRef? entity,
   required Future<String> Function() buildData,
   required Future<String> Function() buildObfuscatedData,
 }) async {
   // Avoid sending data if not having the permission.
   final access = AccessControl(user);
-  if (!await access.canRead(controller)) return;
+  if (!await access.canRead(controller, entity)) return;
 
   if (await access.mustObfuscate()) {
     channel.sink.add(await buildObfuscatedData());
@@ -78,6 +86,7 @@ void _unicast(
   Future<String> Function(bool obfuscate) builder, {
   required User user,
   required ShelfController controller,
+  required EntityRef? entity,
 }) {
   final entry = webSocketPool.entries.singleWhereOrNull((element) => element.value?.id == user.id);
   if (entry != null) {
@@ -87,26 +96,34 @@ void _unicast(
       buildData: () => builder(false),
       buildObfuscatedData: () => builder(true),
       controller: controller,
+      entity: entity,
     );
   }
 }
 
-void unicastUpdateSingle<T extends DataObject>(Future<T> Function(bool obfuscate) builder, {required User user}) {
+void unicastUpdateSingle<T extends DataObject>(
+  Future<T> Function(bool obfuscate) builder, {
+  required int id,
+  required User user,
+}) {
   _unicast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     user: user,
     controller: ShelfController.getControllerFromDataType(T)!,
+    entity: (type: T, id: id),
   );
 }
 
 /// The [controller] decides, who may read it. It defaults to the one of [T].
 void broadcastUpdateSingle<T extends DataObject>(
   Future<T> Function(bool obfuscate) builder, {
+  required int id,
   ShelfController? controller,
 }) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     controller: controller ?? ShelfController.getControllerFromDataType(T)!,
+    entity: (type: T, id: id),
   );
 }
 
@@ -122,6 +139,7 @@ void broadcastUpdateMany<T extends DataObject>(
       manyToJson(await builder(obfuscate), T, CRUD.update, isRaw: false, filterType: filterType, filterId: filterId),
     ),
     controller: controller ?? ShelfController.getControllerFromDataType(T)!,
+    entity: filterType == null || filterId == null ? null : (type: filterType, id: filterId),
   );
 }
 
@@ -143,6 +161,7 @@ void broadcastUpdateManyRaw(
       ),
     ),
     controller: ShelfController.getControllerFromDataType(dataType)!,
+    entity: filterType == null || filterId == null ? null : (type: filterType, id: filterId),
   );
 }
 
@@ -371,15 +390,24 @@ Future<int> handleSingle<T extends DataObject>({
   _checkIsNoAccount(T);
   final controller = ShelfController.getControllerFromDataType(T)!;
   // Throws, if the user is not allowed to perform the operation.
-  await access.checkWrite(controller, operation: operation, id: single.id);
+  await access.checkWrite(controller, operation: operation, id: single.id, raw: single.toRaw());
   if (operation == CRUD.update) {
     await controller.updateSingle(single);
-    _broadcast((obfuscate) async {
-      // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
-      return jsonEncode(
-        singleToJson(obfuscate ? await controller.getSingle(single.id!, obfuscate: true) : single, T, operation),
-      );
-    }, controller: controller);
+    // Only the entity itself was checked and saved, but not the nested entities sent along by the client.
+    // Scoped users may not be allowed to modify these, so broadcast the saved state instead.
+    if (!await access.hasGlobalWrite(controller)) {
+      single = await controller.getSingle(single.id!, obfuscate: false) as T;
+    }
+    _broadcast(
+      (obfuscate) async {
+        // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
+        return jsonEncode(
+          singleToJson(obfuscate ? await controller.getSingle(single.id!, obfuscate: true) : single, T, operation),
+        );
+      },
+      controller: controller,
+      entity: (type: T, id: single.id!),
+    );
   } else if (operation == CRUD.create) {
     single = single.copyWithId(await controller.createSingle(single)) as T;
   } else if (operation == CRUD.delete) {
@@ -405,6 +433,14 @@ void _checkIsNoAccount(Type type) {
   }
 }
 
+/// The column names and the id of raw data are part of the SQL statement, so they must not contain anything else.
+void _validateRaw(Map<String, dynamic> raw) {
+  final columnPattern = RegExp(r'^[a-z][a-z0-9_]*$');
+  final invalidColumn = raw.keys.where((column) => !columnPattern.hasMatch(column)).firstOrNull;
+  if (invalidColumn != null) throw InvalidParameterException('Invalid column name "$invalidColumn"');
+  if (raw['id'] is! int?) throw InvalidParameterException('Invalid id "${raw['id']}"');
+}
+
 Future<int> handleSingleRaw<T extends DataObject>({
   required CRUD operation,
   required Map<String, dynamic> single,
@@ -413,15 +449,20 @@ Future<int> handleSingleRaw<T extends DataObject>({
   _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}/${single['id']}');
   _checkIsNoAccount(T);
   final controller = ShelfController.getControllerFromDataType(T)!;
-  await access.checkWrite(controller, operation: operation, id: single['id']);
+  _validateRaw(single);
+  await access.checkWrite(controller, operation: operation, id: single['id'], raw: single);
   if (operation == CRUD.update) {
     await controller.updateSingleRaw(single);
-    _broadcast((obfuscate) async {
-      // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
-      return jsonEncode(
-        singleToJson(obfuscate ? await controller.getSingleRaw(single['id'], obfuscate: true) : single, T, operation),
-      );
-    }, controller: controller);
+    _broadcast(
+      (obfuscate) async {
+        // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
+        return jsonEncode(
+          singleToJson(obfuscate ? await controller.getSingleRaw(single['id'], obfuscate: true) : single, T, operation),
+        );
+      },
+      controller: controller,
+      entity: (type: T, id: single['id'] as int),
+    );
   } else if (operation == CRUD.create) {
     single['id'] = await controller.createSingleRaw(single);
   } else if (operation == CRUD.delete) {

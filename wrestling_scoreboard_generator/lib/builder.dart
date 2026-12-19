@@ -31,7 +31,8 @@ extension on ClassElement {
     }
     return mixins.first.getters.where((getter) {
       final e = getter.returnType.element;
-      return (e is ClassElement) && e.isDataObject;
+      // A user is only a view of the secured user without credentials, so it cannot be requested itself.
+      return (e is ClassElement) && e.isDataObject && e.name != 'User';
     });
   }
 }

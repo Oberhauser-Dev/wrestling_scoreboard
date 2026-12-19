@@ -975,15 +975,19 @@ final class BackupEnabledNotifierProvider extends $NotifierProvider<BackupEnable
         retry: null,
         name: r'backupEnabledProvider',
         isAutoDispose: true,
-        dependencies: <ProviderOrFamily>[userProvider],
-        $allTransitiveDependencies: <ProviderOrFamily>[
+        dependencies: <ProviderOrFamily>[effectivePrivilegeProvider],
+        $allTransitiveDependencies: <ProviderOrFamily>{
           BackupEnabledNotifierProvider.$allTransitiveDependencies0,
           BackupEnabledNotifierProvider.$allTransitiveDependencies1,
-        ],
+          BackupEnabledNotifierProvider.$allTransitiveDependencies2,
+          BackupEnabledNotifierProvider.$allTransitiveDependencies3,
+        },
       );
 
-  static final $allTransitiveDependencies0 = userProvider;
-  static final $allTransitiveDependencies1 = UserNotifierProvider.$allTransitiveDependencies0;
+  static final $allTransitiveDependencies0 = effectivePrivilegeProvider;
+  static final $allTransitiveDependencies1 = EffectivePrivilegeProvider.$allTransitiveDependencies0;
+  static final $allTransitiveDependencies2 = EffectivePrivilegeProvider.$allTransitiveDependencies1;
+  static final $allTransitiveDependencies3 = EffectivePrivilegeProvider.$allTransitiveDependencies2;
 
   @override
   String debugGetCreateSourceHash() => _$backupEnabledNotifierHash();
@@ -998,7 +1002,7 @@ final class BackupEnabledNotifierProvider extends $NotifierProvider<BackupEnable
   }
 }
 
-String _$backupEnabledNotifierHash() => r'f2cfad13ab1483b8e71b40b6792df400ebfdd21c';
+String _$backupEnabledNotifierHash() => r'9225969e1e9d42006d24059710a63449f2e17267';
 
 abstract class _$BackupEnabledNotifier extends $Notifier<Raw<Future<bool>>> {
   Raw<Future<bool>> build();
@@ -1030,16 +1034,20 @@ final class BackupRulesNotifierProvider extends $NotifierProvider<BackupRulesNot
         name: r'backupRulesProvider',
         isAutoDispose: true,
         dependencies: <ProviderOrFamily>[backupEnabledProvider],
-        $allTransitiveDependencies: <ProviderOrFamily>[
+        $allTransitiveDependencies: <ProviderOrFamily>{
           BackupRulesNotifierProvider.$allTransitiveDependencies0,
           BackupRulesNotifierProvider.$allTransitiveDependencies1,
           BackupRulesNotifierProvider.$allTransitiveDependencies2,
-        ],
+          BackupRulesNotifierProvider.$allTransitiveDependencies3,
+          BackupRulesNotifierProvider.$allTransitiveDependencies4,
+        },
       );
 
   static final $allTransitiveDependencies0 = backupEnabledProvider;
   static final $allTransitiveDependencies1 = BackupEnabledNotifierProvider.$allTransitiveDependencies0;
   static final $allTransitiveDependencies2 = BackupEnabledNotifierProvider.$allTransitiveDependencies1;
+  static final $allTransitiveDependencies3 = BackupEnabledNotifierProvider.$allTransitiveDependencies2;
+  static final $allTransitiveDependencies4 = BackupEnabledNotifierProvider.$allTransitiveDependencies3;
 
   @override
   String debugGetCreateSourceHash() => _$backupRulesNotifierHash();

@@ -6,6 +6,7 @@ import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
+import 'package:wrestling_scoreboard_server/services/scope_resolver.dart';
 
 Map<Type, psql.Type> typeDartToCodeMap = {
   String: psql.Type.varChar,
@@ -200,6 +201,7 @@ abstract class EntityController<T extends DataObject> {
       await updateSingle(dataObject);
       broadcastUpdateSingle(
         (obfuscate) async => obfuscate ? await getSingle(dataObject.id!, obfuscate: true) : dataObject,
+        id: dataObject.id!,
       );
     }
     return dataObject;
@@ -287,18 +289,12 @@ abstract class EntityController<T extends DataObject> {
   }
 
   /// Returns the referenced entities, which may also be used by others, e.g. the weight class of a league.
-  Future<Iterable<({Type type, int id})>> _getSharedEntities(int id) async {
-    final relations = (directDataObjectRelations[T] ?? const {}).entries.where(
-      (relation) => sharedDataObjectTypes.contains(relation.key),
-    );
-    if (relations.isEmpty) return const [];
-    final many = await getManyRaw(conditions: ['id = @id'], substitutionValues: {'id': id}, obfuscate: false);
-    return [
-      for (final raw in many)
-        for (final MapEntry(key: type, value: typeRelations) in relations)
-          for (final relation in typeRelations)
-            if (raw[relation.foreignKey] case final int id) (type: type, id: id),
-    ];
+  Future<Iterable<EntityRef>> _getSharedEntities(int id) async {
+    final targets = directDataObjectRelations[T]?.keys ?? const <Type>[];
+    if (!targets.any(sharedDataObjectTypes.contains)) return const [];
+    // Also those, which do not belong to the entity: they are only deleted, if they are not used anymore.
+    final referenced = await const ScopeResolver().getReferenced(T, [id], where: (_) => true);
+    return referenced.where((entity) => sharedDataObjectTypes.contains(entity.type));
   }
 
   Future<void> deleteMany({
