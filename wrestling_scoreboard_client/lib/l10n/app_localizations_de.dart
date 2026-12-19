@@ -223,6 +223,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get privilege => 'Berechtigung';
 
   @override
+  String get scope => 'Bereich';
+
+  @override
+  String get permission => 'Zugriffsrecht';
+
+  @override
+  String get permissions => 'Zugriffsrechte';
+
+  @override
+  String get global => 'Global';
+
+  @override
   String get auth_signIn => 'Anmelden';
 
   @override

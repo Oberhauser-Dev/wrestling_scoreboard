@@ -105,6 +105,10 @@
   "user": "Nutzer",
   "joinedOn": "Beigetreten am",
   "privilege": "Berechtigung",
+  "scope": "Bereich",
+  "permission": "Zugriffsrecht",
+  "permissions": "Zugriffsrechte",
+  "global": "Global",
 
   "auth_signIn": "Anmelden",
   "auth_signInPrompt_phrase": "Haben Sie bereits ein Konto? Hier anmelden",
