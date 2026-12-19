@@ -29,6 +29,10 @@ abstract final class PermissionCheck {
         privilege: privilege,
       );
 
+  /// The user must be a global or a scoped admin.
+  static PermissionCheckCallback anyAdmin() =>
+      (access, args) => access.checkAnyAdmin();
+
   /// The handler checks the permission itself, e.g. as it depends on the received entity.
   static PermissionCheckCallback inHandler() => (access, args) async {};
 }

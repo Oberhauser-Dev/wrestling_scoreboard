@@ -216,6 +216,12 @@ abstract class AuthManager {
 
   Future<User?> getUser();
 
+  /// READ: get the scoped permissions of the signed in user.
+  Future<List<UserPermission>> getUserPermissions();
+
+  /// READ: get the effective privilege of the signed in user on an entity, including its scoped permissions.
+  Future<UserPrivilege> getPrivilege({required String tableName, required int id});
+
   Future<String> updateUser(User user);
 
   Future<void> deleteUser();

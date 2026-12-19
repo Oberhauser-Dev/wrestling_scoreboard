@@ -61,6 +61,7 @@ RETURNING $primaryKeyName;
         broadcastUpdateSingle<CompetitionWeightCategory>(
           (obfuscate) async =>
               await weightCategoryController.getSingle(competitionWeightCategoryId, obfuscate: obfuscate),
+          id: competitionWeightCategoryId,
         );
       }
 

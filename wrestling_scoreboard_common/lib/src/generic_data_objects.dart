@@ -14,6 +14,7 @@ final dataTypes = [
   CompetitionBout,
   CompetitionWeightCategory,
   WeightClass,
+  UserPermission,
   User,
   TeamMatchPerson,
   TeamMatch,
@@ -74,6 +75,7 @@ String getTableNameFromType(Type t) {
     const (TeamMatch) => TeamMatch.cTableName,
     const (TeamMatchPerson) => TeamMatchPerson.cTableName,
     const (User) => User.cTableName,
+    const (UserPermission) => UserPermission.cTableName,
     const (WeightClass) => WeightClass.cTableName,
     const (CompetitionWeightCategory) => CompetitionWeightCategory.cTableName,
     const (CompetitionBout) => CompetitionBout.cTableName,
@@ -118,6 +120,7 @@ Type getTypeFromTableName(String tableName) {
     TeamMatch.cTableName => TeamMatch,
     TeamMatchPerson.cTableName => TeamMatchPerson,
     User.cTableName => User,
+    UserPermission.cTableName => UserPermission,
     WeightClass.cTableName => WeightClass,
     CompetitionWeightCategory.cTableName => CompetitionWeightCategory,
     CompetitionBout.cTableName => CompetitionBout,
@@ -337,6 +340,13 @@ Future<int?> handleGenericJson(
       handleSingleRaw: handleSingleRaw,
       handleManyRaw: handleManyRaw,
     ),
+    const (UserPermission) => handleJson<UserPermission>(
+      json,
+      handleSingle: handleSingle,
+      handleMany: handleMany,
+      handleSingleRaw: handleSingleRaw,
+      handleManyRaw: handleManyRaw,
+    ),
     const (WeightClass) => handleJson<WeightClass>(
       json,
       handleSingle: handleSingle,
@@ -435,6 +445,7 @@ extension DataObjectParser on DataObject {
       const (TeamMatch) => TeamMatch.fromJson(json) as T,
       const (TeamMatchPerson) => TeamMatchPerson.fromJson(json) as T,
       const (User) => User.fromJson(json) as T,
+      const (UserPermission) => UserPermission.fromJson(json) as T,
       const (WeightClass) => WeightClass.fromJson(json) as T,
       const (CompetitionWeightCategory) => CompetitionWeightCategory.fromJson(json) as T,
       const (CompetitionBout) => CompetitionBout.fromJson(json) as T,
@@ -478,6 +489,7 @@ extension DataObjectParser on DataObject {
       const (TeamMatch) => (await TeamMatch.fromRaw(raw, getSingle)) as T,
       const (TeamMatchPerson) => (await TeamMatchPerson.fromRaw(raw, getSingle)) as T,
       const (User) => (await User.fromRaw(raw, getSingle)) as T,
+      const (UserPermission) => (await UserPermission.fromRaw(raw, getSingle)) as T,
       const (WeightClass) => (await WeightClass.fromRaw(raw, getSingle)) as T,
       const (CompetitionWeightCategory) => (await CompetitionWeightCategory.fromRaw(raw, getSingle)) as T,
       const (CompetitionBout) => (await CompetitionBout.fromRaw(raw, getSingle)) as T,
@@ -551,6 +563,13 @@ Iterable<R> mapDirectDataObjectRelations<T extends DataObject, R>(
       return [callback(single.teamMatch), callback(single.person)];
     case final User single:
       return [callback(single.person)];
+    case final UserPermission single:
+      return [
+        callback(single.organization),
+        callback(single.club),
+        callback(single.competition),
+        callback(single.teamMatch),
+      ];
 
     case final CompetitionWeightCategory single:
       return [

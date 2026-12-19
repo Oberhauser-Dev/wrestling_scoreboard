@@ -179,17 +179,20 @@ class TeamMatchController extends ShelfController<TeamMatch>
         broadcastUpdateSingle(
           (obfuscate) async =>
               obfuscate ? (await TeamLineupController().getSingle(teamMatch.home.id!, obfuscate: obfuscate)) : home,
+          id: home.id!,
         );
         await TeamLineupController().updateSingle(guest);
         broadcastUpdateSingle(
           (obfuscate) async =>
               obfuscate ? (await TeamLineupController().getSingle(teamMatch.guest.id!, obfuscate: obfuscate)) : guest,
+          id: guest.id!,
         );
         teamMatch = teamMatch.copyWith(home: home, guest: guest, endDate: endDate);
         await TeamMatchController().updateSingle(teamMatch);
         broadcastUpdateSingle(
           (obfuscate) async =>
               obfuscate ? (await TeamMatchController().getSingle(teamMatch.id!, obfuscate: obfuscate)) : teamMatch,
+          id: teamMatch.id!,
         );
       }
     }
