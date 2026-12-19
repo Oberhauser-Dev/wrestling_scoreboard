@@ -9,6 +9,7 @@ import 'package:wrestling_scoreboard_client/view/screens/edit/admin/user_edit.da
 import 'package:wrestling_scoreboard_client/view/screens/home/more.dart';
 import 'package:wrestling_scoreboard_client/view/screens/more/admin/admin_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/common.dart';
+import 'package:wrestling_scoreboard_client/view/screens/overview/shared/user_permission_list.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/card.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/consumer.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/font.dart';
@@ -66,8 +67,16 @@ class UserOverview extends ConsumerWidget {
         return OverviewScaffold(
           label: localizations.user,
           details: data.username,
-          tabs: [Tab(child: HeadingText(localizations.info))],
-          body: TabGroup(items: [description]),
+          tabs: [
+            Tab(child: HeadingText(localizations.info)),
+            Tab(child: HeadingText(localizations.permissions)),
+          ],
+          body: TabGroup(
+            items: [
+              description,
+              UserPermissionList<User>(filterObject: data),
+            ],
+          ),
         );
       },
     );
