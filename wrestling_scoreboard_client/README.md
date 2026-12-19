@@ -68,6 +68,8 @@ and on everything below it. They only extend the global privilege:
     grant `write`, they decide on their own, who can see personal data. It may be limited to the own organization later.
 - **Delegation:** A scoped `admin` can manage the permissions of the same scope or below, but never global privileges.
   To select a user, scoped admins can list all accounts without their credentials.
+- **Managing permissions:** Global admins manage them on the page of a user, in the tab "Permissions", including the
+  global one. Global and scoped admins can also manage them on the page of the organization, club, competition or match.
 
 **Rules for modifying entities** with a scoped `write` permission, decided in one place (`AccessControl` on the server):
 

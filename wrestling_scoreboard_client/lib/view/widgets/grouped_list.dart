@@ -120,6 +120,7 @@ class FilterableManyConsumer<T extends DataObject, S extends DataObject?> extend
       prependBuilder: prependBuilder,
       hintText: hintText,
       trailing: RestrictedAddButton(
+        entity: filterObject,
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: addPageBuilder)),
       ),
       shrinkWrap: shrinkWrap,
@@ -160,6 +161,7 @@ class FilterableManyConsumer<T extends DataObject, S extends DataObject?> extend
           ),
         ],
         builder: (context, controller, child) => RestrictedAddButton(
+          entity: filterObject,
           onPressed: () {
             if (controller.isOpen) {
               controller.close();
