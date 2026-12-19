@@ -36,7 +36,7 @@ class LeagueController extends ShelfController<League> with OrganizationalContro
       isRaw: request.isRaw,
       sqlQuery: _weightClassesQuery(false),
       substitutionValues: {'id': id},
-      obfuscate: await access.mustObfuscate(),
+      obfuscate: await access.mustObfuscate((type: League, id: int.parse(id))),
     );
   }
 

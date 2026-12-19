@@ -79,7 +79,7 @@ class ApiRoute {
             conditions: conditions,
             conjunction: Conjunction.or,
             substitutionValues: {'id': id},
-            obfuscate: await access.mustObfuscate(),
+            obfuscate: await access.mustObfuscate((type: propertyType, id: int.parse(id))),
           ),
           check: PermissionCheck.entity(controller: controller, privilege: UserPrivilege.read, of: propertyType),
         );

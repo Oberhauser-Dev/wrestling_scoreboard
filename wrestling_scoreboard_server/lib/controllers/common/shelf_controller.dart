@@ -50,7 +50,11 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
   ShelfController({super.primaryKeyName});
 
   Future<Response> getRequestSingle(Request request, AccessControl access, String id) async {
-    return handleGetRequestSingle(int.parse(id), isRaw: request.isRaw, obfuscate: await access.mustObfuscate());
+    return handleGetRequestSingle(
+      int.parse(id),
+      isRaw: request.isRaw,
+      obfuscate: await access.mustObfuscate((type: dataType, id: int.parse(id))),
+    );
   }
 
   /// The effective privilege of the user on the entity, e.g. to only offer permitted actions.

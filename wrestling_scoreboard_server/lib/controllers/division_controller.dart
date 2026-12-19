@@ -29,7 +29,7 @@ class DivisionController extends ShelfController<Division> with OrganizationalCo
       isRaw: request.isRaw,
       sqlQuery: _weightClassesQuery(false),
       substitutionValues: {'id': id},
-      obfuscate: await access.mustObfuscate(),
+      obfuscate: await access.mustObfuscate((type: Division, id: int.parse(id))),
     );
   }
 
