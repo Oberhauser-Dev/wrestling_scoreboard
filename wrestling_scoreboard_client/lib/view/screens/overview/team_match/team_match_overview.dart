@@ -174,6 +174,7 @@ class TeamMatchOverview extends ConsumerWidget {
                   ),
                   if (match.league != null)
                     RestrictedBuilder(
+                      entity: match,
                       builder: (context, canEdit) {
                         final items = [match.home, match.guest].map((lineup) {
                           return SingleConsumer<TeamLineup>(
@@ -206,7 +207,7 @@ class TeamMatchOverview extends ConsumerWidget {
                         return GroupedList(
                           header: HeadingItem(
                             trailing: Restricted(
-                              privilege: UserPrivilege.write,
+                              entity: match,
                               child: AsyncElevatedButton(
                                 icon: const Icon(Icons.autorenew),
                                 label: Text(localizations.pairBouts),

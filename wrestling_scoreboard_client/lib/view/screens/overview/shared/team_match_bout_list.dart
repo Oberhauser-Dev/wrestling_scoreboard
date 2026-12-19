@@ -23,6 +23,7 @@ class TeamMatchBoutList<T extends DataObject?> extends StatelessWidget {
       // Adding a bout should not be an option for memberships
       trailing: filterObject is TeamMatch
           ? RestrictedAddButton(
+              entity: filterObject,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => TeamMatchBoutEdit(initialTeamMatch: filterObject as TeamMatch)),

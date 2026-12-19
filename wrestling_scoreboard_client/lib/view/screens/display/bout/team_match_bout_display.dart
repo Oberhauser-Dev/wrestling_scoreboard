@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
+import 'package:wrestling_scoreboard_client/provider/account_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
+import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/display/bout/bout_display.dart';
 import 'package:wrestling_scoreboard_client/view/screens/display/common.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/team_match/team_match_bout_overview.dart';
@@ -145,7 +147,7 @@ class TeamMatchBoutDisplay extends ConsumerWidget {
 
 /// Proposes to pair the bouts, if the bout does not match the lineups.
 ///
-/// The dialog is shown outside of the build method and only once per mismatch.
+/// The dialog is shown outside of the build method, only once per mismatch and only to users, who can edit the match.
 class _LineupMismatchGuard extends ConsumerStatefulWidget {
   final TeamMatch match;
   final bool hasMismatch;
@@ -186,7 +188,15 @@ class _LineupMismatchGuardState extends ConsumerState<_LineupMismatchGuard> {
     });
   }
 
+  Future<bool> _canEditMatch() async {
+    final match = widget.match;
+    final entity = (tableName: match.tableName, id: match.id!);
+    return await ref.readAsync(effectivePrivilegeProvider(entity: entity).future) >= UserPrivilege.write;
+  }
+
   Future<void> _showPairDialog() async {
+    // The mismatch can be resolved in the meantime.
+    if (!await _canEditMatch() || !mounted || !widget.hasMismatch) return;
     final localizations = context.l10n;
     final confirmed = await showOkCancelDialog(
       context: context,
