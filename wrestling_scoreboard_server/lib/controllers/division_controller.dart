@@ -1,11 +1,11 @@
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/organizational_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/division_weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class DivisionController extends ShelfController<Division> with OrganizationalController<Division> {
   static final DivisionController _singleton = DivisionController._internal();
@@ -24,12 +24,12 @@ class DivisionController extends ShelfController<Division> with OrganizationalCo
         WHERE dwc.division_id = @id ${filterBySeasonPartition ? 'AND dwc.season_partition = @season_partition' : ''}
         ORDER BY dwc.pos;''';
 
-  Future<Response> requestWeightClasses(Request request, User? user, String id) async {
+  Future<Response> requestWeightClasses(Request request, AccessControl access, String id) async {
     return WeightClassController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
       sqlQuery: _weightClassesQuery(false),
       substitutionValues: {'id': id},
-      obfuscate: user?.obfuscate ?? true,
+      obfuscate: await access.mustObfuscate((type: Division, id: int.parse(id))),
     );
   }
 

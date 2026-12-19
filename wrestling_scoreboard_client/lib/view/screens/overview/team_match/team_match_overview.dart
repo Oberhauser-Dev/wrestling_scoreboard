@@ -10,7 +10,6 @@ import 'package:wrestling_scoreboard_client/localization/person_role.dart';
 import 'package:wrestling_scoreboard_client/localization/season.dart';
 import 'package:wrestling_scoreboard_client/localization/team_match.dart';
 import 'package:wrestling_scoreboard_client/models/organization_import_type.dart';
-import 'package:wrestling_scoreboard_client/provider/account_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/services/print/pdf/pdf_sheet.dart';
@@ -28,6 +27,7 @@ import 'package:wrestling_scoreboard_client/view/screens/edit/team_match/team_ma
 import 'package:wrestling_scoreboard_client/view/screens/overview/common.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/scratch_bout_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/shared/actions.dart';
+import 'package:wrestling_scoreboard_client/view/screens/overview/shared/user_permission_list.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/shared/team_match_bout_list.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/team_match/league_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/team_match/team_match_person_overview.dart';
@@ -40,7 +40,6 @@ import 'package:wrestling_scoreboard_client/view/widgets/font.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/grouped_list.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/image.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/info.dart';
-import 'package:wrestling_scoreboard_client/view/widgets/loading_builder.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/responsive_container.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/tab_group.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
@@ -175,9 +174,9 @@ class TeamMatchOverview extends ConsumerWidget {
                     ],
                   ),
                   if (match.league != null)
-                    LoadingBuilder<User?>(
-                      future: ref.watch(userProvider),
-                      builder: (context, user) {
+                    RestrictedBuilder(
+                      entity: match,
+                      builder: (context, canEdit) {
                         final items = [match.home, match.guest].map((lineup) {
                           return SingleConsumer<TeamLineup>(
                             id: lineup.id!,
@@ -192,9 +191,9 @@ class TeamMatchOverview extends ConsumerWidget {
                                     icon: clubs.firstOrNull?.imageUri == null
                                         ? Icon(Icons.view_list)
                                         : CircularImage(imageUri: clubs.first.imageUri!),
-                                    onTap: (user?.privilege ?? UserPrivilege.none) < UserPrivilege.write
-                                        ? null
-                                        : () async => handleSelectedLineup(context, ref, lineup, match, navigator),
+                                    onTap: canEdit
+                                        ? () async => handleSelectedLineup(context, ref, lineup, match, navigator)
+                                        : null,
                                     trailing: IconButton(
                                       tooltip: localizations.print,
                                       icon: const Icon(Icons.print),
@@ -209,7 +208,7 @@ class TeamMatchOverview extends ConsumerWidget {
                         return GroupedList(
                           header: HeadingItem(
                             trailing: Restricted(
-                              privilege: UserPrivilege.write,
+                              entity: match,
                               child: AsyncElevatedButton(
                                 icon: const Icon(Icons.autorenew),
                                 label: Text(localizations.pairBouts),
@@ -330,6 +329,7 @@ class TeamMatchOverview extends ConsumerWidget {
                       onTap: () => MatchDisplay.navigateTo(context, match),
                       label: localizations.display,
                     ),
+                    UserPermissionsActionItem(context: context, scope: match),
                   ],
                   tabs: [
                     Tab(child: HeadingText(localizations.info)),

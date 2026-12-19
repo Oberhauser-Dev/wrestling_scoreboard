@@ -7,6 +7,7 @@ export 'enums/crud.dart';
 export 'enums/gender.dart';
 export 'enums/match_result_role.dart';
 export 'enums/lineup_role.dart';
+export 'enums/permission_scope_type.dart';
 export 'enums/person_role.dart';
 export 'enums/round_type.dart';
 export 'enums/user_privilege.dart';

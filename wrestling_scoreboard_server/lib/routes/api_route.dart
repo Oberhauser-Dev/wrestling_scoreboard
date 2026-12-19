@@ -22,6 +22,7 @@ import 'package:wrestling_scoreboard_server/middleware/content_type.dart';
 import 'package:wrestling_scoreboard_server/middleware/error.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
 import 'package:wrestling_scoreboard_server/routes/router.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class ApiRoute {
   // By exposing a [Router] for an object, it can be mounted in other routers.
@@ -36,13 +37,31 @@ class ApiRoute {
 
       final controller = ShelfController.getControllerFromDataType(dataType)!;
       final typeRoute = '/${controller.tableName}';
+      // The privilege also depends on the entity, so it is checked by [AccessControl] when handling the request.
       if (controller is OrderableController) {
-        router.restrictedPostOne('$typeRoute/<id|[0-9]+>/reorder', controller.postRequestReorder);
+        router.restrictedPostOne(
+          '$typeRoute/<id|[0-9]+>/reorder',
+          controller.postRequestReorder,
+          check: PermissionCheck.inHandler(),
+        );
       }
-      router.restrictedPost(typeRoute, controller.postRequestSingle);
-      router.restrictedDeleteOne('$typeRoute/<id|[0-9]+>', controller.deleteRequestSingle);
-      router.restrictedGet('${typeRoute}s', controller.getRequestMany);
-      router.restrictedGetOne('$typeRoute/<id|[0-9]+>', controller.getRequestSingle);
+      router.restrictedPost(typeRoute, controller.postRequestSingle, check: PermissionCheck.inHandler());
+      router.restrictedDeleteOne(
+        '$typeRoute/<id|[0-9]+>',
+        controller.deleteRequestSingle,
+        check: PermissionCheck.inHandler(),
+      );
+      router.restrictedGet(
+        '${typeRoute}s',
+        controller.getRequestMany,
+        check: PermissionCheck.global(privilege: controller.readPrivilege),
+      );
+      router.restrictedGetOne(
+        '$typeRoute/<id|[0-9]+>',
+        controller.getRequestSingle,
+        check: PermissionCheck.entity(controller: controller, privilege: UserPrivilege.read),
+      );
+      router.restrictedGetOne('$typeRoute/<id|[0-9]+>/privilege', controller.getRequestPrivilege);
     }
 
     // Generate GET endpoints simple object relations
@@ -55,13 +74,14 @@ class ApiRoute {
         final conditions = listedRelations.map((relation) => '${relation.foreignKey} = @id').toList();
         router.restrictedGetOne(
           '/${getTableNameFromType(propertyType)}/<id|[0-9]+>/${getTableNameFromType(dataObjectType)}s',
-          (Request request, User? user, String id) => controller.handleGetRequestMany(
+          (Request request, AccessControl access, String id) async => controller.handleGetRequestMany(
             isRaw: request.isRaw,
             conditions: conditions,
             conjunction: Conjunction.or,
             substitutionValues: {'id': id},
-            obfuscate: user?.obfuscate ?? true,
+            obfuscate: await access.mustObfuscate((type: propertyType, id: int.parse(id))),
           ),
+          check: PermissionCheck.entity(controller: controller, privilege: UserPrivilege.read, of: propertyType),
         );
       });
     });
@@ -69,10 +89,11 @@ class ApiRoute {
     // Specify specific API endpoints
 
     final databaseController = DatabaseController();
-    router.restrictedGet('/database/export', databaseController.export, UserPrivilege.admin);
-    router.restrictedPost('/database/reset', databaseController.reset, UserPrivilege.admin);
-    router.restrictedPost('/database/restore', databaseController.restore, UserPrivilege.admin);
-    router.restrictedPost('/database/restore_default', databaseController.restorePrepopulated, UserPrivilege.admin);
+    final globalAdmin = PermissionCheck.global(privilege: UserPrivilege.admin);
+    router.restrictedGet('/database/export', databaseController.export, check: globalAdmin);
+    router.restrictedPost('/database/reset', databaseController.reset, check: globalAdmin);
+    router.restrictedPost('/database/restore', databaseController.restore, check: globalAdmin);
+    router.restrictedPost('/database/restore_default', databaseController.restorePrepopulated, check: globalAdmin);
     // TODO: Remove, when clients are not likely to access this endpoint any more.
     // ignore: deprecated_member_use_from_same_package
     router.get('/database/${Migration.cTableName}', databaseController.getMigration);
@@ -80,22 +101,25 @@ class ApiRoute {
 
     final authController = AuthController();
     router.restrictedGet('/auth/user', authController.requestUser);
+    router.restrictedGet('/auth/user/${UserPermission.cTableName}s', authController.requestUserPermissions);
     router.post('/auth/sign_in', authController.signIn);
     router.post('/auth/${UserVerification.cTableName}', authController.signInVerification);
     router.post('/auth/sign_up', authController.signUp);
-    router.restrictedPost('/auth/user', authController.updateSingle, UserPrivilege.none);
-    router.restrictedDelete('/auth/user', authController.deleteSingle, UserPrivilege.none);
+    // Users change their own account, which the handlers check.
+    router.restrictedPost('/auth/user', authController.updateSingle, check: PermissionCheck.inHandler());
+    router.restrictedDelete('/auth/user', authController.deleteSingle, check: PermissionCheck.inHandler());
     router.post('/auth/${VerificationCodeRequest.cTableName}', authController.requestVerificationCode);
 
     final userController = SecuredUserController();
+    // Global and scoped admins: Accounts without credentials
+    router.restrictedGet('/${User.cTableName}s', userController.getRequestMany, check: PermissionCheck.anyAdmin());
     // Admin: Accounts are only exposed as users without credentials, never as secured users.
-    router.restrictedGet('/${User.cTableName}s', userController.getRequestMany, UserPrivilege.admin);
-    router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle, UserPrivilege.admin);
-    router.restrictedPost('/${User.cTableName}', userController.postRequestSingle, UserPrivilege.admin);
+    router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle, check: globalAdmin);
+    router.restrictedPost('/${User.cTableName}', userController.postRequestSingle, check: globalAdmin);
     router.restrictedDeleteOne(
       '/${User.cTableName}/<id|[0-9]+>',
       userController.deleteRequestSingle,
-      UserPrivilege.admin,
+      check: globalAdmin,
     );
 
     final searchController = SearchController();
@@ -185,6 +209,7 @@ class ApiRoute {
     router.restrictedPostOne(
       '/${TeamMatch.cTableName}/<id|[0-9]+>/${Bout.cTableName}s/generate',
       matchController.generateInitialBouts,
+      check: PermissionCheck.entity(controller: matchController),
     );
     router.restrictedGetOne('/${TeamMatch.cTableName}/<id|[0-9]+>/${Bout.cTableName}s', matchController.requestBouts);
 
@@ -203,6 +228,7 @@ class ApiRoute {
     router.restrictedPostOne(
       '/${CompetitionWeightCategory.cTableName}/<id|[0-9]+>/${Bout.cTableName}s/generate',
       competitionWeightCategoryController.postGenerateBouts,
+      check: PermissionCheck.entity(controller: competitionWeightCategoryController),
     );
 
     // This nested catch-all, will only catch /api/.* when mounted above.

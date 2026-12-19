@@ -390,13 +390,12 @@ class JwtNotifier extends _$JwtNotifier {
   }
 }
 
-@Riverpod(dependencies: [UserNotifier])
+@Riverpod(dependencies: [effectivePrivilege])
 class BackupEnabledNotifier extends _$BackupEnabledNotifier {
   @override
   Raw<Future<bool>> build() async {
     // Enable by default
-    final user = await ref.watch(userProvider);
-    if (user == null || user.privilege < UserPrivilege.admin) return false;
+    if (await ref.watch(effectivePrivilegeProvider().future) < UserPrivilege.admin) return false;
     return await Preferences.getBool(Preferences.keyBackupEnabled) ?? !kIsWeb;
   }
 

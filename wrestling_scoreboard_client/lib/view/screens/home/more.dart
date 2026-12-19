@@ -24,6 +24,7 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localizations = context.l10n;
+    final isAdmin = ref.watch(effectivePrivilegeProvider()).value == UserPrivilege.admin;
 
     return WindowStateScaffold(
       appBarTitle: Text(localizations.more),
@@ -41,7 +42,7 @@ class MoreScreen extends ConsumerWidget {
                       title: Text(localizations.settings),
                       onTap: () => context.push('/${MoreScreen.route}/${CustomSettingsScreen.route}'),
                     ),
-                    if (user?.privilege == UserPrivilege.admin)
+                    if (isAdmin)
                       ListTile(
                         leading: const Icon(Icons.admin_panel_settings),
                         title: Text(localizations.administration),

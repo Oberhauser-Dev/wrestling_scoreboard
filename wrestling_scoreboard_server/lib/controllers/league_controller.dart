@@ -1,6 +1,5 @@
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/import_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/organizational_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
@@ -12,6 +11,7 @@ import 'package:wrestling_scoreboard_server/controllers/team_match_controller.da
 import 'package:wrestling_scoreboard_server/controllers/team_match_person_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/api.dart';
 
 class LeagueController extends ShelfController<League> with OrganizationalController<League>, ImportController<League> {
@@ -31,12 +31,12 @@ class LeagueController extends ShelfController<League> with OrganizationalContro
         WHERE dwc.league_id = @id ${filterBySeasonPartition ? 'AND dwc.season_partition = @season_partition' : ''}
         ORDER BY dwc.pos;''';
 
-  Future<Response> requestWeightClasses(Request request, User? user, String id) async {
+  Future<Response> requestWeightClasses(Request request, AccessControl access, String id) async {
     return WeightClassController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
       sqlQuery: _weightClassesQuery(false),
       substitutionValues: {'id': id},
-      obfuscate: user?.obfuscate ?? true,
+      obfuscate: await access.mustObfuscate((type: League, id: int.parse(id))),
     );
   }
 

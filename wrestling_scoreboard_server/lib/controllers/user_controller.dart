@@ -6,6 +6,7 @@ import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/mail.dart';
 
 User parseAndCheckUser(String message) {
@@ -39,23 +40,23 @@ class SecuredUserController extends ShelfController<SecuredUser> {
   // The handlers are overridden, so that no entry point of this controller exposes credentials:
   // accounts are only received and sent as [User].
 
-  /// The accounts of all users as [User] for admins.
+  /// The accounts of all users as [User], so that global and scoped admins can grant them permissions.
   @override
-  Future<Response> getRequestMany(Request request, User? _) async {
+  Future<Response> getRequestMany(Request request, AccessControl _) async {
     final users = await getMany(obfuscate: false);
     return Response.ok(jsonEncode(users.map((user) => user.toUser()).toList()));
   }
 
   /// A single account as [User] for admins.
   @override
-  Future<Response> getRequestSingle(Request request, User? _, String id) async {
+  Future<Response> getRequestSingle(Request request, AccessControl _, String id) async {
     final user = await getSingle(int.parse(id), obfuscate: false);
     return Response.ok(jsonEncode(user.toUser()));
   }
 
   /// Creates or updates an account as admin, received as [User]. The password can only be set, when creating it.
   @override
-  Future<Response> postRequestSingle(Request request, User? _) async {
+  Future<Response> postRequestSingle(Request request, AccessControl _) async {
     final user = parseAndCheckUser(await request.readAsString());
     if (user.id == null) {
       final id = await createSingle(user.toSecuredUser());
@@ -69,7 +70,6 @@ class SecuredUserController extends ShelfController<SecuredUser> {
       username: user.username,
       email: user.email,
       person: user.person,
-      privilege: user.privilege,
     );
     await updateSingle(securedUser);
     if (needsEmailVerification) {
@@ -83,7 +83,7 @@ class SecuredUserController extends ShelfController<SecuredUser> {
 
   /// Deletes an account as admin.
   @override
-  Future<Response> deleteRequestSingle(Request request, User? _, String id) async {
+  Future<Response> deleteRequestSingle(Request request, AccessControl _, String id) async {
     await deleteSingle(int.parse(id));
     _broadcastUsers();
     return Response.ok(jsonEncode(true));
@@ -92,6 +92,7 @@ class SecuredUserController extends ShelfController<SecuredUser> {
   /// Sends the account to admins, but only without credentials.
   void _broadcastUser(int id) => broadcastUpdateSingle<User>(
     (obfuscate) async => (await getSingle(id, obfuscate: obfuscate)).toUser(),
+    id: id,
     controller: this,
   );
 
@@ -127,7 +128,6 @@ class SecuredUserController extends ShelfController<SecuredUser> {
       passwordHash: dataObject.passwordHash ?? existingSecuredUser.passwordHash,
       salt: dataObject.salt ?? existingSecuredUser.salt,
       isEmailVerified: needsEmailVerification ? false : existingSecuredUser.isEmailVerified,
-      // privilege: Do not allow raising privileges for oneself.
       // createdAt: Do not allow to set the createdAt property.
       // emailVerificationCode: Do not allow to set the emailVerificationCode property.
       // emailVerificationCodeExpirationDate: Do not allow to change.
@@ -229,13 +229,12 @@ class SecuredUserController extends ShelfController<SecuredUser> {
 
   @override
   Map<String, psql.Type?> getPostgresDataTypes() {
-    return {
-      // 'privilege': null,
-      'password_hash': psql.Type.byteArray,
-      'email_verification_code_expiration_date': psql.Type.timestampTz,
-    };
+    return {'password_hash': psql.Type.byteArray, 'email_verification_code_expiration_date': psql.Type.timestampTz};
   }
 
   @override
-  UserPrivilege get controllerPrivilege => UserPrivilege.admin;
+  UserPrivilege get readPrivilege => UserPrivilege.admin;
+
+  @override
+  UserPrivilege get writePrivilege => UserPrivilege.admin;
 }

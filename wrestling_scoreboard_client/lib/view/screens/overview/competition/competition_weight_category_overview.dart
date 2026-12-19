@@ -12,6 +12,7 @@ import 'package:wrestling_scoreboard_client/view/screens/overview/common.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/competition/competition_age_category_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/competition/competition_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/competition/competition_participation_overview.dart';
+import 'package:wrestling_scoreboard_client/view/widgets/auth.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/consumer.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dialogs.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/font.dart';
@@ -89,7 +90,8 @@ class CompetitionWeightCategoryOverview extends ConsumerWidget {
               onTap: () => CompetitionWeightCategoryDisplay.navigateTo(context, competitionWeightCategory),
               label: localizations.display,
             ),
-            DefaultResponsiveScaffoldActionItem(
+            RestrictedResponsiveScaffoldActionItem(
+              entity: competitionWeightCategory,
               icon: const Icon(Icons.autorenew),
               label: localizations.pairBouts,
               onTap: () async {

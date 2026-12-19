@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$User {
 
- int? get id; String? get email; bool get isEmailVerified; String get username; String? get password; Person? get person; DateTime get createdAt; UserPrivilege get privilege;
+ int? get id; String? get email; bool get isEmailVerified; String get username; String? get password; Person? get person; DateTime get createdAt;
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $UserCopyWith<User> get copyWith => _$UserCopyWithImpl<User>(this as User, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.person, person) || other.person == person)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.privilege, privilege) || other.privilege == privilege));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.person, person) || other.person == person)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,isEmailVerified,username,password,person,createdAt,privilege);
+int get hashCode => Object.hash(runtimeType,id,email,isEmailVerified,username,password,person,createdAt);
 
 @override
 String toString() {
-  return 'User(id: $id, email: $email, isEmailVerified: $isEmailVerified, username: $username, password: $password, person: $person, createdAt: $createdAt, privilege: $privilege)';
+  return 'User(id: $id, email: $email, isEmailVerified: $isEmailVerified, username: $username, password: $password, person: $person, createdAt: $createdAt)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $UserCopyWith<$Res>  {
   factory $UserCopyWith(User value, $Res Function(User) _then) = _$UserCopyWithImpl;
 @useResult
 $Res call({
- int? id, String? email, bool isEmailVerified, String username, String? password, Person? person, DateTime createdAt, UserPrivilege privilege
+ int? id, String? email, bool isEmailVerified, String username, String? password, Person? person, DateTime createdAt
 });
 
 
@@ -65,7 +65,7 @@ class _$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? email = freezed,Object? isEmailVerified = null,Object? username = null,Object? password = freezed,Object? person = freezed,Object? createdAt = null,Object? privilege = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? email = freezed,Object? isEmailVerified = null,Object? username = null,Object? password = freezed,Object? person = freezed,Object? createdAt = null,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -74,8 +74,7 @@ as bool,username: null == username ? _self.username : username // ignore: cast_n
 as String,password: freezed == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String?,person: freezed == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
 as Person?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,privilege: null == privilege ? _self.privilege : privilege // ignore: cast_nullable_to_non_nullable
-as UserPrivilege,
+as DateTime,
   ));
 }
 /// Create a copy of User
@@ -172,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? email,  bool isEmailVerified,  String username,  String? password,  Person? person,  DateTime createdAt,  UserPrivilege privilege)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? email,  bool isEmailVerified,  String username,  String? password,  Person? person,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.password,_that.person,_that.createdAt,_that.privilege);case _:
+return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.password,_that.person,_that.createdAt);case _:
   return orElse();
 
 }
@@ -193,10 +192,10 @@ return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? email,  bool isEmailVerified,  String username,  String? password,  Person? person,  DateTime createdAt,  UserPrivilege privilege)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? email,  bool isEmailVerified,  String username,  String? password,  Person? person,  DateTime createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _User():
-return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.password,_that.person,_that.createdAt,_that.privilege);case _:
+return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.password,_that.person,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +212,10 @@ return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? email,  bool isEmailVerified,  String username,  String? password,  Person? person,  DateTime createdAt,  UserPrivilege privilege)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? email,  bool isEmailVerified,  String username,  String? password,  Person? person,  DateTime createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.password,_that.person,_that.createdAt,_that.privilege);case _:
+return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.password,_that.person,_that.createdAt);case _:
   return null;
 
 }
@@ -228,7 +227,7 @@ return $default(_that.id,_that.email,_that.isEmailVerified,_that.username,_that.
 @JsonSerializable()
 
 class _User extends User {
-  const _User({this.id, this.email, this.isEmailVerified = false, required this.username, this.password, this.person, required this.createdAt, this.privilege = UserPrivilege.none}): super._();
+  const _User({this.id, this.email, this.isEmailVerified = false, required this.username, this.password, this.person, required this.createdAt}): super._();
   factory _User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
 @override final  int? id;
@@ -238,7 +237,6 @@ class _User extends User {
 @override final  String? password;
 @override final  Person? person;
 @override final  DateTime createdAt;
-@override@JsonKey() final  UserPrivilege privilege;
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
@@ -253,16 +251,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.person, person) || other.person == person)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.privilege, privilege) || other.privilege == privilege));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.person, person) || other.person == person)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,isEmailVerified,username,password,person,createdAt,privilege);
+int get hashCode => Object.hash(runtimeType,id,email,isEmailVerified,username,password,person,createdAt);
 
 @override
 String toString() {
-  return 'User(id: $id, email: $email, isEmailVerified: $isEmailVerified, username: $username, password: $password, person: $person, createdAt: $createdAt, privilege: $privilege)';
+  return 'User(id: $id, email: $email, isEmailVerified: $isEmailVerified, username: $username, password: $password, person: $person, createdAt: $createdAt)';
 }
 
 
@@ -273,7 +271,7 @@ abstract mixin class _$UserCopyWith<$Res> implements $UserCopyWith<$Res> {
   factory _$UserCopyWith(_User value, $Res Function(_User) _then) = __$UserCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, String? email, bool isEmailVerified, String username, String? password, Person? person, DateTime createdAt, UserPrivilege privilege
+ int? id, String? email, bool isEmailVerified, String username, String? password, Person? person, DateTime createdAt
 });
 
 
@@ -290,7 +288,7 @@ class __$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? email = freezed,Object? isEmailVerified = null,Object? username = null,Object? password = freezed,Object? person = freezed,Object? createdAt = null,Object? privilege = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? email = freezed,Object? isEmailVerified = null,Object? username = null,Object? password = freezed,Object? person = freezed,Object? createdAt = null,}) {
   return _then(_User(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -299,8 +297,7 @@ as bool,username: null == username ? _self.username : username // ignore: cast_n
 as String,password: freezed == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String?,person: freezed == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
 as Person?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,privilege: null == privilege ? _self.privilege : privilege // ignore: cast_nullable_to_non_nullable
-as UserPrivilege,
+as DateTime,
   ));
 }
 
@@ -323,7 +320,7 @@ $PersonCopyWith<$Res>? get person {
 /// @nodoc
 mixin _$SecuredUser {
 
- int? get id; String? get email; bool get isEmailVerified; String? get emailVerificationCode; DateTime? get emailVerificationCodeExpirationDate; String get username; List<int>? get passwordHash; String? get salt; Person? get person; DateTime get createdAt; UserPrivilege get privilege;
+ int? get id; String? get email; bool get isEmailVerified; String? get emailVerificationCode; DateTime? get emailVerificationCodeExpirationDate; String get username; List<int>? get passwordHash; String? get salt; Person? get person; DateTime get createdAt;
 /// Create a copy of SecuredUser
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -336,16 +333,16 @@ $SecuredUserCopyWith<SecuredUser> get copyWith => _$SecuredUserCopyWithImpl<Secu
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecuredUser&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.emailVerificationCode, emailVerificationCode) || other.emailVerificationCode == emailVerificationCode)&&(identical(other.emailVerificationCodeExpirationDate, emailVerificationCodeExpirationDate) || other.emailVerificationCodeExpirationDate == emailVerificationCodeExpirationDate)&&(identical(other.username, username) || other.username == username)&&const DeepCollectionEquality().equals(other.passwordHash, passwordHash)&&(identical(other.salt, salt) || other.salt == salt)&&(identical(other.person, person) || other.person == person)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.privilege, privilege) || other.privilege == privilege));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecuredUser&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.emailVerificationCode, emailVerificationCode) || other.emailVerificationCode == emailVerificationCode)&&(identical(other.emailVerificationCodeExpirationDate, emailVerificationCodeExpirationDate) || other.emailVerificationCodeExpirationDate == emailVerificationCodeExpirationDate)&&(identical(other.username, username) || other.username == username)&&const DeepCollectionEquality().equals(other.passwordHash, passwordHash)&&(identical(other.salt, salt) || other.salt == salt)&&(identical(other.person, person) || other.person == person)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,isEmailVerified,emailVerificationCode,emailVerificationCodeExpirationDate,username,const DeepCollectionEquality().hash(passwordHash),salt,person,createdAt,privilege);
+int get hashCode => Object.hash(runtimeType,id,email,isEmailVerified,emailVerificationCode,emailVerificationCodeExpirationDate,username,const DeepCollectionEquality().hash(passwordHash),salt,person,createdAt);
 
 @override
 String toString() {
-  return 'SecuredUser(id: $id, email: $email, isEmailVerified: $isEmailVerified, emailVerificationCode: $emailVerificationCode, emailVerificationCodeExpirationDate: $emailVerificationCodeExpirationDate, username: $username, passwordHash: $passwordHash, salt: $salt, person: $person, createdAt: $createdAt, privilege: $privilege)';
+  return 'SecuredUser(id: $id, email: $email, isEmailVerified: $isEmailVerified, emailVerificationCode: $emailVerificationCode, emailVerificationCodeExpirationDate: $emailVerificationCodeExpirationDate, username: $username, passwordHash: $passwordHash, salt: $salt, person: $person, createdAt: $createdAt)';
 }
 
 
@@ -356,7 +353,7 @@ abstract mixin class $SecuredUserCopyWith<$Res>  {
   factory $SecuredUserCopyWith(SecuredUser value, $Res Function(SecuredUser) _then) = _$SecuredUserCopyWithImpl;
 @useResult
 $Res call({
- int? id, String? email, bool isEmailVerified, String? emailVerificationCode, DateTime? emailVerificationCodeExpirationDate, String username, List<int>? passwordHash, String? salt, Person? person, DateTime createdAt, UserPrivilege privilege
+ int? id, String? email, bool isEmailVerified, String? emailVerificationCode, DateTime? emailVerificationCodeExpirationDate, String username, List<int>? passwordHash, String? salt, Person? person, DateTime createdAt
 });
 
 
@@ -373,7 +370,7 @@ class _$SecuredUserCopyWithImpl<$Res>
 
 /// Create a copy of SecuredUser
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? email = freezed,Object? isEmailVerified = null,Object? emailVerificationCode = freezed,Object? emailVerificationCodeExpirationDate = freezed,Object? username = null,Object? passwordHash = freezed,Object? salt = freezed,Object? person = freezed,Object? createdAt = null,Object? privilege = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? email = freezed,Object? isEmailVerified = null,Object? emailVerificationCode = freezed,Object? emailVerificationCodeExpirationDate = freezed,Object? username = null,Object? passwordHash = freezed,Object? salt = freezed,Object? person = freezed,Object? createdAt = null,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -385,8 +382,7 @@ as String,passwordHash: freezed == passwordHash ? _self.passwordHash : passwordH
 as List<int>?,salt: freezed == salt ? _self.salt : salt // ignore: cast_nullable_to_non_nullable
 as String?,person: freezed == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
 as Person?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,privilege: null == privilege ? _self.privilege : privilege // ignore: cast_nullable_to_non_nullable
-as UserPrivilege,
+as DateTime,
   ));
 }
 /// Create a copy of SecuredUser
@@ -483,10 +479,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? email,  bool isEmailVerified,  String? emailVerificationCode,  DateTime? emailVerificationCodeExpirationDate,  String username,  List<int>? passwordHash,  String? salt,  Person? person,  DateTime createdAt,  UserPrivilege privilege)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? email,  bool isEmailVerified,  String? emailVerificationCode,  DateTime? emailVerificationCodeExpirationDate,  String username,  List<int>? passwordHash,  String? salt,  Person? person,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SecuredUser() when $default != null:
-return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificationCode,_that.emailVerificationCodeExpirationDate,_that.username,_that.passwordHash,_that.salt,_that.person,_that.createdAt,_that.privilege);case _:
+return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificationCode,_that.emailVerificationCodeExpirationDate,_that.username,_that.passwordHash,_that.salt,_that.person,_that.createdAt);case _:
   return orElse();
 
 }
@@ -504,10 +500,10 @@ return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificati
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? email,  bool isEmailVerified,  String? emailVerificationCode,  DateTime? emailVerificationCodeExpirationDate,  String username,  List<int>? passwordHash,  String? salt,  Person? person,  DateTime createdAt,  UserPrivilege privilege)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? email,  bool isEmailVerified,  String? emailVerificationCode,  DateTime? emailVerificationCodeExpirationDate,  String username,  List<int>? passwordHash,  String? salt,  Person? person,  DateTime createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _SecuredUser():
-return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificationCode,_that.emailVerificationCodeExpirationDate,_that.username,_that.passwordHash,_that.salt,_that.person,_that.createdAt,_that.privilege);case _:
+return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificationCode,_that.emailVerificationCodeExpirationDate,_that.username,_that.passwordHash,_that.salt,_that.person,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -524,10 +520,10 @@ return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificati
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? email,  bool isEmailVerified,  String? emailVerificationCode,  DateTime? emailVerificationCodeExpirationDate,  String username,  List<int>? passwordHash,  String? salt,  Person? person,  DateTime createdAt,  UserPrivilege privilege)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? email,  bool isEmailVerified,  String? emailVerificationCode,  DateTime? emailVerificationCodeExpirationDate,  String username,  List<int>? passwordHash,  String? salt,  Person? person,  DateTime createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _SecuredUser() when $default != null:
-return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificationCode,_that.emailVerificationCodeExpirationDate,_that.username,_that.passwordHash,_that.salt,_that.person,_that.createdAt,_that.privilege);case _:
+return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificationCode,_that.emailVerificationCodeExpirationDate,_that.username,_that.passwordHash,_that.salt,_that.person,_that.createdAt);case _:
   return null;
 
 }
@@ -539,7 +535,7 @@ return $default(_that.id,_that.email,_that.isEmailVerified,_that.emailVerificati
 @JsonSerializable()
 
 class _SecuredUser extends SecuredUser {
-  const _SecuredUser({this.id, this.email, this.isEmailVerified = false, this.emailVerificationCode, this.emailVerificationCodeExpirationDate, required this.username, final  List<int>? passwordHash, this.salt, this.person, required this.createdAt, this.privilege = UserPrivilege.none}): assert((passwordHash != null && salt != null) || (passwordHash == null && salt == null)),_passwordHash = passwordHash,super._();
+  const _SecuredUser({this.id, this.email, this.isEmailVerified = false, this.emailVerificationCode, this.emailVerificationCodeExpirationDate, required this.username, final  List<int>? passwordHash, this.salt, this.person, required this.createdAt}): assert((passwordHash != null && salt != null) || (passwordHash == null && salt == null)),_passwordHash = passwordHash,super._();
   factory _SecuredUser.fromJson(Map<String, dynamic> json) => _$SecuredUserFromJson(json);
 
 @override final  int? id;
@@ -560,7 +556,6 @@ class _SecuredUser extends SecuredUser {
 @override final  String? salt;
 @override final  Person? person;
 @override final  DateTime createdAt;
-@override@JsonKey() final  UserPrivilege privilege;
 
 /// Create a copy of SecuredUser
 /// with the given fields replaced by the non-null parameter values.
@@ -575,16 +570,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecuredUser&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.emailVerificationCode, emailVerificationCode) || other.emailVerificationCode == emailVerificationCode)&&(identical(other.emailVerificationCodeExpirationDate, emailVerificationCodeExpirationDate) || other.emailVerificationCodeExpirationDate == emailVerificationCodeExpirationDate)&&(identical(other.username, username) || other.username == username)&&const DeepCollectionEquality().equals(other._passwordHash, _passwordHash)&&(identical(other.salt, salt) || other.salt == salt)&&(identical(other.person, person) || other.person == person)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.privilege, privilege) || other.privilege == privilege));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecuredUser&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.emailVerificationCode, emailVerificationCode) || other.emailVerificationCode == emailVerificationCode)&&(identical(other.emailVerificationCodeExpirationDate, emailVerificationCodeExpirationDate) || other.emailVerificationCodeExpirationDate == emailVerificationCodeExpirationDate)&&(identical(other.username, username) || other.username == username)&&const DeepCollectionEquality().equals(other._passwordHash, _passwordHash)&&(identical(other.salt, salt) || other.salt == salt)&&(identical(other.person, person) || other.person == person)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,isEmailVerified,emailVerificationCode,emailVerificationCodeExpirationDate,username,const DeepCollectionEquality().hash(_passwordHash),salt,person,createdAt,privilege);
+int get hashCode => Object.hash(runtimeType,id,email,isEmailVerified,emailVerificationCode,emailVerificationCodeExpirationDate,username,const DeepCollectionEquality().hash(_passwordHash),salt,person,createdAt);
 
 @override
 String toString() {
-  return 'SecuredUser(id: $id, email: $email, isEmailVerified: $isEmailVerified, emailVerificationCode: $emailVerificationCode, emailVerificationCodeExpirationDate: $emailVerificationCodeExpirationDate, username: $username, passwordHash: $passwordHash, salt: $salt, person: $person, createdAt: $createdAt, privilege: $privilege)';
+  return 'SecuredUser(id: $id, email: $email, isEmailVerified: $isEmailVerified, emailVerificationCode: $emailVerificationCode, emailVerificationCodeExpirationDate: $emailVerificationCodeExpirationDate, username: $username, passwordHash: $passwordHash, salt: $salt, person: $person, createdAt: $createdAt)';
 }
 
 
@@ -595,7 +590,7 @@ abstract mixin class _$SecuredUserCopyWith<$Res> implements $SecuredUserCopyWith
   factory _$SecuredUserCopyWith(_SecuredUser value, $Res Function(_SecuredUser) _then) = __$SecuredUserCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, String? email, bool isEmailVerified, String? emailVerificationCode, DateTime? emailVerificationCodeExpirationDate, String username, List<int>? passwordHash, String? salt, Person? person, DateTime createdAt, UserPrivilege privilege
+ int? id, String? email, bool isEmailVerified, String? emailVerificationCode, DateTime? emailVerificationCodeExpirationDate, String username, List<int>? passwordHash, String? salt, Person? person, DateTime createdAt
 });
 
 
@@ -612,7 +607,7 @@ class __$SecuredUserCopyWithImpl<$Res>
 
 /// Create a copy of SecuredUser
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? email = freezed,Object? isEmailVerified = null,Object? emailVerificationCode = freezed,Object? emailVerificationCodeExpirationDate = freezed,Object? username = null,Object? passwordHash = freezed,Object? salt = freezed,Object? person = freezed,Object? createdAt = null,Object? privilege = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? email = freezed,Object? isEmailVerified = null,Object? emailVerificationCode = freezed,Object? emailVerificationCodeExpirationDate = freezed,Object? username = null,Object? passwordHash = freezed,Object? salt = freezed,Object? person = freezed,Object? createdAt = null,}) {
   return _then(_SecuredUser(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -624,8 +619,7 @@ as String,passwordHash: freezed == passwordHash ? _self._passwordHash : password
 as List<int>?,salt: freezed == salt ? _self.salt : salt // ignore: cast_nullable_to_non_nullable
 as String?,person: freezed == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
 as Person?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,privilege: null == privilege ? _self.privilege : privilege // ignore: cast_nullable_to_non_nullable
-as UserPrivilege,
+as DateTime,
   ));
 }
 

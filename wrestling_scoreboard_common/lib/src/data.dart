@@ -37,6 +37,7 @@ export 'data/team_match/team_match.dart';
 export 'data/team_match/team_match_bout.dart';
 export 'data/team_match/team_match_person.dart';
 export 'data/user.dart';
+export 'data/user_permission.dart';
 export 'data/user_verification.dart';
 export 'data/verification_code_request.dart';
 export 'data/weight_class.dart';
