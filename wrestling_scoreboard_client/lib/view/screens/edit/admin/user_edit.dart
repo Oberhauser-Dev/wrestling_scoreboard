@@ -10,8 +10,8 @@ import 'package:wrestling_scoreboard_client/view/widgets/loading_builder.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 
 class UserEdit extends ConsumerStatefulWidget {
-  final SecuredUser? user;
-  final Future<void> Function(SecuredUser user)? onCreated;
+  final User? user;
+  final Future<void> Function(User user)? onCreated;
 
   const UserEdit({this.user, this.onCreated, super.key});
 
@@ -90,35 +90,21 @@ class UserEditState extends ConsumerState<UserEdit> {
   Future<void> handleSubmit(NavigatorState navigator) async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      SecuredUser securedUser;
-      if (widget.user?.id == null) {
-        // Create a new user, incl. password
-        final user = User(
-          username: _username!,
-          createdAt: widget.user?.createdAt ?? DateTime.now(),
-          email: _email,
-          privilege: _userPrivilege,
-          person: _person,
-          password: _password,
-        );
-        securedUser = user.toSecuredUser().copyWithId(
-          await (await ref.read(dataManagerProvider)).createOrUpdateSingle(user),
-        );
-      } else {
-        securedUser = widget.user!.copyWith(
-          username: _username!,
-          email: _email,
-          privilege: _userPrivilege,
-          person: _person,
-          // Disallow changing the password of already existing users (for now). One should delete and recreate an account in such edge cases.
-        );
-        securedUser = widget.user!.copyWithId(
-          await (await ref.read(dataManagerProvider)).createOrUpdateSingle(securedUser),
-        );
-      }
+      var user = User(
+        id: widget.user?.id,
+        username: _username!,
+        createdAt: widget.user?.createdAt ?? DateTime.now(),
+        email: _email,
+        privilege: _userPrivilege,
+        person: _person,
+        // Disallow changing the password of already existing users (for now).
+        // One should delete and recreate an account in such edge cases.
+        password: widget.user?.id == null ? _password : null,
+      );
+      user = user.copyWithId(await (await ref.read(dataManagerProvider)).createOrUpdateSingle(user));
 
       if (widget.onCreated != null) {
-        await widget.onCreated!(securedUser);
+        await widget.onCreated!(user);
       }
       navigator.pop();
     }

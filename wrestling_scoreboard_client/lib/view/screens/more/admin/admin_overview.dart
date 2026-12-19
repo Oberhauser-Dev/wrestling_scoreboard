@@ -23,7 +23,7 @@ class AdminOverview extends ConsumerWidget {
       tabs: [Tab(child: HeadingText(localizations.users))],
       body: TabGroup(
         items: [
-          FilterableManyConsumer<SecuredUser, Null>.add(
+          FilterableManyConsumer<User, Null>.add(
             context: context,
             addPageBuilder: (context) => const UserEdit(),
             itemBuilder: (context, item) => ContentItem.icon(

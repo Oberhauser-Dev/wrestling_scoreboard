@@ -104,13 +104,13 @@ abstract class EntityController<T extends DataObject> {
       final res = await stmt.bind(bindingData).toList();
       if (res.isEmpty || res.last.isEmpty) {
         throw InvalidParameterException(
-          'The data object of table "$tableName" could not be updated. Check the attributes: $data',
+          'The data object of table "$tableName" could not be updated. Check the attributes: ${data.keys.join(', ')}',
         );
       }
       return res.last[0] as int;
     } on psql.PgException catch (e) {
       throw InvalidParameterException(
-        'The data object of table "$tableName" could not be created. Check the attributes: $data\n'
+        'The data object of table "$tableName" could not be created. Check the attributes: ${data.keys.join(', ')}\n'
         'PgException: {"message": ${e.message}}',
       );
     }
@@ -132,13 +132,13 @@ abstract class EntityController<T extends DataObject> {
           final res = await stmt.bind(bindingData).toList();
           if (res.isEmpty || res.last.isEmpty) {
             throw InvalidParameterException(
-              'The data object of table "$tableName" could not be updated. Check the attributes: $data',
+              'The data object of table "$tableName" could not be updated. Check the attributes: ${data.keys.join(', ')}',
             );
           }
           return res.last[0] as int;
         } on psql.PgException catch (e) {
           throw InvalidParameterException(
-            'The data object of table "$tableName" could not be created. Check the attributes: $data\n'
+            'The data object of table "$tableName" could not be created. Check the attributes: ${data.keys.join(', ')}\n'
             'PgException: {"message": ${e.message}}',
           );
         }
@@ -174,13 +174,13 @@ abstract class EntityController<T extends DataObject> {
       final res = await stmt.bind(bindingData).toList();
       if (res.isEmpty || res.last.isEmpty) {
         throw InvalidParameterException(
-          'The data object of table "$tableName" could not be updated. Check the attributes: $data',
+          'The data object ${data[primaryKeyName]} of table "$tableName" could not be updated. Check the attributes: ${data.keys.join(', ')}',
         );
       }
       return res.last[0] as int;
     } on psql.PgException catch (e) {
       throw InvalidParameterException(
-        'The data object of table "$tableName" could not be updated. Check the attributes: $data'
+        'The data object ${data[primaryKeyName]} of table "$tableName" could not be updated. Check the attributes: ${data.keys.join(', ')}'
         '\nPgException: {"message": ${e.message}',
       );
     }
