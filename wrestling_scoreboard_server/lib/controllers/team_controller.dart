@@ -1,12 +1,12 @@
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/club_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/import_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/organizational_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/api.dart';
 
 class TeamController extends ShelfController<Team> with OrganizationalController<Team>, ImportController<Team> {
@@ -26,8 +26,8 @@ class TeamController extends ShelfController<Team> with OrganizationalController
         WHERE lu.team_id = @id
         ORDER BY date;''';
 
-  Future<Response> requestTeamMatches(Request request, User? user, String id) async {
-    final bool obfuscate = user?.obfuscate ?? true;
+  Future<Response> requestTeamMatches(Request request, AccessControl access, String id) async {
+    final bool obfuscate = await access.mustObfuscate();
     return TeamMatchController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
       sqlQuery: teamMatchesQuery,
@@ -44,8 +44,8 @@ class TeamController extends ShelfController<Team> with OrganizationalController
         WHERE tca.team_id = @id
         ORDER BY c.name;''';
 
-  Future<Response> requestClubs(Request request, User? user, String id) async {
-    final bool obfuscate = user?.obfuscate ?? true;
+  Future<Response> requestClubs(Request request, AccessControl access, String id) async {
+    final bool obfuscate = await access.mustObfuscate();
     return ClubController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
       sqlQuery: clubsQuery,

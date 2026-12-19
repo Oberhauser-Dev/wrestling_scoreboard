@@ -1,11 +1,11 @@
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/organizational_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class MembershipController extends ShelfController<Membership> with OrganizationalController<Membership> {
   static final MembershipController _singleton = MembershipController._internal();
@@ -26,8 +26,8 @@ class MembershipController extends ShelfController<Membership> with Organization
         WHERE pst.membership_id = @id
         ORDER BY tm.date DESC, tmb.pos;''';
 
-  Future<Response> requestTeamMatchBouts(Request request, User? user, String id) async {
-    final bool obfuscate = user?.obfuscate ?? true;
+  Future<Response> requestTeamMatchBouts(Request request, AccessControl access, String id) async {
+    final bool obfuscate = await access.mustObfuscate();
 
     return TeamMatchBoutController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
@@ -47,8 +47,8 @@ class MembershipController extends ShelfController<Membership> with Organization
         WHERE pst.membership_id = @id
         ORDER BY cpt.date DESC, cb.pos;''';
 
-  Future<Response> requestCompetitionBouts(Request request, User? user, String id) async {
-    final bool obfuscate = user?.obfuscate ?? true;
+  Future<Response> requestCompetitionBouts(Request request, AccessControl access, String id) async {
+    final bool obfuscate = await access.mustObfuscate();
 
     return CompetitionBoutController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,

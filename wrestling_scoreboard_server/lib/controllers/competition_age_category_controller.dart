@@ -8,6 +8,7 @@ import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_weight_category_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class CompetitionAgeCategoryController extends ShelfController<CompetitionAgeCategory>
     with OrderableController<CompetitionAgeCategory> {
@@ -20,7 +21,7 @@ class CompetitionAgeCategoryController extends ShelfController<CompetitionAgeCat
   CompetitionAgeCategoryController._internal() : super();
 
   @override
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
+  Future<Response> handlePostRequestSingle(Map<String, Object?> json, AccessControl access) async {
     // If updating the skipped_cycles, then also update the competition_age_categories and the competition_bout order.
     final updatedCompetitionAgeCategory = parseSingleJson<CompetitionAgeCategory>(json);
 
@@ -31,7 +32,7 @@ class CompetitionAgeCategoryController extends ShelfController<CompetitionAgeCat
     }
 
     // Need to update before further sorting calculations
-    final response = await super.handlePostRequestSingle(json);
+    final response = await super.handlePostRequestSingle(json, access);
 
     // There are probably no bouts to sort, if no competition_age_category was present
     if (oldCompetitionAgeCategory != null &&
@@ -73,8 +74,8 @@ RETURNING $primaryKeyName;
   }
 
   @override
-  Future<Response> postRequestReorder(Request request, User? user, String idAsStr) async {
-    final response = await super.postRequestReorder(request, user, idAsStr);
+  Future<Response> postRequestReorder(Request request, AccessControl access, String idAsStr) async {
+    final response = await super.postRequestReorder(request, access, idAsStr);
     final filterTypes = request.filterTypes.map((ft) => getTypeFromTableName(ft)).toList();
     final filterIds = request.filterIds;
     for (int i = 0; i < filterTypes.length; i++) {

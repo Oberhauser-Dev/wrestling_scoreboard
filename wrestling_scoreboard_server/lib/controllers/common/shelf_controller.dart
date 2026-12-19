@@ -5,7 +5,6 @@ import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/age_category_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/athlete_bout_state_controller.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_action_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_config_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_controller.dart';
@@ -42,18 +41,19 @@ import 'package:wrestling_scoreboard_server/controllers/team_match_person_contro
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 final _logger = Logger('shelf_controller');
 
 abstract class ShelfController<T extends DataObject> extends EntityController<T> {
   ShelfController({super.primaryKeyName});
 
-  Future<Response> getRequestSingle(Request request, User? user, String id) async {
-    return handleGetRequestSingle(int.parse(id), isRaw: request.isRaw, obfuscate: user?.obfuscate ?? true);
+  Future<Response> getRequestSingle(Request request, AccessControl access, String id) async {
+    return handleGetRequestSingle(int.parse(id), isRaw: request.isRaw, obfuscate: await access.mustObfuscate());
   }
 
-  Future<Response> getRequestMany(Request request, User? user) async {
-    return handleGetRequestMany(isRaw: request.isRaw, obfuscate: user?.obfuscate ?? true);
+  Future<Response> getRequestMany(Request request, AccessControl access) async {
+    return handleGetRequestMany(isRaw: request.isRaw, obfuscate: await access.mustObfuscate());
   }
 
   Future<Response> handleGetRequestSingle(int id, {bool isRaw = false, bool obfuscate = false}) async {
@@ -110,10 +110,10 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     }
   }
 
-  Future<Response> postRequestSingle(Request request, User? user) async {
+  Future<Response> postRequestSingle(Request request, AccessControl access) async {
     final message = await request.readAsString();
     try {
-      return await handlePostRequestSingle(jsonDecode(message));
+      return await handlePostRequestSingle(jsonDecode(message), access);
     } on FormatException catch (e) {
       final errMessage =
           'The data object of table "$tableName" could not be created. Check the format: $message'
@@ -123,20 +123,25 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     }
   }
 
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
+  Future<Response> handlePostRequestSingle(Map<String, Object?> json, AccessControl access) async {
     final id = await handleJson<T>(
       json,
-      handleSingle: handleSingle,
-      handleMany: handleMany,
-      handleSingleRaw: handleSingleRaw,
-      handleManyRaw: handleManyRaw,
+      handleSingle: <S extends DataObject>({required CRUD operation, required S single}) =>
+          handleSingle<S>(operation: operation, single: single, access: access),
+      handleMany: <S extends DataObject>({required CRUD operation, required ManyDataObject<S> many}) =>
+          handleMany<S>(operation: operation, many: many),
+      handleSingleRaw: <S extends DataObject>({required CRUD operation, required Map<String, dynamic> single}) =>
+          handleSingleRaw<S>(operation: operation, single: single, access: access),
+      handleManyRaw:
+          <S extends DataObject>({required CRUD operation, required ManyDataObject<Map<String, dynamic>> many}) =>
+              handleManyRaw<S>(operation: operation, many: many),
     );
     return Response.ok(jsonEncode(id));
   }
 
-  Future<Response> deleteRequestSingle(Request request, User? user, String idStr) async {
+  Future<Response> deleteRequestSingle(Request request, AccessControl access, String idStr) async {
     final single = await getSingle(int.parse(idStr), obfuscate: false);
-    await handleSingle(operation: CRUD.delete, single: single, privilege: user!.privilege);
+    await handleSingle(operation: CRUD.delete, single: single, access: access);
     return Response.ok(jsonEncode(true));
   }
 
