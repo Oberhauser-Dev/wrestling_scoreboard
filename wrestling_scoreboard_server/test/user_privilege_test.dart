@@ -1,5 +1,6 @@
 import 'package:test/test.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
+import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
@@ -35,58 +36,37 @@ void main() {
     Future<UserPrivilege> getCurrentPrivilege() async =>
         (await SecuredUserController().getSingle(user.id!, obfuscate: false)).privilege;
 
-    test('Writer cannot create, update or delete users', () async {
-      final newUser = User(
-        username: 'other',
-        password: 'other',
-        createdAt: DateTime(2024),
-        privilege: UserPrivilege.admin,
-      ).toSecuredUser();
-      await expectLater(
-        handleSingle<SecuredUser>(operation: CRUD.create, single: newUser, privilege: UserPrivilege.write),
-        throwsNotAllowed,
-      );
-      expect(await SecuredUserController().getSingleByUsername('other'), isNull);
-
-      await expectLater(
-        handleSingle<SecuredUser>(
-          operation: CRUD.update,
-          single: user.copyWith(privilege: UserPrivilege.admin),
-          privilege: UserPrivilege.write,
-        ),
-        throwsNotAllowed,
-      );
-      expect(await getCurrentPrivilege(), UserPrivilege.write);
-
-      await expectLater(
-        handleSingle<SecuredUser>(operation: CRUD.delete, single: user, privilege: UserPrivilege.write),
-        throwsNotAllowed,
-      );
-      expect(await SecuredUserController().getSingleByUsername('writer'), isNotNull);
-    });
-
-    test('Writer cannot create, update or delete users via raw data', () async {
-      for (final operation in [CRUD.create, CRUD.update, CRUD.delete]) {
+    test('Accounts cannot be changed via the generic path', () async {
+      // Not even by admins, as they are only changed via the routes of users, see user_test.dart.
+      final throwsInvalid = throwsA(isA<InvalidParameterException>());
+      final newUser = User(username: 'other', password: 'other', createdAt: DateTime(2024)).toSecuredUser();
+      for (final (operation, single) in [
+        (CRUD.create, newUser),
+        (CRUD.update, user.copyWith(privilege: UserPrivilege.admin)),
+        (CRUD.delete, user),
+      ]) {
+        await expectLater(
+          handleSingle<SecuredUser>(operation: operation, single: single, privilege: UserPrivilege.admin),
+          throwsInvalid,
+          reason: operation.name,
+        );
         await expectLater(
           handleSingleRaw<SecuredUser>(
             operation: operation,
             single: {'id': user.id, 'privilege': UserPrivilege.admin.name},
-            privilege: UserPrivilege.write,
+            privilege: UserPrivilege.admin,
           ),
-          throwsNotAllowed,
+          throwsInvalid,
+          reason: operation.name,
+        );
+        await expectLater(
+          handleSingle<User>(operation: operation, single: single.toUser(), privilege: UserPrivilege.admin),
+          throwsInvalid,
           reason: operation.name,
         );
       }
+      expect(await SecuredUserController().getSingleByUsername('other'), isNull);
       expect(await getCurrentPrivilege(), UserPrivilege.write);
-    });
-
-    test('Admin can update users', () async {
-      await handleSingle<SecuredUser>(
-        operation: CRUD.update,
-        single: user.copyWith(privilege: UserPrivilege.admin),
-        privilege: UserPrivilege.admin,
-      );
-      expect(await getCurrentPrivilege(), UserPrivilege.admin);
     });
 
     test('Entities without further restriction require write privilege', () async {

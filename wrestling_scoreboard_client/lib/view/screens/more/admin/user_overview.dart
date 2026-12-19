@@ -21,26 +21,26 @@ import 'package:wrestling_scoreboard_common/common.dart';
 class UserOverview extends ConsumerWidget {
   static const route = 'user';
 
-  static void navigateTo(SecuredUser user, BuildContext context) {
+  static void navigateTo(User user, BuildContext context) {
     context.push('/${MoreScreen.route}/${AdminOverview.route}/$route/${user.id}');
   }
 
   final int id;
-  final SecuredUser? user;
+  final User? user;
 
   const UserOverview({super.key, required this.id, this.user});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localizations = context.l10n;
-    return SingleConsumer<SecuredUser>(
+    return SingleConsumer<User>(
       id: id,
       initialData: user,
       builder: (context, data) {
         final description = InfoWidget(
           obj: data,
           editPage: UserEdit(user: data),
-          onDelete: () async => (await ref.read(dataManagerProvider)).deleteSingle<SecuredUser>(data),
+          onDelete: () async => (await ref.read(dataManagerProvider)).deleteSingle<User>(data),
           classLocale: localizations.user,
           children: [
             ContentItem.icon(title: data.username, subtitle: localizations.username, iconData: Icons.person),

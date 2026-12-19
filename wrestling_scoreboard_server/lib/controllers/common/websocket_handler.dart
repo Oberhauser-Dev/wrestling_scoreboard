@@ -6,6 +6,7 @@ import 'package:shelf_web_socket/shelf_web_socket.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
@@ -98,23 +99,29 @@ void unicastUpdateSingle<T extends DataObject>(Future<T> Function(bool obfuscate
   );
 }
 
-void broadcastUpdateSingle<T extends DataObject>(Future<T> Function(bool obfuscate) builder) {
+/// The [controller] decides, who may read it. It defaults to the one of [T].
+void broadcastUpdateSingle<T extends DataObject>(
+  Future<T> Function(bool obfuscate) builder, {
+  ShelfController? controller,
+}) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
-    requiredPrivilege: ShelfController.getControllerFromDataType(T)!.controllerPrivilege,
+    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
   );
 }
 
+/// The [controller] decides, who may read it. It defaults to the one of [T].
 void broadcastUpdateMany<T extends DataObject>(
   Future<List<T>> Function(bool obfuscate) builder, {
   Type? filterType,
   int? filterId,
+  ShelfController? controller,
 }) {
   _broadcast(
     (obfuscate) async => jsonEncode(
       manyToJson(await builder(obfuscate), T, CRUD.update, isRaw: false, filterType: filterType, filterId: filterId),
     ),
-    requiredPrivilege: ShelfController.getControllerFromDataType(T)!.controllerPrivilege,
+    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
   );
 }
 
@@ -234,9 +241,6 @@ void broadcastDependants<T extends DataObject>(T single) async {
   } else if (single is Organization) {
     // SpecialCase: the full Organization list has to be updated with no filter, shouldn't occur often
     _broadcastUpdateManyInListOfFilter(single);
-  } else if (single is SecuredUser) {
-    // SpecialCase: the full User list has to be updated with no filter, shouldn't occur often
-    _broadcastUpdateManyInListOfFilter(single);
   } else if (single is TeamClubAffiliation) {
     broadcastUpdateMany<Team>(
       (obfuscate) async => (await TeamClubAffiliationController().getMany(
@@ -300,12 +304,6 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
     broadcastUpdateManyRaw(
       (obfuscate) async => await OrganizationController().getManyRaw(obfuscate: obfuscate),
       dataType: Organization,
-    );
-  } else if (T == SecuredUser) {
-    // SpecialCase: the full User list has to be updated with no filter, shouldn't occur often
-    broadcastUpdateManyRaw(
-      (obfuscate) async => await SecuredUserController().getManyRaw(obfuscate: obfuscate),
-      dataType: SecuredUser,
     );
   } else if (T == TeamClubAffiliation) {
     broadcastUpdateManyRaw(
@@ -382,6 +380,7 @@ Future<int> handleSingle<T extends DataObject>({
   UserPrivilege privilege = UserPrivilege.write,
 }) async {
   _logger.fine('${operation.name.toUpperCase()} ${single.tableName}/${single.id}');
+  _checkIsNoAccount(T);
   final controller = ShelfController.getControllerFromDataType(T)!;
   if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single.id);
   if (operation == CRUD.update) {
@@ -410,12 +409,20 @@ Future<int> handleSingle<T extends DataObject>({
   return single.id!;
 }
 
+/// Accounts are only changed by [SecuredUserController], so that their credentials never leave the server.
+void _checkIsNoAccount(Type type) {
+  if (type == SecuredUser || type == User) {
+    throw InvalidParameterException('Accounts can only be changed via /${User.cTableName}');
+  }
+}
+
 Future<int> handleSingleRaw<T extends DataObject>({
   required CRUD operation,
   required Map<String, dynamic> single,
   UserPrivilege privilege = UserPrivilege.write,
 }) async {
   _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}/${single['id']}');
+  _checkIsNoAccount(T);
   final controller = ShelfController.getControllerFromDataType(T)!;
   if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single['id']);
   if (operation == CRUD.update) {

@@ -8,25 +8,6 @@ import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
 import 'package:wrestling_scoreboard_server/services/mail.dart';
 
-SecuredUser parseAndCheckSecuredUser(String message) {
-  var user = parseSingleJson<SecuredUser>(jsonDecode(message));
-  if (!User.isValidUsername(user.username)) {
-    throw InvalidParameterException('Username not valid: ${user.username}');
-  }
-  if (user.email != null && !User.isValidEmail(user.email!)) {
-    throw InvalidParameterException('Email address not valid: ${user.email}');
-  }
-  user = user.copyWith(
-    // Only allow lowercase usernames to be registered, to avoid confusion with other accounts.
-    username: user.username.toLowerCase(),
-    email: user.email?.toLowerCase(),
-  );
-  if (supportEmail && user.email == null) {
-    throw InvalidParameterException('User $user must provide an email');
-  }
-  return user;
-}
-
 User parseAndCheckUser(String message) {
   var user = parseSingleJson<User>(jsonDecode(message));
   if (!User.isValidUsername(user.username)) {
@@ -41,7 +22,7 @@ User parseAndCheckUser(String message) {
     email: user.email?.toLowerCase(),
   );
   if (supportEmail && user.email == null) {
-    throw InvalidParameterException('User $user must provide an email');
+    throw InvalidParameterException('User ${user.username} must provide an email');
   }
   return user;
 }
@@ -55,31 +36,70 @@ class SecuredUserController extends ShelfController<SecuredUser> {
 
   SecuredUserController._internal() : super();
 
-  /// User creation endpoint for admins
-  Future<Response> postRequestSingleUser(Request request, User? _) async {
-    final message = await request.readAsString();
-    final user = parseAndCheckUser(message);
-    final id = await createSingle(user.toSecuredUser());
-    broadcastUpdateMany<SecuredUser>((obfuscate) async => await SecuredUserController().getMany(obfuscate: obfuscate));
-    return Response.ok(jsonEncode(id));
+  // The handlers are overridden, so that no entry point of this controller exposes credentials:
+  // accounts are only received and sent as [User].
+
+  /// The accounts of all users as [User] for admins.
+  @override
+  Future<Response> getRequestMany(Request request, User? _) async {
+    final users = await getMany(obfuscate: false);
+    return Response.ok(jsonEncode(users.map((user) => user.toUser()).toList()));
   }
 
-  /// SecuredUser Update endpoint for admins, disallow setting password
+  /// A single account as [User] for admins.
   @override
-  Future<Response> postRequestSingle(Request request, User? user) async {
-    final message = await request.readAsString();
-    SecuredUser securedUser = parseAndCheckSecuredUser(message);
-    final existingSecuredUser = await getSingle(securedUser.id!, obfuscate: false);
-    final needsEmailVerification = supportEmail && securedUser.email != existingSecuredUser.email;
+  Future<Response> getRequestSingle(Request request, User? _, String id) async {
+    final user = await getSingle(int.parse(id), obfuscate: false);
+    return Response.ok(jsonEncode(user.toUser()));
+  }
+
+  /// Creates or updates an account as admin, received as [User]. The password can only be set, when creating it.
+  @override
+  Future<Response> postRequestSingle(Request request, User? _) async {
+    final user = parseAndCheckUser(await request.readAsString());
+    if (user.id == null) {
+      final id = await createSingle(user.toSecuredUser());
+      _broadcastUsers();
+      return Response.ok(jsonEncode(id));
+    }
+    final existingSecuredUser = await getSingle(user.id!, obfuscate: false);
+    final needsEmailVerification = supportEmail && user.email != existingSecuredUser.email;
+    // Only take what admins can edit, as clients never receive the credentials, which would be lost otherwise.
+    SecuredUser securedUser = existingSecuredUser.copyWith(
+      username: user.username,
+      email: user.email,
+      person: user.person,
+      privilege: user.privilege,
+    );
     await updateSingle(securedUser);
     if (needsEmailVerification) {
       securedUser = await generateVerificationCode(securedUser);
       await updateSingle(securedUser);
       await sendVerificationEmail(securedUser);
     }
-    broadcastUpdateSingle<SecuredUser>((obfuscate) async => securedUser);
+    _broadcastUser(securedUser.id!);
     return Response.ok(jsonEncode(securedUser.id));
   }
+
+  /// Deletes an account as admin.
+  @override
+  Future<Response> deleteRequestSingle(Request request, User? _, String id) async {
+    await deleteSingle(int.parse(id));
+    _broadcastUsers();
+    return Response.ok(jsonEncode(true));
+  }
+
+  /// Sends the account to admins, but only without credentials.
+  void _broadcastUser(int id) => broadcastUpdateSingle<User>(
+    (obfuscate) async => (await getSingle(id, obfuscate: obfuscate)).toUser(),
+    controller: this,
+  );
+
+  /// Sends all accounts to admins, but only without credentials.
+  void _broadcastUsers() => broadcastUpdateMany<User>(
+    (obfuscate) async => (await getMany(obfuscate: obfuscate)).map((user) => user.toUser()).toList(),
+    controller: this,
+  );
 
   @override
   Future<int> createSingle(SecuredUser dataObject) async {

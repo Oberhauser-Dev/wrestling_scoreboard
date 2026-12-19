@@ -88,14 +88,13 @@ class ApiRoute {
     router.post('/auth/${VerificationCodeRequest.cTableName}', authController.requestVerificationCode);
 
     final userController = SecuredUserController();
-    // Admin: User Creation endpoint
-    router.restrictedPost('/user', userController.postRequestSingleUser, UserPrivilege.admin);
-    // Admin: User Update endpoint
-    router.restrictedPost('/${SecuredUser.cTableName}', userController.postRequestSingle, UserPrivilege.admin);
-    router.restrictedGet('/${SecuredUser.cTableName}s', userController.getRequestMany, UserPrivilege.admin);
-    router.restrictedGetOne(
-      '/${SecuredUser.cTableName}s/<id|[0-9]+>',
-      userController.getRequestSingle,
+    // Admin: Accounts are only exposed as users without credentials, never as secured users.
+    router.restrictedGet('/${User.cTableName}s', userController.getRequestMany, UserPrivilege.admin);
+    router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle, UserPrivilege.admin);
+    router.restrictedPost('/${User.cTableName}', userController.postRequestSingle, UserPrivilege.admin);
+    router.restrictedDeleteOne(
+      '/${User.cTableName}/<id|[0-9]+>',
+      userController.deleteRequestSingle,
       UserPrivilege.admin,
     );
 
