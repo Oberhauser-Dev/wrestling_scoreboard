@@ -14,13 +14,14 @@ final _logger = Logger('SearchController');
 class SearchController {
   /// Search all tables
   Future<Response> search(Request request, AccessControl access) async {
-    final bool obfuscate = await access.mustObfuscate();
-
     final queryParams = request.requestedUri.queryParameters;
 
     final likeParam = queryParams['like'];
     final querySearchTypeStr = queryParams['type'];
     final searchOrganizationId = int.tryParse(queryParams['org'] ?? '');
+    final bool obfuscate = await access.mustObfuscate(
+      searchOrganizationId == null ? null : (type: Organization, id: searchOrganizationId),
+    );
     final useProvider = bool.parse(queryParams['use_provider'] ?? 'false');
     final isValidLikeSearch = likeParam != null && (likeParam.length >= 3 || double.tryParse(likeParam) != null);
     final searchAllTypes = querySearchTypeStr == null;

@@ -27,7 +27,7 @@ class MembershipController extends ShelfController<Membership> with Organization
         ORDER BY tm.date DESC, tmb.pos;''';
 
   Future<Response> requestTeamMatchBouts(Request request, AccessControl access, String id) async {
-    final bool obfuscate = await access.mustObfuscate();
+    final bool obfuscate = await access.mustObfuscate((type: Membership, id: int.parse(id)));
 
     return TeamMatchBoutController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
@@ -48,7 +48,7 @@ class MembershipController extends ShelfController<Membership> with Organization
         ORDER BY cpt.date DESC, cb.pos;''';
 
   Future<Response> requestCompetitionBouts(Request request, AccessControl access, String id) async {
-    final bool obfuscate = await access.mustObfuscate();
+    final bool obfuscate = await access.mustObfuscate((type: Membership, id: int.parse(id)));
 
     return CompetitionBoutController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,

@@ -27,7 +27,7 @@ class TeamController extends ShelfController<Team> with OrganizationalController
         ORDER BY date;''';
 
   Future<Response> requestTeamMatches(Request request, AccessControl access, String id) async {
-    final bool obfuscate = await access.mustObfuscate();
+    final bool obfuscate = await access.mustObfuscate((type: Team, id: int.parse(id)));
     return TeamMatchController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
       sqlQuery: teamMatchesQuery,
@@ -45,7 +45,7 @@ class TeamController extends ShelfController<Team> with OrganizationalController
         ORDER BY c.name;''';
 
   Future<Response> requestClubs(Request request, AccessControl access, String id) async {
-    final bool obfuscate = await access.mustObfuscate();
+    final bool obfuscate = await access.mustObfuscate((type: Team, id: int.parse(id)));
     return ClubController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
       sqlQuery: clubsQuery,

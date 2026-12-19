@@ -421,6 +421,72 @@ void main() {
       }
     });
 
+    test('Scoped read permission reveals personal data within the requested entity', () async {
+      final instance = await server.init();
+      final address = '${instance.address.address}:${instance.port}';
+      try {
+        final headers = await getAuthHeaders('http://$address/api', username: 'scoped', password: 'scoped');
+        final member = mockedData.tmb1.bout.r!.membership;
+        final opponent = mockedData.tmb1.bout.b!.membership;
+        expect((member.club, opponent.club), (homeClub, guestClub));
+        final memberName = member.person.prename;
+        final opponentName = opponent.person.prename;
+
+        Future<String> get(String path) async {
+          final res = await http.get(Uri.parse('http://$address/api/$path'), headers: headers);
+          expect(res.statusCode, 200, reason: res.body);
+          return res.body;
+        }
+
+        Future<void> expectNames(String path, {required bool member, required bool opponent}) async {
+          final body = await get(path);
+          expect(body, member ? contains(memberName) : isNot(contains(memberName)), reason: path);
+          expect(body, opponent ? contains(opponentName) : isNot(contains(opponentName)), reason: path);
+        }
+
+        final matchBouts = 'team_match/${match.id}/team_match_bouts';
+        await expectNames(matchBouts, member: false, opponent: false);
+
+        await permit(club: homeClub, privilege: UserPrivilege.read);
+        await expectNames('club/${homeClub.id}/memberships', member: true, opponent: false);
+        await expectNames('club/${guestClub.id}/memberships', member: false, opponent: false);
+        await expectNames('person/${member.person.id}', member: true, opponent: false);
+        await expectNames('person/${opponent.person.id}', member: false, opponent: false);
+        // Opponents are visible within the match.
+        await expectNames(matchBouts, member: true, opponent: true);
+        await expectNames('bout/${mockedData.tmb1.bout.id}', member: true, opponent: true);
+        // Lists without a specific entity
+        await expectNames('persons', member: false, opponent: false);
+        await expectNames('search?like=$memberName', member: false, opponent: false);
+        await expectNames('search?like=$memberName&org=${organization.id}', member: false, opponent: false);
+        await expectLater(update(homeClub.copyWith(name: 'Changed')), throwsForbidden);
+
+        final messages = <String>[];
+        final webSocket = await WebSocket.connect('ws://$address/ws');
+        webSocket.listen((message) => messages.add(message as String));
+        webSocket.add(jsonEncode(headers));
+        await Future.delayed(const Duration(milliseconds: 500));
+        Future<String> broadcastOf<T extends DataObject>(T single) async {
+          messages.clear();
+          await handleSingle<T>(operation: CRUD.update, single: single, access: AccessControl(admin));
+          await Future.delayed(const Duration(milliseconds: 500));
+          expect(messages, isNotEmpty);
+          return messages.join();
+        }
+
+        expect(await broadcastOf(mockedData.tmb1), contains(opponentName));
+        expect(await broadcastOf(member), contains(memberName));
+        expect(await broadcastOf(opponent), isNot(contains(opponentName)));
+        await webSocket.close();
+
+        await permit(organization: organization, privilege: UserPrivilege.read);
+        await expectNames('search?like=$memberName&org=${organization.id}', member: true, opponent: false);
+        await expectNames('person/${opponent.person.id}', member: false, opponent: true);
+      } finally {
+        await instance.close(force: true);
+      }
+    });
+
     test('Is enforced via REST and WebSocket', () async {
       final instance = await server.init();
       final address = '${instance.address.address}:${instance.port}';

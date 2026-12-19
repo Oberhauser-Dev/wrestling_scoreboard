@@ -58,6 +58,9 @@ and on everything below it. They only extend the global privilege:
   admin can manage them. Clubs of a team match cannot edit those of the league. If one is used by several entities,
   editing it requires `write` on all of them.
 - **Reading:** Only persons and memberships are obfuscated without the `read` privilege, everything else is public.
+  - A scoped `read` reveals them, if the requested entity, or the one whose list is requested, belongs to the scope. It
+    applies to everything nested, so e.g. the opponents are visible in the matches of a club, but not on their own page.
+    Lists without such an entity, e.g. the search without selecting an organization, stay obfuscated.
   - Any scoped `write` reveals them in all organizations, e.g. to select the athletes of a match. As scoped admins can
     grant `write`, they decide on their own, who can see personal data. It may be limited to the own organization later.
 - **Delegation:** A scoped `admin` can manage the permissions of the same scope or below, but never global privileges.

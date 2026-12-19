@@ -75,7 +75,7 @@ Future<void> _addDataToWsChannel({
   final access = AccessControl(user);
   if (!await access.canRead(controller, entity)) return;
 
-  if (await access.mustObfuscate()) {
+  if (await access.mustObfuscate(entity)) {
     channel.sink.add(await buildObfuscatedData());
   } else {
     channel.sink.add(await buildData());
