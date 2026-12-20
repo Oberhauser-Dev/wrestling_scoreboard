@@ -4,6 +4,8 @@ targets:
       json_serializable:
         options:
           explicit_to_json: true
+      wrestling_scoreboard_common:genericDataObjectBuilder:
+        enabled: true
 
 builders:
   genericDataObjectBuilder:
@@ -12,5 +14,6 @@ builders:
     build_extensions: {".dart": ["generic_data_objects.dart"]}
     build_to: source
     required_inputs: [".freezed.dart", ".g.dart"]
-    auto_apply: root_package
+    # Only generate for this package, but not for packages depending on it.
+    auto_apply: none
 
