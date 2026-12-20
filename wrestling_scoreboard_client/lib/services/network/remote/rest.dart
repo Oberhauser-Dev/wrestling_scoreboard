@@ -107,9 +107,6 @@ class RestDataManager extends DataManager {
 
   @override
   Future<void> deleteSingle<T extends DataObject>(T single) async {
-    // _webSocketManager.addToSink(jsonEncode(singleToJson(single, T, CRUD.delete)));
-    // Use rest, as it can be awaited.
-
     final uri = Uri.parse('$_apiUrl/${single.tableName}/${single.id}');
     final response = await http.delete(uri, headers: _headers);
 
