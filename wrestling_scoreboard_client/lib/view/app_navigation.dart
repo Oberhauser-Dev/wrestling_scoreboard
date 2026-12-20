@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wrestling_scoreboard_client/view/screens/home/explore.dart';

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'competition_system_phase.dart';
@@ -9,6 +9,7 @@ part of 'competition_system_phase.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -35,16 +36,21 @@ $CompetitionSystemPhaseCopyWith<CompetitionSystemPhase> get copyWith => _$Compet
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionSystemPhase&&(identical(other.id, id) || other.id == id)&&(identical(other.competitionSystemAffiliation, competitionSystemAffiliation) || other.competitionSystemAffiliation == competitionSystemAffiliation)&&(identical(other.competitionSystem, competitionSystem) || other.competitionSystem == competitionSystem)&&(identical(other.poolGroupCount, poolGroupCount) || other.poolGroupCount == poolGroupCount)&&(identical(other.isCrossOver, isCrossOver) || other.isCrossOver == isCrossOver)&&(identical(other.maxRank, maxRank) || other.maxRank == maxRank)&&(identical(other.pos, pos) || other.pos == pos));
+  final _this = this as CompetitionSystemPhase;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionSystemPhase&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.competitionSystemAffiliation, _this.competitionSystemAffiliation) || other.competitionSystemAffiliation == _this.competitionSystemAffiliation)&&(identical(other.competitionSystem, _this.competitionSystem) || other.competitionSystem == _this.competitionSystem)&&(identical(other.poolGroupCount, _this.poolGroupCount) || other.poolGroupCount == _this.poolGroupCount)&&(identical(other.isCrossOver, _this.isCrossOver) || other.isCrossOver == _this.isCrossOver)&&(identical(other.maxRank, _this.maxRank) || other.maxRank == _this.maxRank)&&(identical(other.pos, _this.pos) || other.pos == _this.pos));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,competitionSystemAffiliation,competitionSystem,poolGroupCount,isCrossOver,maxRank,pos);
+int get hashCode {
+  final _this = this as CompetitionSystemPhase;
+  return Object.hash(runtimeType,_this.id,_this.competitionSystemAffiliation,_this.competitionSystem,_this.poolGroupCount,_this.isCrossOver,_this.maxRank,_this.pos);
+}
 
 @override
 String toString() {
-  return 'CompetitionSystemPhase(id: $id, competitionSystemAffiliation: $competitionSystemAffiliation, competitionSystem: $competitionSystem, poolGroupCount: $poolGroupCount, isCrossOver: $isCrossOver, maxRank: $maxRank, pos: $pos)';
+  final _this = this as CompetitionSystemPhase;
+  return 'CompetitionSystemPhase(id: ${_this.id}, competitionSystemAffiliation: ${_this.competitionSystemAffiliation}, competitionSystem: ${_this.competitionSystem}, poolGroupCount: ${_this.poolGroupCount}, isCrossOver: ${_this.isCrossOver}, maxRank: ${_this.maxRank}, pos: ${_this.pos})';
 }
 
 
@@ -73,7 +79,7 @@ class _$CompetitionSystemPhaseCopyWithImpl<$Res>
 /// Create a copy of CompetitionSystemPhase
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? competitionSystemAffiliation = null,Object? competitionSystem = null,Object? poolGroupCount = null,Object? isCrossOver = null,Object? maxRank = freezed,Object? pos = null,}) {
-  return _then(_self.copyWith(
+  return _then(CompetitionSystemPhase(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,competitionSystemAffiliation: null == competitionSystemAffiliation ? _self.competitionSystemAffiliation : competitionSystemAffiliation // ignore: cast_nullable_to_non_nullable
 as CompetitionSystemAffiliation,competitionSystem: null == competitionSystem ? _self.competitionSystem : competitionSystem // ignore: cast_nullable_to_non_nullable
@@ -262,16 +268,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionSystemPhase&&(identical(other.id, id) || other.id == id)&&(identical(other.competitionSystemAffiliation, competitionSystemAffiliation) || other.competitionSystemAffiliation == competitionSystemAffiliation)&&(identical(other.competitionSystem, competitionSystem) || other.competitionSystem == competitionSystem)&&(identical(other.poolGroupCount, poolGroupCount) || other.poolGroupCount == poolGroupCount)&&(identical(other.isCrossOver, isCrossOver) || other.isCrossOver == isCrossOver)&&(identical(other.maxRank, maxRank) || other.maxRank == maxRank)&&(identical(other.pos, pos) || other.pos == pos));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionSystemPhase&&(identical(other.id, id) || other.id == id)&&(identical(other.competitionSystemAffiliation, competitionSystemAffiliation) || other.competitionSystemAffiliation == competitionSystemAffiliation)&&(identical(other.competitionSystem, competitionSystem) || other.competitionSystem == competitionSystem)&&(identical(other.poolGroupCount, poolGroupCount) || other.poolGroupCount == poolGroupCount)&&(identical(other.isCrossOver, isCrossOver) || other.isCrossOver == isCrossOver)&&(identical(other.maxRank, maxRank) || other.maxRank == maxRank)&&(identical(other.pos, pos) || other.pos == pos));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,competitionSystemAffiliation,competitionSystem,poolGroupCount,isCrossOver,maxRank,pos);
+int get hashCode {
+    return Object.hash(runtimeType,id,competitionSystemAffiliation,competitionSystem,poolGroupCount,isCrossOver,maxRank,pos);
+}
 
 @override
 String toString() {
-  return 'CompetitionSystemPhase(id: $id, competitionSystemAffiliation: $competitionSystemAffiliation, competitionSystem: $competitionSystem, poolGroupCount: $poolGroupCount, isCrossOver: $isCrossOver, maxRank: $maxRank, pos: $pos)';
+    return 'CompetitionSystemPhase(id: $id, competitionSystemAffiliation: $competitionSystemAffiliation, competitionSystem: $competitionSystem, poolGroupCount: $poolGroupCount, isCrossOver: $isCrossOver, maxRank: $maxRank, pos: $pos)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'person.dart';
@@ -9,6 +9,7 @@ part of 'person.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $PersonCopyWith<Person> get copyWith => _$PersonCopyWithImpl<Person>(this as Per
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Person&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.prename, prename) || other.prename == prename)&&(identical(other.surname, surname) || other.surname == surname)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.nationality, nationality) || other.nationality == nationality)&&(identical(other.imageUri, imageUri) || other.imageUri == imageUri));
+  final _this = this as Person;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Person&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orgSyncId, _this.orgSyncId) || other.orgSyncId == _this.orgSyncId)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.prename, _this.prename) || other.prename == _this.prename)&&(identical(other.surname, _this.surname) || other.surname == _this.surname)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.nationality, _this.nationality) || other.nationality == _this.nationality)&&(identical(other.imageUri, _this.imageUri) || other.imageUri == _this.imageUri));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,prename,surname,gender,birthDate,nationality,imageUri);
+int get hashCode {
+  final _this = this as Person;
+  return Object.hash(runtimeType,_this.id,_this.orgSyncId,_this.organization,_this.prename,_this.surname,_this.gender,_this.birthDate,_this.nationality,_this.imageUri);
+}
 
 @override
 String toString() {
-  return 'Person(id: $id, orgSyncId: $orgSyncId, organization: $organization, prename: $prename, surname: $surname, gender: $gender, birthDate: $birthDate, nationality: $nationality, imageUri: $imageUri)';
+  final _this = this as Person;
+  return 'Person(id: ${_this.id}, orgSyncId: ${_this.orgSyncId}, organization: ${_this.organization}, prename: ${_this.prename}, surname: ${_this.surname}, gender: ${_this.gender}, birthDate: ${_this.birthDate}, nationality: ${_this.nationality}, imageUri: ${_this.imageUri})';
 }
 
 
@@ -66,7 +72,7 @@ class _$PersonCopyWithImpl<$Res>
 /// Create a copy of Person
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? orgSyncId = freezed,Object? organization = freezed,Object? prename = null,Object? surname = null,Object? gender = freezed,Object? birthDate = freezed,Object? nationality = freezed,Object? imageUri = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Person(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,orgSyncId: freezed == orgSyncId ? _self.orgSyncId : orgSyncId // ignore: cast_nullable_to_non_nullable
 as String?,organization: freezed == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
@@ -255,16 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Person&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.prename, prename) || other.prename == prename)&&(identical(other.surname, surname) || other.surname == surname)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.nationality, nationality) || other.nationality == nationality)&&(identical(other.imageUri, imageUri) || other.imageUri == imageUri));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Person&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.prename, prename) || other.prename == prename)&&(identical(other.surname, surname) || other.surname == surname)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.nationality, nationality) || other.nationality == nationality)&&(identical(other.imageUri, imageUri) || other.imageUri == imageUri));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,prename,surname,gender,birthDate,nationality,imageUri);
+int get hashCode {
+    return Object.hash(runtimeType,id,orgSyncId,organization,prename,surname,gender,birthDate,nationality,imageUri);
+}
 
 @override
 String toString() {
-  return 'Person(id: $id, orgSyncId: $orgSyncId, organization: $organization, prename: $prename, surname: $surname, gender: $gender, birthDate: $birthDate, nationality: $nationality, imageUri: $imageUri)';
+    return 'Person(id: $id, orgSyncId: $orgSyncId, organization: $organization, prename: $prename, surname: $surname, gender: $gender, birthDate: $birthDate, nationality: $nationality, imageUri: $imageUri)';
 }
 
 

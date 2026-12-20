@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'division.dart';
@@ -9,6 +9,7 @@ part of 'division.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $DivisionCopyWith<Division> get copyWith => _$DivisionCopyWithImpl<Division>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Division&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.seasonPartitions, seasonPartitions) || other.seasonPartitions == seasonPartitions)&&(identical(other.parent, parent) || other.parent == parent));
+  final _this = this as Division;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Division&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orgSyncId, _this.orgSyncId) || other.orgSyncId == _this.orgSyncId)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate)&&(identical(other.boutConfig, _this.boutConfig) || other.boutConfig == _this.boutConfig)&&(identical(other.seasonPartitions, _this.seasonPartitions) || other.seasonPartitions == _this.seasonPartitions)&&(identical(other.parent, _this.parent) || other.parent == _this.parent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,name,startDate,endDate,boutConfig,seasonPartitions,parent);
+int get hashCode {
+  final _this = this as Division;
+  return Object.hash(runtimeType,_this.id,_this.orgSyncId,_this.organization,_this.name,_this.startDate,_this.endDate,_this.boutConfig,_this.seasonPartitions,_this.parent);
+}
 
 @override
 String toString() {
-  return 'Division(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, startDate: $startDate, endDate: $endDate, boutConfig: $boutConfig, seasonPartitions: $seasonPartitions, parent: $parent)';
+  final _this = this as Division;
+  return 'Division(id: ${_this.id}, orgSyncId: ${_this.orgSyncId}, organization: ${_this.organization}, name: ${_this.name}, startDate: ${_this.startDate}, endDate: ${_this.endDate}, boutConfig: ${_this.boutConfig}, seasonPartitions: ${_this.seasonPartitions}, parent: ${_this.parent})';
 }
 
 
@@ -66,7 +72,7 @@ class _$DivisionCopyWithImpl<$Res>
 /// Create a copy of Division
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? orgSyncId = freezed,Object? organization = null,Object? name = null,Object? startDate = null,Object? endDate = null,Object? boutConfig = null,Object? seasonPartitions = null,Object? parent = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Division(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,orgSyncId: freezed == orgSyncId ? _self.orgSyncId : orgSyncId // ignore: cast_nullable_to_non_nullable
 as String?,organization: null == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
@@ -273,16 +279,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Division&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.seasonPartitions, seasonPartitions) || other.seasonPartitions == seasonPartitions)&&(identical(other.parent, parent) || other.parent == parent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Division&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.seasonPartitions, seasonPartitions) || other.seasonPartitions == seasonPartitions)&&(identical(other.parent, parent) || other.parent == parent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,name,startDate,endDate,boutConfig,seasonPartitions,parent);
+int get hashCode {
+    return Object.hash(runtimeType,id,orgSyncId,organization,name,startDate,endDate,boutConfig,seasonPartitions,parent);
+}
 
 @override
 String toString() {
-  return 'Division(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, startDate: $startDate, endDate: $endDate, boutConfig: $boutConfig, seasonPartitions: $seasonPartitions, parent: $parent)';
+    return 'Division(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, startDate: $startDate, endDate: $endDate, boutConfig: $boutConfig, seasonPartitions: $seasonPartitions, parent: $parent)';
 }
 
 

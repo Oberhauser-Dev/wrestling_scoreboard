@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'athlete_bout_state.dart';
@@ -9,6 +9,7 @@ part of 'athlete_bout_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -29,16 +30,21 @@ $AthleteBoutStateCopyWith<AthleteBoutState> get copyWith => _$AthleteBoutStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AthleteBoutState&&(identical(other.id, id) || other.id == id)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.classificationPoints, classificationPoints) || other.classificationPoints == classificationPoints)&&(identical(other.activityTime, activityTime) || other.activityTime == activityTime)&&(identical(other.injuryTime, injuryTime) || other.injuryTime == injuryTime)&&(identical(other.isInjuryTimeRunning, isInjuryTimeRunning) || other.isInjuryTimeRunning == isInjuryTimeRunning)&&(identical(other.bleedingInjuryTime, bleedingInjuryTime) || other.bleedingInjuryTime == bleedingInjuryTime)&&(identical(other.isBleedingInjuryTimeRunning, isBleedingInjuryTimeRunning) || other.isBleedingInjuryTimeRunning == isBleedingInjuryTimeRunning));
+  final _this = this as AthleteBoutState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AthleteBoutState&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.membership, _this.membership) || other.membership == _this.membership)&&(identical(other.classificationPoints, _this.classificationPoints) || other.classificationPoints == _this.classificationPoints)&&(identical(other.activityTime, _this.activityTime) || other.activityTime == _this.activityTime)&&(identical(other.injuryTime, _this.injuryTime) || other.injuryTime == _this.injuryTime)&&(identical(other.isInjuryTimeRunning, _this.isInjuryTimeRunning) || other.isInjuryTimeRunning == _this.isInjuryTimeRunning)&&(identical(other.bleedingInjuryTime, _this.bleedingInjuryTime) || other.bleedingInjuryTime == _this.bleedingInjuryTime)&&(identical(other.isBleedingInjuryTimeRunning, _this.isBleedingInjuryTimeRunning) || other.isBleedingInjuryTimeRunning == _this.isBleedingInjuryTimeRunning));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,membership,classificationPoints,activityTime,injuryTime,isInjuryTimeRunning,bleedingInjuryTime,isBleedingInjuryTimeRunning);
+int get hashCode {
+  final _this = this as AthleteBoutState;
+  return Object.hash(runtimeType,_this.id,_this.membership,_this.classificationPoints,_this.activityTime,_this.injuryTime,_this.isInjuryTimeRunning,_this.bleedingInjuryTime,_this.isBleedingInjuryTimeRunning);
+}
 
 @override
 String toString() {
-  return 'AthleteBoutState(id: $id, membership: $membership, classificationPoints: $classificationPoints, activityTime: $activityTime, injuryTime: $injuryTime, isInjuryTimeRunning: $isInjuryTimeRunning, bleedingInjuryTime: $bleedingInjuryTime, isBleedingInjuryTimeRunning: $isBleedingInjuryTimeRunning)';
+  final _this = this as AthleteBoutState;
+  return 'AthleteBoutState(id: ${_this.id}, membership: ${_this.membership}, classificationPoints: ${_this.classificationPoints}, activityTime: ${_this.activityTime}, injuryTime: ${_this.injuryTime}, isInjuryTimeRunning: ${_this.isInjuryTimeRunning}, bleedingInjuryTime: ${_this.bleedingInjuryTime}, isBleedingInjuryTimeRunning: ${_this.isBleedingInjuryTimeRunning})';
 }
 
 
@@ -67,7 +73,7 @@ class _$AthleteBoutStateCopyWithImpl<$Res>
 /// Create a copy of AthleteBoutState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? membership = null,Object? classificationPoints = freezed,Object? activityTime = freezed,Object? injuryTime = freezed,Object? isInjuryTimeRunning = null,Object? bleedingInjuryTime = freezed,Object? isBleedingInjuryTimeRunning = null,}) {
-  return _then(_self.copyWith(
+  return _then(AthleteBoutState(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,membership: null == membership ? _self.membership : membership // ignore: cast_nullable_to_non_nullable
 as Membership,classificationPoints: freezed == classificationPoints ? _self.classificationPoints : classificationPoints // ignore: cast_nullable_to_non_nullable
@@ -252,16 +258,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AthleteBoutState&&(identical(other.id, id) || other.id == id)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.classificationPoints, classificationPoints) || other.classificationPoints == classificationPoints)&&(identical(other.activityTime, activityTime) || other.activityTime == activityTime)&&(identical(other.injuryTime, injuryTime) || other.injuryTime == injuryTime)&&(identical(other.isInjuryTimeRunning, isInjuryTimeRunning) || other.isInjuryTimeRunning == isInjuryTimeRunning)&&(identical(other.bleedingInjuryTime, bleedingInjuryTime) || other.bleedingInjuryTime == bleedingInjuryTime)&&(identical(other.isBleedingInjuryTimeRunning, isBleedingInjuryTimeRunning) || other.isBleedingInjuryTimeRunning == isBleedingInjuryTimeRunning));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AthleteBoutState&&(identical(other.id, id) || other.id == id)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.classificationPoints, classificationPoints) || other.classificationPoints == classificationPoints)&&(identical(other.activityTime, activityTime) || other.activityTime == activityTime)&&(identical(other.injuryTime, injuryTime) || other.injuryTime == injuryTime)&&(identical(other.isInjuryTimeRunning, isInjuryTimeRunning) || other.isInjuryTimeRunning == isInjuryTimeRunning)&&(identical(other.bleedingInjuryTime, bleedingInjuryTime) || other.bleedingInjuryTime == bleedingInjuryTime)&&(identical(other.isBleedingInjuryTimeRunning, isBleedingInjuryTimeRunning) || other.isBleedingInjuryTimeRunning == isBleedingInjuryTimeRunning));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,membership,classificationPoints,activityTime,injuryTime,isInjuryTimeRunning,bleedingInjuryTime,isBleedingInjuryTimeRunning);
+int get hashCode {
+    return Object.hash(runtimeType,id,membership,classificationPoints,activityTime,injuryTime,isInjuryTimeRunning,bleedingInjuryTime,isBleedingInjuryTimeRunning);
+}
 
 @override
 String toString() {
-  return 'AthleteBoutState(id: $id, membership: $membership, classificationPoints: $classificationPoints, activityTime: $activityTime, injuryTime: $injuryTime, isInjuryTimeRunning: $isInjuryTimeRunning, bleedingInjuryTime: $bleedingInjuryTime, isBleedingInjuryTimeRunning: $isBleedingInjuryTimeRunning)';
+    return 'AthleteBoutState(id: $id, membership: $membership, classificationPoints: $classificationPoints, activityTime: $activityTime, injuryTime: $injuryTime, isInjuryTimeRunning: $isInjuryTimeRunning, bleedingInjuryTime: $bleedingInjuryTime, isBleedingInjuryTimeRunning: $isBleedingInjuryTimeRunning)';
 }
 
 

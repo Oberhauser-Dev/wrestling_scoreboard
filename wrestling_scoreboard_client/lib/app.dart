@@ -3,9 +3,8 @@ import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:material_duration_picker/material_duration_picker.dart';
@@ -111,14 +110,17 @@ class WrestlingScoreboardAppState extends ConsumerState<WrestlingScoreboardApp> 
                             themeMode: themeMode,
                             localizationsDelegates: const [
                               AppLocalizations.delegate,
-                              GlobalMaterialLocalizations.delegate,
-                              GlobalWidgetsLocalizations.delegate,
-                              GlobalCupertinoLocalizations.delegate,
+                              ...GlobalMaterialLocalizations.delegates,
                               GlobalMaterialDurationPickerLocalizations.delegate,
                             ],
                             supportedLocales: Preferences.supportedLanguages,
+                            // TODO: Remove the bridge when flutter_markdown_plus uses material_ui.
+                            // See: https://github.com/foresightmobile/flutter_markdown_plus/issues/144
                             builder: (context, child) =>
-                                GlobalWidget(child: child ?? const CircularProgressIndicator()),
+                                // ignore: deprecated_member_use
+                                MaterialUiCompatibilityBridge(
+                                  child: GlobalWidget(child: child ?? const CircularProgressIndicator()),
+                                ),
                             locale: locale,
                             routerConfig: routerConfig,
                           ),

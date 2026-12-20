@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'organization.dart';
@@ -9,6 +9,7 @@ part of 'organization.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $OrganizationCopyWith<Organization> get copyWith => _$OrganizationCopyWithImpl<O
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Organization&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.abbreviation, abbreviation) || other.abbreviation == abbreviation)&&(identical(other.parent, parent) || other.parent == parent)&&(identical(other.apiProvider, apiProvider) || other.apiProvider == apiProvider)&&(identical(other.reportProvider, reportProvider) || other.reportProvider == reportProvider)&&(identical(other.imageUri, imageUri) || other.imageUri == imageUri));
+  final _this = this as Organization;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Organization&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.abbreviation, _this.abbreviation) || other.abbreviation == _this.abbreviation)&&(identical(other.parent, _this.parent) || other.parent == _this.parent)&&(identical(other.apiProvider, _this.apiProvider) || other.apiProvider == _this.apiProvider)&&(identical(other.reportProvider, _this.reportProvider) || other.reportProvider == _this.reportProvider)&&(identical(other.imageUri, _this.imageUri) || other.imageUri == _this.imageUri));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,abbreviation,parent,apiProvider,reportProvider,imageUri);
+int get hashCode {
+  final _this = this as Organization;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.abbreviation,_this.parent,_this.apiProvider,_this.reportProvider,_this.imageUri);
+}
 
 @override
 String toString() {
-  return 'Organization(id: $id, name: $name, abbreviation: $abbreviation, parent: $parent, apiProvider: $apiProvider, reportProvider: $reportProvider, imageUri: $imageUri)';
+  final _this = this as Organization;
+  return 'Organization(id: ${_this.id}, name: ${_this.name}, abbreviation: ${_this.abbreviation}, parent: ${_this.parent}, apiProvider: ${_this.apiProvider}, reportProvider: ${_this.reportProvider}, imageUri: ${_this.imageUri})';
 }
 
 
@@ -66,7 +72,7 @@ class _$OrganizationCopyWithImpl<$Res>
 /// Create a copy of Organization
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = null,Object? abbreviation = freezed,Object? parent = freezed,Object? apiProvider = freezed,Object? reportProvider = freezed,Object? imageUri = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Organization(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,abbreviation: freezed == abbreviation ? _self.abbreviation : abbreviation // ignore: cast_nullable_to_non_nullable
@@ -251,16 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Organization&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.abbreviation, abbreviation) || other.abbreviation == abbreviation)&&(identical(other.parent, parent) || other.parent == parent)&&(identical(other.apiProvider, apiProvider) || other.apiProvider == apiProvider)&&(identical(other.reportProvider, reportProvider) || other.reportProvider == reportProvider)&&(identical(other.imageUri, imageUri) || other.imageUri == imageUri));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Organization&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.abbreviation, abbreviation) || other.abbreviation == abbreviation)&&(identical(other.parent, parent) || other.parent == parent)&&(identical(other.apiProvider, apiProvider) || other.apiProvider == apiProvider)&&(identical(other.reportProvider, reportProvider) || other.reportProvider == reportProvider)&&(identical(other.imageUri, imageUri) || other.imageUri == imageUri));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,abbreviation,parent,apiProvider,reportProvider,imageUri);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,abbreviation,parent,apiProvider,reportProvider,imageUri);
+}
 
 @override
 String toString() {
-  return 'Organization(id: $id, name: $name, abbreviation: $abbreviation, parent: $parent, apiProvider: $apiProvider, reportProvider: $reportProvider, imageUri: $imageUri)';
+    return 'Organization(id: $id, name: $name, abbreviation: $abbreviation, parent: $parent, apiProvider: $apiProvider, reportProvider: $reportProvider, imageUri: $imageUri)';
 }
 
 

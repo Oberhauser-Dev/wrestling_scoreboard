@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The opacities of content by its emphasis, which depend on the theme.
 /// Material Design distinguishes the emphasis of text by the color roles [ColorScheme.onSurface] (high emphasis)

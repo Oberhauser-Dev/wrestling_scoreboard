@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'age_category.dart';
@@ -9,6 +9,7 @@ part of 'age_category.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -30,16 +31,21 @@ $AgeCategoryCopyWith<AgeCategory> get copyWith => _$AgeCategoryCopyWithImpl<AgeC
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgeCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.minAge, minAge) || other.minAge == minAge)&&(identical(other.maxAge, maxAge) || other.maxAge == maxAge));
+  final _this = this as AgeCategory;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgeCategory&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orgSyncId, _this.orgSyncId) || other.orgSyncId == _this.orgSyncId)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.minAge, _this.minAge) || other.minAge == _this.minAge)&&(identical(other.maxAge, _this.maxAge) || other.maxAge == _this.maxAge));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,name,minAge,maxAge);
+int get hashCode {
+  final _this = this as AgeCategory;
+  return Object.hash(runtimeType,_this.id,_this.orgSyncId,_this.organization,_this.name,_this.minAge,_this.maxAge);
+}
 
 @override
 String toString() {
-  return 'AgeCategory(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, minAge: $minAge, maxAge: $maxAge)';
+  final _this = this as AgeCategory;
+  return 'AgeCategory(id: ${_this.id}, orgSyncId: ${_this.orgSyncId}, organization: ${_this.organization}, name: ${_this.name}, minAge: ${_this.minAge}, maxAge: ${_this.maxAge})';
 }
 
 
@@ -68,7 +74,7 @@ class _$AgeCategoryCopyWithImpl<$Res>
 /// Create a copy of AgeCategory
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? orgSyncId = freezed,Object? organization = freezed,Object? name = null,Object? minAge = null,Object? maxAge = null,}) {
-  return _then(_self.copyWith(
+  return _then(AgeCategory(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,orgSyncId: freezed == orgSyncId ? _self.orgSyncId : orgSyncId // ignore: cast_nullable_to_non_nullable
 as String?,organization: freezed == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
@@ -253,16 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgeCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.minAge, minAge) || other.minAge == minAge)&&(identical(other.maxAge, maxAge) || other.maxAge == maxAge));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgeCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.minAge, minAge) || other.minAge == minAge)&&(identical(other.maxAge, maxAge) || other.maxAge == maxAge));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,name,minAge,maxAge);
+int get hashCode {
+    return Object.hash(runtimeType,id,orgSyncId,organization,name,minAge,maxAge);
+}
 
 @override
 String toString() {
-  return 'AgeCategory(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, minAge: $minAge, maxAge: $maxAge)';
+    return 'AgeCategory(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, minAge: $minAge, maxAge: $maxAge)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'competition_person.dart';
@@ -9,6 +9,7 @@ part of 'competition_person.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $CompetitionPersonCopyWith<CompetitionPerson> get copyWith => _$CompetitionPerso
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionPerson&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.person, person) || other.person == person)&&(identical(other.role, role) || other.role == role));
+  final _this = this as CompetitionPerson;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionPerson&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.competition, _this.competition) || other.competition == _this.competition)&&(identical(other.person, _this.person) || other.person == _this.person)&&(identical(other.role, _this.role) || other.role == _this.role));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,competition,person,role);
+int get hashCode {
+  final _this = this as CompetitionPerson;
+  return Object.hash(runtimeType,_this.id,_this.competition,_this.person,_this.role);
+}
 
 @override
 String toString() {
-  return 'CompetitionPerson(id: $id, competition: $competition, person: $person, role: $role)';
+  final _this = this as CompetitionPerson;
+  return 'CompetitionPerson(id: ${_this.id}, competition: ${_this.competition}, person: ${_this.person}, role: ${_this.role})';
 }
 
 
@@ -66,7 +72,7 @@ class _$CompetitionPersonCopyWithImpl<$Res>
 /// Create a copy of CompetitionPerson
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? competition = null,Object? person = null,Object? role = null,}) {
-  return _then(_self.copyWith(
+  return _then(CompetitionPerson(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,competition: null == competition ? _self.competition : competition // ignore: cast_nullable_to_non_nullable
 as Competition,person: null == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
@@ -251,16 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionPerson&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.person, person) || other.person == person)&&(identical(other.role, role) || other.role == role));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionPerson&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.person, person) || other.person == person)&&(identical(other.role, role) || other.role == role));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,competition,person,role);
+int get hashCode {
+    return Object.hash(runtimeType,id,competition,person,role);
+}
 
 @override
 String toString() {
-  return 'CompetitionPerson(id: $id, competition: $competition, person: $person, role: $role)';
+    return 'CompetitionPerson(id: $id, competition: $competition, person: $person, role: $role)';
 }
 
 

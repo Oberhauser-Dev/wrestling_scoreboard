@@ -18,8 +18,8 @@ mixin _$TeamLineupParticipation {
 
  int? get id; Membership get membership; TeamLineup get lineup; WeightClass? get weightClass; double? get weight; bool get isSubstitute;/// Free-text eligibility markers as written on the weigh-in list or the bout protocol,
 /// e.g. `J`, `N6` (DRB) or `NW S20` (ÖRSV). The format depends on the organization and may contain multiple markers.
-/// Prefilled by the rules of the organization, see [OrganizationEligibilityStatus.suggestEligibilityStatusText].
-/// If `null`, it has not been set yet, whereas an empty string means no markers.
+/// Prefilled by the rules of the organization, see [Organization.suggestEligibilityStatusText].
+/// If `null`, there are no markers or they have not been set yet.
  String? get eligibilityStatusText;
 /// Create a copy of TeamLineupParticipation
 /// with the given fields replaced by the non-null parameter values.
@@ -266,8 +266,8 @@ class _TeamLineupParticipation extends TeamLineupParticipation {
 @override@JsonKey() final  bool isSubstitute;
 /// Free-text eligibility markers as written on the weigh-in list or the bout protocol,
 /// e.g. `J`, `N6` (DRB) or `NW S20` (ÖRSV). The format depends on the organization and may contain multiple markers.
-/// Prefilled by the rules of the organization, see [OrganizationEligibilityStatus.suggestEligibilityStatusText].
-/// If `null`, it has not been set yet, whereas an empty string means no markers.
+/// Prefilled by the rules of the organization, see [Organization.suggestEligibilityStatusText].
+/// If `null`, there are no markers or they have not been set yet.
 @override final  String? eligibilityStatusText;
 
 /// Create a copy of TeamLineupParticipation

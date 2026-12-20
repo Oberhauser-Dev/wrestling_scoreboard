@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'user_verification.dart';
@@ -9,6 +9,7 @@ part of 'user_verification.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $UserVerificationCopyWith<UserVerification> get copyWith => _$UserVerificationCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserVerification&&(identical(other.username, username) || other.username == username)&&(identical(other.verificationCode, verificationCode) || other.verificationCode == verificationCode)&&(identical(other.method, method) || other.method == method));
+  final _this = this as UserVerification;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserVerification&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.verificationCode, _this.verificationCode) || other.verificationCode == _this.verificationCode)&&(identical(other.method, _this.method) || other.method == _this.method));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,username,verificationCode,method);
+int get hashCode {
+  final _this = this as UserVerification;
+  return Object.hash(runtimeType,_this.username,_this.verificationCode,_this.method);
+}
 
 @override
 String toString() {
-  return 'UserVerification(username: $username, verificationCode: $verificationCode, method: $method)';
+  final _this = this as UserVerification;
+  return 'UserVerification(username: ${_this.username}, verificationCode: ${_this.verificationCode}, method: ${_this.method})';
 }
 
 
@@ -66,7 +72,7 @@ class _$UserVerificationCopyWithImpl<$Res>
 /// Create a copy of UserVerification
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? username = null,Object? verificationCode = null,Object? method = null,}) {
-  return _then(_self.copyWith(
+  return _then(UserVerification(
 username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,verificationCode: null == verificationCode ? _self.verificationCode : verificationCode // ignore: cast_nullable_to_non_nullable
 as String,method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
@@ -231,16 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserVerification&&(identical(other.username, username) || other.username == username)&&(identical(other.verificationCode, verificationCode) || other.verificationCode == verificationCode)&&(identical(other.method, method) || other.method == method));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserVerification&&(identical(other.username, username) || other.username == username)&&(identical(other.verificationCode, verificationCode) || other.verificationCode == verificationCode)&&(identical(other.method, method) || other.method == method));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,username,verificationCode,method);
+int get hashCode {
+    return Object.hash(runtimeType,username,verificationCode,method);
+}
 
 @override
 String toString() {
-  return 'UserVerification(username: $username, verificationCode: $verificationCode, method: $method)';
+    return 'UserVerification(username: $username, verificationCode: $verificationCode, method: $method)';
 }
 
 

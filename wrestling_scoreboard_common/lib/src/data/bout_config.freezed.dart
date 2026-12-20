@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'bout_config.dart';
@@ -9,6 +9,7 @@ part of 'bout_config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $BoutConfigCopyWith<BoutConfig> get copyWith => _$BoutConfigCopyWithImpl<BoutCon
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoutConfig&&(identical(other.id, id) || other.id == id)&&(identical(other.periodDuration, periodDuration) || other.periodDuration == periodDuration)&&(identical(other.breakDuration, breakDuration) || other.breakDuration == breakDuration)&&(identical(other.activityDuration, activityDuration) || other.activityDuration == activityDuration)&&(identical(other.injuryDuration, injuryDuration) || other.injuryDuration == injuryDuration)&&(identical(other.bleedingInjuryDuration, bleedingInjuryDuration) || other.bleedingInjuryDuration == bleedingInjuryDuration)&&(identical(other.periodCount, periodCount) || other.periodCount == periodCount));
+  final _this = this as BoutConfig;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoutConfig&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.periodDuration, _this.periodDuration) || other.periodDuration == _this.periodDuration)&&(identical(other.breakDuration, _this.breakDuration) || other.breakDuration == _this.breakDuration)&&(identical(other.activityDuration, _this.activityDuration) || other.activityDuration == _this.activityDuration)&&(identical(other.injuryDuration, _this.injuryDuration) || other.injuryDuration == _this.injuryDuration)&&(identical(other.bleedingInjuryDuration, _this.bleedingInjuryDuration) || other.bleedingInjuryDuration == _this.bleedingInjuryDuration)&&(identical(other.periodCount, _this.periodCount) || other.periodCount == _this.periodCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,periodDuration,breakDuration,activityDuration,injuryDuration,bleedingInjuryDuration,periodCount);
+int get hashCode {
+  final _this = this as BoutConfig;
+  return Object.hash(runtimeType,_this.id,_this.periodDuration,_this.breakDuration,_this.activityDuration,_this.injuryDuration,_this.bleedingInjuryDuration,_this.periodCount);
+}
 
 @override
 String toString() {
-  return 'BoutConfig(id: $id, periodDuration: $periodDuration, breakDuration: $breakDuration, activityDuration: $activityDuration, injuryDuration: $injuryDuration, bleedingInjuryDuration: $bleedingInjuryDuration, periodCount: $periodCount)';
+  final _this = this as BoutConfig;
+  return 'BoutConfig(id: ${_this.id}, periodDuration: ${_this.periodDuration}, breakDuration: ${_this.breakDuration}, activityDuration: ${_this.activityDuration}, injuryDuration: ${_this.injuryDuration}, bleedingInjuryDuration: ${_this.bleedingInjuryDuration}, periodCount: ${_this.periodCount})';
 }
 
 
@@ -66,7 +72,7 @@ class _$BoutConfigCopyWithImpl<$Res>
 /// Create a copy of BoutConfig
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? periodDuration = null,Object? breakDuration = null,Object? activityDuration = freezed,Object? injuryDuration = freezed,Object? bleedingInjuryDuration = freezed,Object? periodCount = null,}) {
-  return _then(_self.copyWith(
+  return _then(BoutConfig(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,periodDuration: null == periodDuration ? _self.periodDuration : periodDuration // ignore: cast_nullable_to_non_nullable
 as Duration,breakDuration: null == breakDuration ? _self.breakDuration : breakDuration // ignore: cast_nullable_to_non_nullable
@@ -239,16 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoutConfig&&(identical(other.id, id) || other.id == id)&&(identical(other.periodDuration, periodDuration) || other.periodDuration == periodDuration)&&(identical(other.breakDuration, breakDuration) || other.breakDuration == breakDuration)&&(identical(other.activityDuration, activityDuration) || other.activityDuration == activityDuration)&&(identical(other.injuryDuration, injuryDuration) || other.injuryDuration == injuryDuration)&&(identical(other.bleedingInjuryDuration, bleedingInjuryDuration) || other.bleedingInjuryDuration == bleedingInjuryDuration)&&(identical(other.periodCount, periodCount) || other.periodCount == periodCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoutConfig&&(identical(other.id, id) || other.id == id)&&(identical(other.periodDuration, periodDuration) || other.periodDuration == periodDuration)&&(identical(other.breakDuration, breakDuration) || other.breakDuration == breakDuration)&&(identical(other.activityDuration, activityDuration) || other.activityDuration == activityDuration)&&(identical(other.injuryDuration, injuryDuration) || other.injuryDuration == injuryDuration)&&(identical(other.bleedingInjuryDuration, bleedingInjuryDuration) || other.bleedingInjuryDuration == bleedingInjuryDuration)&&(identical(other.periodCount, periodCount) || other.periodCount == periodCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,periodDuration,breakDuration,activityDuration,injuryDuration,bleedingInjuryDuration,periodCount);
+int get hashCode {
+    return Object.hash(runtimeType,id,periodDuration,breakDuration,activityDuration,injuryDuration,bleedingInjuryDuration,periodCount);
+}
 
 @override
 String toString() {
-  return 'BoutConfig(id: $id, periodDuration: $periodDuration, breakDuration: $breakDuration, activityDuration: $activityDuration, injuryDuration: $injuryDuration, bleedingInjuryDuration: $bleedingInjuryDuration, periodCount: $periodCount)';
+    return 'BoutConfig(id: $id, periodDuration: $periodDuration, breakDuration: $breakDuration, activityDuration: $activityDuration, injuryDuration: $injuryDuration, bleedingInjuryDuration: $bleedingInjuryDuration, periodCount: $periodCount)';
 }
 
 
