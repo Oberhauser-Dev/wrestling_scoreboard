@@ -450,54 +450,19 @@ Future<int> handleSingleRaw<T extends DataObject>({
   return single['id'];
 }
 
-Future<void> handleMany<T extends DataObject>({
-  required CRUD operation,
-  required ManyDataObject<T> many,
-  UserPrivilege privilege = UserPrivilege.none,
-}) {
-  _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}s');
-  throw DataUnimplementedError(operation, many.runtimeType);
-}
-
-Future<void> handleManyRaw<T extends DataObject>({
-  required CRUD operation,
-  required ManyDataObject<Map<String, dynamic>> many,
-  UserPrivilege privilege = UserPrivilege.none,
-}) {
-  _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}s');
-  throw DataUnimplementedError(operation, many.runtimeType);
-}
-
 final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? subProtocol) {
   _logger.fine('New websocket connection: ${webSocket.hashCode}');
-  UserPrivilege privilege = UserPrivilege.none;
   webSocketPool[webSocket] = null;
   webSocket.stream.listen(
     (message) async {
-      final json = jsonDecode(message);
-      if (json['authorization'] != null) {
-        final authService = BearerAuthService.fromHeader(json['authorization']);
-        final user = await authService.getUser();
-        // Upgrade user & privilege
-        privilege = user?.privilege ?? UserPrivilege.none;
-        webSocketPool[webSocket] = user;
+      // The WebSocket only pushes data to clients. Requests, which need an answer, e.g. to read or write data,
+      // go via REST.
+      final authorization = jsonDecode(message)['authorization'];
+      if (authorization == null) {
+        _logger.warning('Ignored WebSocket message, as only the authorization is accepted: ${webSocket.hashCode}');
         return;
       }
-      await handleGenericJson(
-        json,
-        handleSingle: <T extends DataObject>({required CRUD operation, required T single}) async =>
-            handleSingle<T>(operation: operation, single: single, privilege: privilege),
-        handleMany: <T extends DataObject>({required CRUD operation, required ManyDataObject<T> many}) async =>
-            handleMany<T>(operation: operation, many: many, privilege: privilege),
-        handleSingleRaw:
-            <T extends DataObject>({required CRUD operation, required Map<String, dynamic> single}) async =>
-                handleSingleRaw<T>(operation: operation, single: single, privilege: privilege),
-        handleManyRaw:
-            <T extends DataObject>({
-              required CRUD operation,
-              required ManyDataObject<Map<String, dynamic>> many,
-            }) async => handleManyRaw<T>(operation: operation, many: many, privilege: privilege),
-      );
+      webSocketPool[webSocket] = await BearerAuthService.fromHeader(authorization).getUser();
     },
     onDone: () {
       webSocketPool.remove(webSocket);
