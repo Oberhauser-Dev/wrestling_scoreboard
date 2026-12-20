@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'competition_bout.dart';
@@ -9,6 +9,7 @@ part of 'competition_bout.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -38,16 +39,21 @@ $CompetitionBoutCopyWith<CompetitionBout> get copyWith => _$CompetitionBoutCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionBout&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.bout, bout) || other.bout == bout)&&(identical(other.pos, pos) || other.pos == pos)&&(identical(other.mat, mat) || other.mat == mat)&&(identical(other.round, round) || other.round == round)&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.roundType, roundType) || other.roundType == roundType)&&(identical(other.phasePos, phasePos) || other.phasePos == phasePos)&&(identical(other.weightCategory, weightCategory) || other.weightCategory == weightCategory));
+  final _this = this as CompetitionBout;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionBout&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.competition, _this.competition) || other.competition == _this.competition)&&(identical(other.bout, _this.bout) || other.bout == _this.bout)&&(identical(other.pos, _this.pos) || other.pos == _this.pos)&&(identical(other.mat, _this.mat) || other.mat == _this.mat)&&(identical(other.round, _this.round) || other.round == _this.round)&&(identical(other.rank, _this.rank) || other.rank == _this.rank)&&(identical(other.roundType, _this.roundType) || other.roundType == _this.roundType)&&(identical(other.phasePos, _this.phasePos) || other.phasePos == _this.phasePos)&&(identical(other.weightCategory, _this.weightCategory) || other.weightCategory == _this.weightCategory));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,competition,bout,pos,mat,round,rank,roundType,phasePos,weightCategory);
+int get hashCode {
+  final _this = this as CompetitionBout;
+  return Object.hash(runtimeType,_this.id,_this.competition,_this.bout,_this.pos,_this.mat,_this.round,_this.rank,_this.roundType,_this.phasePos,_this.weightCategory);
+}
 
 @override
 String toString() {
-  return 'CompetitionBout(id: $id, competition: $competition, bout: $bout, pos: $pos, mat: $mat, round: $round, rank: $rank, roundType: $roundType, phasePos: $phasePos, weightCategory: $weightCategory)';
+  final _this = this as CompetitionBout;
+  return 'CompetitionBout(id: ${_this.id}, competition: ${_this.competition}, bout: ${_this.bout}, pos: ${_this.pos}, mat: ${_this.mat}, round: ${_this.round}, rank: ${_this.rank}, roundType: ${_this.roundType}, phasePos: ${_this.phasePos}, weightCategory: ${_this.weightCategory})';
 }
 
 
@@ -76,7 +82,7 @@ class _$CompetitionBoutCopyWithImpl<$Res>
 /// Create a copy of CompetitionBout
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? competition = null,Object? bout = null,Object? pos = null,Object? mat = freezed,Object? round = freezed,Object? rank = freezed,Object? roundType = null,Object? phasePos = null,Object? weightCategory = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CompetitionBout(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,competition: null == competition ? _self.competition : competition // ignore: cast_nullable_to_non_nullable
 as Competition,bout: null == bout ? _self.bout : bout // ignore: cast_nullable_to_non_nullable
@@ -295,16 +301,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionBout&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.bout, bout) || other.bout == bout)&&(identical(other.pos, pos) || other.pos == pos)&&(identical(other.mat, mat) || other.mat == mat)&&(identical(other.round, round) || other.round == round)&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.roundType, roundType) || other.roundType == roundType)&&(identical(other.phasePos, phasePos) || other.phasePos == phasePos)&&(identical(other.weightCategory, weightCategory) || other.weightCategory == weightCategory));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionBout&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.bout, bout) || other.bout == bout)&&(identical(other.pos, pos) || other.pos == pos)&&(identical(other.mat, mat) || other.mat == mat)&&(identical(other.round, round) || other.round == round)&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.roundType, roundType) || other.roundType == roundType)&&(identical(other.phasePos, phasePos) || other.phasePos == phasePos)&&(identical(other.weightCategory, weightCategory) || other.weightCategory == weightCategory));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,competition,bout,pos,mat,round,rank,roundType,phasePos,weightCategory);
+int get hashCode {
+    return Object.hash(runtimeType,id,competition,bout,pos,mat,round,rank,roundType,phasePos,weightCategory);
+}
 
 @override
 String toString() {
-  return 'CompetitionBout(id: $id, competition: $competition, bout: $bout, pos: $pos, mat: $mat, round: $round, rank: $rank, roundType: $roundType, phasePos: $phasePos, weightCategory: $weightCategory)';
+    return 'CompetitionBout(id: $id, competition: $competition, bout: $bout, pos: $pos, mat: $mat, round: $round, rank: $rank, roundType: $roundType, phasePos: $phasePos, weightCategory: $weightCategory)';
 }
 
 

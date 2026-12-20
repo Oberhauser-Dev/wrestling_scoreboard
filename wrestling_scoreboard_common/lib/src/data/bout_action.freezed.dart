@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'bout_action.dart';
@@ -9,6 +9,7 @@ part of 'bout_action.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $BoutActionCopyWith<BoutAction> get copyWith => _$BoutActionCopyWithImpl<BoutAct
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoutAction&&(identical(other.id, id) || other.id == id)&&(identical(other.actionType, actionType) || other.actionType == actionType)&&(identical(other.bout, bout) || other.bout == bout)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.role, role) || other.role == role)&&(identical(other.pointCount, pointCount) || other.pointCount == pointCount));
+  final _this = this as BoutAction;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoutAction&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.actionType, _this.actionType) || other.actionType == _this.actionType)&&(identical(other.bout, _this.bout) || other.bout == _this.bout)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.pointCount, _this.pointCount) || other.pointCount == _this.pointCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,actionType,bout,duration,role,pointCount);
+int get hashCode {
+  final _this = this as BoutAction;
+  return Object.hash(runtimeType,_this.id,_this.actionType,_this.bout,_this.duration,_this.role,_this.pointCount);
+}
 
 @override
 String toString() {
-  return 'BoutAction(id: $id, actionType: $actionType, bout: $bout, duration: $duration, role: $role, pointCount: $pointCount)';
+  final _this = this as BoutAction;
+  return 'BoutAction(id: ${_this.id}, actionType: ${_this.actionType}, bout: ${_this.bout}, duration: ${_this.duration}, role: ${_this.role}, pointCount: ${_this.pointCount})';
 }
 
 
@@ -66,7 +72,7 @@ class _$BoutActionCopyWithImpl<$Res>
 /// Create a copy of BoutAction
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? actionType = null,Object? bout = null,Object? duration = null,Object? role = null,Object? pointCount = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(BoutAction(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,actionType: null == actionType ? _self.actionType : actionType // ignore: cast_nullable_to_non_nullable
 as BoutActionType,bout: null == bout ? _self.bout : bout // ignore: cast_nullable_to_non_nullable
@@ -246,16 +252,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoutAction&&(identical(other.id, id) || other.id == id)&&(identical(other.actionType, actionType) || other.actionType == actionType)&&(identical(other.bout, bout) || other.bout == bout)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.role, role) || other.role == role)&&(identical(other.pointCount, pointCount) || other.pointCount == pointCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoutAction&&(identical(other.id, id) || other.id == id)&&(identical(other.actionType, actionType) || other.actionType == actionType)&&(identical(other.bout, bout) || other.bout == bout)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.role, role) || other.role == role)&&(identical(other.pointCount, pointCount) || other.pointCount == pointCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,actionType,bout,duration,role,pointCount);
+int get hashCode {
+    return Object.hash(runtimeType,id,actionType,bout,duration,role,pointCount);
+}
 
 @override
 String toString() {
-  return 'BoutAction(id: $id, actionType: $actionType, bout: $bout, duration: $duration, role: $role, pointCount: $pointCount)';
+    return 'BoutAction(id: $id, actionType: $actionType, bout: $bout, duration: $duration, role: $role, pointCount: $pointCount)';
 }
 
 

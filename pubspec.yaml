@@ -2,7 +2,7 @@ name: wrestling_scoreboard
 repository: https://github.com/Oberhauser-dev/wrestling_scoreboard
 publish_to: none
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 workspace:
   - wrestling_scoreboard_client
   - wrestling_scoreboard_server

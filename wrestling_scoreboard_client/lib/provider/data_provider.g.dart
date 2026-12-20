@@ -59,7 +59,7 @@ final class SingleDataStreamProvider<T extends DataObject> extends $StreamNotifi
   }
 }
 
-String _$singleDataStreamHash() => r'4220f5b8b4c20526e69e2d1cede4d0705a13f53f';
+String _$singleDataStreamHash() => r'4c56500e14809f08df69c0f62b3c1c62088520e2';
 
 final class SingleDataStreamFamily extends $Family {
   SingleDataStreamFamily._()

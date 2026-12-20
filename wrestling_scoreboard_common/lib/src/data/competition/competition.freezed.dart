@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'competition.dart';
@@ -9,6 +9,7 @@ part of 'competition.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -29,16 +30,21 @@ $CompetitionCopyWith<Competition> get copyWith => _$CompetitionCopyWithImpl<Comp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Competition&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.location, location) || other.location == location)&&(identical(other.date, date) || other.date == date)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.no, no) || other.no == no)&&(identical(other.visitorsCount, visitorsCount) || other.visitorsCount == visitorsCount)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.matCount, matCount) || other.matCount == matCount)&&const DeepCollectionEquality().equals(other.maxRanking, maxRanking));
+  final _this = this as Competition;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Competition&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orgSyncId, _this.orgSyncId) || other.orgSyncId == _this.orgSyncId)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.boutConfig, _this.boutConfig) || other.boutConfig == _this.boutConfig)&&(identical(other.location, _this.location) || other.location == _this.location)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate)&&(identical(other.no, _this.no) || other.no == _this.no)&&(identical(other.visitorsCount, _this.visitorsCount) || other.visitorsCount == _this.visitorsCount)&&(identical(other.comment, _this.comment) || other.comment == _this.comment)&&(identical(other.matCount, _this.matCount) || other.matCount == _this.matCount)&&const DeepCollectionEquality().equals(other.maxRanking, _this.maxRanking));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,name,boutConfig,location,date,endDate,no,visitorsCount,comment,matCount,const DeepCollectionEquality().hash(maxRanking));
+int get hashCode {
+  final _this = this as Competition;
+  return Object.hash(runtimeType,_this.id,_this.orgSyncId,_this.organization,_this.name,_this.boutConfig,_this.location,_this.date,_this.endDate,_this.no,_this.visitorsCount,_this.comment,_this.matCount,const DeepCollectionEquality().hash(_this.maxRanking));
+}
 
 @override
 String toString() {
-  return 'Competition(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, boutConfig: $boutConfig, location: $location, date: $date, endDate: $endDate, no: $no, visitorsCount: $visitorsCount, comment: $comment, matCount: $matCount, maxRanking: $maxRanking)';
+  final _this = this as Competition;
+  return 'Competition(id: ${_this.id}, orgSyncId: ${_this.orgSyncId}, organization: ${_this.organization}, name: ${_this.name}, boutConfig: ${_this.boutConfig}, location: ${_this.location}, date: ${_this.date}, endDate: ${_this.endDate}, no: ${_this.no}, visitorsCount: ${_this.visitorsCount}, comment: ${_this.comment}, matCount: ${_this.matCount}, maxRanking: ${_this.maxRanking})';
 }
 
 
@@ -67,7 +73,7 @@ class _$CompetitionCopyWithImpl<$Res>
 /// Create a copy of Competition
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? orgSyncId = freezed,Object? organization = freezed,Object? name = null,Object? boutConfig = null,Object? location = freezed,Object? date = null,Object? endDate = freezed,Object? no = freezed,Object? visitorsCount = freezed,Object? comment = freezed,Object? matCount = null,Object? maxRanking = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Competition(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,orgSyncId: freezed == orgSyncId ? _self.orgSyncId : orgSyncId // ignore: cast_nullable_to_non_nullable
 as String?,organization: freezed == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
@@ -274,16 +280,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Competition&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.location, location) || other.location == location)&&(identical(other.date, date) || other.date == date)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.no, no) || other.no == no)&&(identical(other.visitorsCount, visitorsCount) || other.visitorsCount == visitorsCount)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.matCount, matCount) || other.matCount == matCount)&&const DeepCollectionEquality().equals(other.maxRanking, maxRanking));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Competition&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.name, name) || other.name == name)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.location, location) || other.location == location)&&(identical(other.date, date) || other.date == date)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.no, no) || other.no == no)&&(identical(other.visitorsCount, visitorsCount) || other.visitorsCount == visitorsCount)&&(identical(other.comment, comment) || other.comment == comment)&&(identical(other.matCount, matCount) || other.matCount == matCount)&&const DeepCollectionEquality().equals(other.maxRanking, maxRanking));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,name,boutConfig,location,date,endDate,no,visitorsCount,comment,matCount,const DeepCollectionEquality().hash(maxRanking));
+int get hashCode {
+    return Object.hash(runtimeType,id,orgSyncId,organization,name,boutConfig,location,date,endDate,no,visitorsCount,comment,matCount,const DeepCollectionEquality().hash(maxRanking));
+}
 
 @override
 String toString() {
-  return 'Competition(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, boutConfig: $boutConfig, location: $location, date: $date, endDate: $endDate, no: $no, visitorsCount: $visitorsCount, comment: $comment, matCount: $matCount, maxRanking: $maxRanking)';
+    return 'Competition(id: $id, orgSyncId: $orgSyncId, organization: $organization, name: $name, boutConfig: $boutConfig, location: $location, date: $date, endDate: $endDate, no: $no, visitorsCount: $visitorsCount, comment: $comment, matCount: $matCount, maxRanking: $maxRanking)';
 }
 
 

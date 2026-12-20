@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'membership.dart';
@@ -9,6 +9,7 @@ part of 'membership.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $MembershipCopyWith<Membership> get copyWith => _$MembershipCopyWithImpl<Members
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Membership&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.no, no) || other.no == no)&&(identical(other.club, club) || other.club == club)&&(identical(other.person, person) || other.person == person));
+  final _this = this as Membership;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Membership&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orgSyncId, _this.orgSyncId) || other.orgSyncId == _this.orgSyncId)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.no, _this.no) || other.no == _this.no)&&(identical(other.club, _this.club) || other.club == _this.club)&&(identical(other.person, _this.person) || other.person == _this.person));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,no,club,person);
+int get hashCode {
+  final _this = this as Membership;
+  return Object.hash(runtimeType,_this.id,_this.orgSyncId,_this.organization,_this.no,_this.club,_this.person);
+}
 
 @override
 String toString() {
-  return 'Membership(id: $id, orgSyncId: $orgSyncId, organization: $organization, no: $no, club: $club, person: $person)';
+  final _this = this as Membership;
+  return 'Membership(id: ${_this.id}, orgSyncId: ${_this.orgSyncId}, organization: ${_this.organization}, no: ${_this.no}, club: ${_this.club}, person: ${_this.person})';
 }
 
 
@@ -66,7 +72,7 @@ class _$MembershipCopyWithImpl<$Res>
 /// Create a copy of Membership
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? orgSyncId = freezed,Object? organization = freezed,Object? no = freezed,Object? club = null,Object? person = null,}) {
-  return _then(_self.copyWith(
+  return _then(Membership(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,orgSyncId: freezed == orgSyncId ? _self.orgSyncId : orgSyncId // ignore: cast_nullable_to_non_nullable
 as String?,organization: freezed == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
@@ -267,16 +273,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Membership&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.no, no) || other.no == no)&&(identical(other.club, club) || other.club == club)&&(identical(other.person, person) || other.person == person));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Membership&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.no, no) || other.no == no)&&(identical(other.club, club) || other.club == club)&&(identical(other.person, person) || other.person == person));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,no,club,person);
+int get hashCode {
+    return Object.hash(runtimeType,id,orgSyncId,organization,no,club,person);
+}
 
 @override
 String toString() {
-  return 'Membership(id: $id, orgSyncId: $orgSyncId, organization: $organization, no: $no, club: $club, person: $person)';
+    return 'Membership(id: $id, orgSyncId: $orgSyncId, organization: $organization, no: $no, club: $club, person: $person)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'bout_result_rule.dart';
@@ -9,6 +9,7 @@ part of 'bout_result_rule.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $BoutResultRuleCopyWith<BoutResultRule> get copyWith => _$BoutResultRuleCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoutResultRule&&(identical(other.id, id) || other.id == id)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.boutResult, boutResult) || other.boutResult == boutResult)&&(identical(other.style, style) || other.style == style)&&(identical(other.winnerTechnicalPoints, winnerTechnicalPoints) || other.winnerTechnicalPoints == winnerTechnicalPoints)&&(identical(other.loserTechnicalPoints, loserTechnicalPoints) || other.loserTechnicalPoints == loserTechnicalPoints)&&(identical(other.technicalPointsDifference, technicalPointsDifference) || other.technicalPointsDifference == technicalPointsDifference)&&(identical(other.winnerClassificationPoints, winnerClassificationPoints) || other.winnerClassificationPoints == winnerClassificationPoints)&&(identical(other.loserClassificationPoints, loserClassificationPoints) || other.loserClassificationPoints == loserClassificationPoints));
+  final _this = this as BoutResultRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoutResultRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.boutConfig, _this.boutConfig) || other.boutConfig == _this.boutConfig)&&(identical(other.boutResult, _this.boutResult) || other.boutResult == _this.boutResult)&&(identical(other.style, _this.style) || other.style == _this.style)&&(identical(other.winnerTechnicalPoints, _this.winnerTechnicalPoints) || other.winnerTechnicalPoints == _this.winnerTechnicalPoints)&&(identical(other.loserTechnicalPoints, _this.loserTechnicalPoints) || other.loserTechnicalPoints == _this.loserTechnicalPoints)&&(identical(other.technicalPointsDifference, _this.technicalPointsDifference) || other.technicalPointsDifference == _this.technicalPointsDifference)&&(identical(other.winnerClassificationPoints, _this.winnerClassificationPoints) || other.winnerClassificationPoints == _this.winnerClassificationPoints)&&(identical(other.loserClassificationPoints, _this.loserClassificationPoints) || other.loserClassificationPoints == _this.loserClassificationPoints));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,boutConfig,boutResult,style,winnerTechnicalPoints,loserTechnicalPoints,technicalPointsDifference,winnerClassificationPoints,loserClassificationPoints);
+int get hashCode {
+  final _this = this as BoutResultRule;
+  return Object.hash(runtimeType,_this.id,_this.boutConfig,_this.boutResult,_this.style,_this.winnerTechnicalPoints,_this.loserTechnicalPoints,_this.technicalPointsDifference,_this.winnerClassificationPoints,_this.loserClassificationPoints);
+}
 
 @override
 String toString() {
-  return 'BoutResultRule(id: $id, boutConfig: $boutConfig, boutResult: $boutResult, style: $style, winnerTechnicalPoints: $winnerTechnicalPoints, loserTechnicalPoints: $loserTechnicalPoints, technicalPointsDifference: $technicalPointsDifference, winnerClassificationPoints: $winnerClassificationPoints, loserClassificationPoints: $loserClassificationPoints)';
+  final _this = this as BoutResultRule;
+  return 'BoutResultRule(id: ${_this.id}, boutConfig: ${_this.boutConfig}, boutResult: ${_this.boutResult}, style: ${_this.style}, winnerTechnicalPoints: ${_this.winnerTechnicalPoints}, loserTechnicalPoints: ${_this.loserTechnicalPoints}, technicalPointsDifference: ${_this.technicalPointsDifference}, winnerClassificationPoints: ${_this.winnerClassificationPoints}, loserClassificationPoints: ${_this.loserClassificationPoints})';
 }
 
 
@@ -66,7 +72,7 @@ class _$BoutResultRuleCopyWithImpl<$Res>
 /// Create a copy of BoutResultRule
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? boutConfig = null,Object? boutResult = null,Object? style = freezed,Object? winnerTechnicalPoints = freezed,Object? loserTechnicalPoints = freezed,Object? technicalPointsDifference = freezed,Object? winnerClassificationPoints = null,Object? loserClassificationPoints = null,}) {
-  return _then(_self.copyWith(
+  return _then(BoutResultRule(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,boutConfig: null == boutConfig ? _self.boutConfig : boutConfig // ignore: cast_nullable_to_non_nullable
 as BoutConfig,boutResult: null == boutResult ? _self.boutResult : boutResult // ignore: cast_nullable_to_non_nullable
@@ -252,16 +258,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoutResultRule&&(identical(other.id, id) || other.id == id)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.boutResult, boutResult) || other.boutResult == boutResult)&&(identical(other.style, style) || other.style == style)&&(identical(other.winnerTechnicalPoints, winnerTechnicalPoints) || other.winnerTechnicalPoints == winnerTechnicalPoints)&&(identical(other.loserTechnicalPoints, loserTechnicalPoints) || other.loserTechnicalPoints == loserTechnicalPoints)&&(identical(other.technicalPointsDifference, technicalPointsDifference) || other.technicalPointsDifference == technicalPointsDifference)&&(identical(other.winnerClassificationPoints, winnerClassificationPoints) || other.winnerClassificationPoints == winnerClassificationPoints)&&(identical(other.loserClassificationPoints, loserClassificationPoints) || other.loserClassificationPoints == loserClassificationPoints));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoutResultRule&&(identical(other.id, id) || other.id == id)&&(identical(other.boutConfig, boutConfig) || other.boutConfig == boutConfig)&&(identical(other.boutResult, boutResult) || other.boutResult == boutResult)&&(identical(other.style, style) || other.style == style)&&(identical(other.winnerTechnicalPoints, winnerTechnicalPoints) || other.winnerTechnicalPoints == winnerTechnicalPoints)&&(identical(other.loserTechnicalPoints, loserTechnicalPoints) || other.loserTechnicalPoints == loserTechnicalPoints)&&(identical(other.technicalPointsDifference, technicalPointsDifference) || other.technicalPointsDifference == technicalPointsDifference)&&(identical(other.winnerClassificationPoints, winnerClassificationPoints) || other.winnerClassificationPoints == winnerClassificationPoints)&&(identical(other.loserClassificationPoints, loserClassificationPoints) || other.loserClassificationPoints == loserClassificationPoints));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,boutConfig,boutResult,style,winnerTechnicalPoints,loserTechnicalPoints,technicalPointsDifference,winnerClassificationPoints,loserClassificationPoints);
+int get hashCode {
+    return Object.hash(runtimeType,id,boutConfig,boutResult,style,winnerTechnicalPoints,loserTechnicalPoints,technicalPointsDifference,winnerClassificationPoints,loserClassificationPoints);
+}
 
 @override
 String toString() {
-  return 'BoutResultRule(id: $id, boutConfig: $boutConfig, boutResult: $boutResult, style: $style, winnerTechnicalPoints: $winnerTechnicalPoints, loserTechnicalPoints: $loserTechnicalPoints, technicalPointsDifference: $technicalPointsDifference, winnerClassificationPoints: $winnerClassificationPoints, loserClassificationPoints: $loserClassificationPoints)';
+    return 'BoutResultRule(id: $id, boutConfig: $boutConfig, boutResult: $boutResult, style: $style, winnerTechnicalPoints: $winnerTechnicalPoints, loserTechnicalPoints: $loserTechnicalPoints, technicalPointsDifference: $technicalPointsDifference, winnerClassificationPoints: $winnerClassificationPoints, loserClassificationPoints: $loserClassificationPoints)';
 }
 
 

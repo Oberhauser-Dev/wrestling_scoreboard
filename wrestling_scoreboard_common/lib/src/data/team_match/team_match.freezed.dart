@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'team_match.dart';
@@ -9,6 +9,7 @@ part of 'team_match.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $TeamMatchCopyWith<TeamMatch> get copyWith => _$TeamMatchCopyWithImpl<TeamMatch>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TeamMatch&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.home, home) || other.home == home)&&(identical(other.guest, guest) || other.guest == guest)&&(identical(other.league, league) || other.league == league)&&(identical(other.seasonPartition, seasonPartition) || other.seasonPartition == seasonPartition)&&(identical(other.no, no) || other.no == no)&&(identical(other.location, location) || other.location == location)&&(identical(other.date, date) || other.date == date)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.visitorsCount, visitorsCount) || other.visitorsCount == visitorsCount)&&(identical(other.comment, comment) || other.comment == comment));
+  final _this = this as TeamMatch;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TeamMatch&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orgSyncId, _this.orgSyncId) || other.orgSyncId == _this.orgSyncId)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.home, _this.home) || other.home == _this.home)&&(identical(other.guest, _this.guest) || other.guest == _this.guest)&&(identical(other.league, _this.league) || other.league == _this.league)&&(identical(other.seasonPartition, _this.seasonPartition) || other.seasonPartition == _this.seasonPartition)&&(identical(other.no, _this.no) || other.no == _this.no)&&(identical(other.location, _this.location) || other.location == _this.location)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate)&&(identical(other.visitorsCount, _this.visitorsCount) || other.visitorsCount == _this.visitorsCount)&&(identical(other.comment, _this.comment) || other.comment == _this.comment));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,home,guest,league,seasonPartition,no,location,date,endDate,visitorsCount,comment);
+int get hashCode {
+  final _this = this as TeamMatch;
+  return Object.hash(runtimeType,_this.id,_this.orgSyncId,_this.organization,_this.home,_this.guest,_this.league,_this.seasonPartition,_this.no,_this.location,_this.date,_this.endDate,_this.visitorsCount,_this.comment);
+}
 
 @override
 String toString() {
-  return 'TeamMatch(id: $id, orgSyncId: $orgSyncId, organization: $organization, home: $home, guest: $guest, league: $league, seasonPartition: $seasonPartition, no: $no, location: $location, date: $date, endDate: $endDate, visitorsCount: $visitorsCount, comment: $comment)';
+  final _this = this as TeamMatch;
+  return 'TeamMatch(id: ${_this.id}, orgSyncId: ${_this.orgSyncId}, organization: ${_this.organization}, home: ${_this.home}, guest: ${_this.guest}, league: ${_this.league}, seasonPartition: ${_this.seasonPartition}, no: ${_this.no}, location: ${_this.location}, date: ${_this.date}, endDate: ${_this.endDate}, visitorsCount: ${_this.visitorsCount}, comment: ${_this.comment})';
 }
 
 
@@ -66,7 +72,7 @@ class _$TeamMatchCopyWithImpl<$Res>
 /// Create a copy of TeamMatch
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? orgSyncId = freezed,Object? organization = freezed,Object? home = null,Object? guest = null,Object? league = freezed,Object? seasonPartition = freezed,Object? no = freezed,Object? location = freezed,Object? date = null,Object? endDate = freezed,Object? visitorsCount = freezed,Object? comment = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(TeamMatch(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,orgSyncId: freezed == orgSyncId ? _self.orgSyncId : orgSyncId // ignore: cast_nullable_to_non_nullable
 as String?,organization: freezed == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
@@ -293,16 +299,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TeamMatch&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.home, home) || other.home == home)&&(identical(other.guest, guest) || other.guest == guest)&&(identical(other.league, league) || other.league == league)&&(identical(other.seasonPartition, seasonPartition) || other.seasonPartition == seasonPartition)&&(identical(other.no, no) || other.no == no)&&(identical(other.location, location) || other.location == location)&&(identical(other.date, date) || other.date == date)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.visitorsCount, visitorsCount) || other.visitorsCount == visitorsCount)&&(identical(other.comment, comment) || other.comment == comment));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TeamMatch&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.home, home) || other.home == home)&&(identical(other.guest, guest) || other.guest == guest)&&(identical(other.league, league) || other.league == league)&&(identical(other.seasonPartition, seasonPartition) || other.seasonPartition == seasonPartition)&&(identical(other.no, no) || other.no == no)&&(identical(other.location, location) || other.location == location)&&(identical(other.date, date) || other.date == date)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.visitorsCount, visitorsCount) || other.visitorsCount == visitorsCount)&&(identical(other.comment, comment) || other.comment == comment));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,home,guest,league,seasonPartition,no,location,date,endDate,visitorsCount,comment);
+int get hashCode {
+    return Object.hash(runtimeType,id,orgSyncId,organization,home,guest,league,seasonPartition,no,location,date,endDate,visitorsCount,comment);
+}
 
 @override
 String toString() {
-  return 'TeamMatch(id: $id, orgSyncId: $orgSyncId, organization: $organization, home: $home, guest: $guest, league: $league, seasonPartition: $seasonPartition, no: $no, location: $location, date: $date, endDate: $endDate, visitorsCount: $visitorsCount, comment: $comment)';
+    return 'TeamMatch(id: $id, orgSyncId: $orgSyncId, organization: $organization, home: $home, guest: $guest, league: $league, seasonPartition: $seasonPartition, no: $no, location: $location, date: $date, endDate: $endDate, visitorsCount: $visitorsCount, comment: $comment)';
 }
 
 

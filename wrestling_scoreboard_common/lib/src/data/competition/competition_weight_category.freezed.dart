@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'competition_weight_category.dart';
@@ -9,6 +9,7 @@ part of 'competition_weight_category.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -32,16 +33,21 @@ $CompetitionWeightCategoryCopyWith<CompetitionWeightCategory> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionWeightCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.weightClass, weightClass) || other.weightClass == weightClass)&&(identical(other.competitionAgeCategory, competitionAgeCategory) || other.competitionAgeCategory == competitionAgeCategory)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.competitionSystemAffiliation, competitionSystemAffiliation) || other.competitionSystemAffiliation == competitionSystemAffiliation)&&const DeepCollectionEquality().equals(other.pairedRoundByPhase, pairedRoundByPhase)&&(identical(other.pos, pos) || other.pos == pos)&&const DeepCollectionEquality().equals(other.skippedCycles, skippedCycles));
+  final _this = this as CompetitionWeightCategory;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionWeightCategory&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.weightClass, _this.weightClass) || other.weightClass == _this.weightClass)&&(identical(other.competitionAgeCategory, _this.competitionAgeCategory) || other.competitionAgeCategory == _this.competitionAgeCategory)&&(identical(other.competition, _this.competition) || other.competition == _this.competition)&&(identical(other.competitionSystemAffiliation, _this.competitionSystemAffiliation) || other.competitionSystemAffiliation == _this.competitionSystemAffiliation)&&const DeepCollectionEquality().equals(other.pairedRoundByPhase, _this.pairedRoundByPhase)&&(identical(other.pos, _this.pos) || other.pos == _this.pos)&&const DeepCollectionEquality().equals(other.skippedCycles, _this.skippedCycles));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,weightClass,competitionAgeCategory,competition,competitionSystemAffiliation,const DeepCollectionEquality().hash(pairedRoundByPhase),pos,const DeepCollectionEquality().hash(skippedCycles));
+int get hashCode {
+  final _this = this as CompetitionWeightCategory;
+  return Object.hash(runtimeType,_this.id,_this.weightClass,_this.competitionAgeCategory,_this.competition,_this.competitionSystemAffiliation,const DeepCollectionEquality().hash(_this.pairedRoundByPhase),_this.pos,const DeepCollectionEquality().hash(_this.skippedCycles));
+}
 
 @override
 String toString() {
-  return 'CompetitionWeightCategory(id: $id, weightClass: $weightClass, competitionAgeCategory: $competitionAgeCategory, competition: $competition, competitionSystemAffiliation: $competitionSystemAffiliation, pairedRoundByPhase: $pairedRoundByPhase, pos: $pos, skippedCycles: $skippedCycles)';
+  final _this = this as CompetitionWeightCategory;
+  return 'CompetitionWeightCategory(id: ${_this.id}, weightClass: ${_this.weightClass}, competitionAgeCategory: ${_this.competitionAgeCategory}, competition: ${_this.competition}, competitionSystemAffiliation: ${_this.competitionSystemAffiliation}, pairedRoundByPhase: ${_this.pairedRoundByPhase}, pos: ${_this.pos}, skippedCycles: ${_this.skippedCycles})';
 }
 
 
@@ -70,7 +76,7 @@ class _$CompetitionWeightCategoryCopyWithImpl<$Res>
 /// Create a copy of CompetitionWeightCategory
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? weightClass = null,Object? competitionAgeCategory = null,Object? competition = null,Object? competitionSystemAffiliation = freezed,Object? pairedRoundByPhase = null,Object? pos = null,Object? skippedCycles = null,}) {
-  return _then(_self.copyWith(
+  return _then(CompetitionWeightCategory(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,weightClass: null == weightClass ? _self.weightClass : weightClass // ignore: cast_nullable_to_non_nullable
 as WeightClass,competitionAgeCategory: null == competitionAgeCategory ? _self.competitionAgeCategory : competitionAgeCategory // ignore: cast_nullable_to_non_nullable
@@ -259,7 +265,7 @@ return $default(_that.id,_that.weightClass,_that.competitionAgeCategory,_that.co
 @JsonSerializable()
 
 class _CompetitionWeightCategory extends CompetitionWeightCategory {
-  const _CompetitionWeightCategory({this.id, required this.weightClass, required this.competitionAgeCategory, required this.competition, this.competitionSystemAffiliation, final  List<int> pairedRoundByPhase = const [], this.pos = 0, final  List<int> skippedCycles = const []}): _pairedRoundByPhase = pairedRoundByPhase,_skippedCycles = skippedCycles,super._();
+  const _CompetitionWeightCategory({this.id, required this.weightClass, required this.competitionAgeCategory, required this.competition, this.competitionSystemAffiliation,  List<int> pairedRoundByPhase = const [], this.pos = 0,  List<int> skippedCycles = const []}): _pairedRoundByPhase = pairedRoundByPhase,_skippedCycles = skippedCycles,super._();
   factory _CompetitionWeightCategory.fromJson(Map<String, dynamic> json) => _$CompetitionWeightCategoryFromJson(json);
 
 @override final  int? id;
@@ -304,16 +310,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionWeightCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.weightClass, weightClass) || other.weightClass == weightClass)&&(identical(other.competitionAgeCategory, competitionAgeCategory) || other.competitionAgeCategory == competitionAgeCategory)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.competitionSystemAffiliation, competitionSystemAffiliation) || other.competitionSystemAffiliation == competitionSystemAffiliation)&&const DeepCollectionEquality().equals(other._pairedRoundByPhase, _pairedRoundByPhase)&&(identical(other.pos, pos) || other.pos == pos)&&const DeepCollectionEquality().equals(other._skippedCycles, _skippedCycles));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionWeightCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.weightClass, weightClass) || other.weightClass == weightClass)&&(identical(other.competitionAgeCategory, competitionAgeCategory) || other.competitionAgeCategory == competitionAgeCategory)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.competitionSystemAffiliation, competitionSystemAffiliation) || other.competitionSystemAffiliation == competitionSystemAffiliation)&&const DeepCollectionEquality().equals(other.pairedRoundByPhase, _pairedRoundByPhase)&&(identical(other.pos, pos) || other.pos == pos)&&const DeepCollectionEquality().equals(other.skippedCycles, _skippedCycles));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,weightClass,competitionAgeCategory,competition,competitionSystemAffiliation,const DeepCollectionEquality().hash(_pairedRoundByPhase),pos,const DeepCollectionEquality().hash(_skippedCycles));
+int get hashCode {
+    return Object.hash(runtimeType,id,weightClass,competitionAgeCategory,competition,competitionSystemAffiliation,const DeepCollectionEquality().hash(_pairedRoundByPhase),pos,const DeepCollectionEquality().hash(_skippedCycles));
+}
 
 @override
 String toString() {
-  return 'CompetitionWeightCategory(id: $id, weightClass: $weightClass, competitionAgeCategory: $competitionAgeCategory, competition: $competition, competitionSystemAffiliation: $competitionSystemAffiliation, pairedRoundByPhase: $pairedRoundByPhase, pos: $pos, skippedCycles: $skippedCycles)';
+    return 'CompetitionWeightCategory(id: $id, weightClass: $weightClass, competitionAgeCategory: $competitionAgeCategory, competition: $competition, competitionSystemAffiliation: $competitionSystemAffiliation, pairedRoundByPhase: $pairedRoundByPhase, pos: $pos, skippedCycles: $skippedCycles)';
 }
 
 
@@ -411,16 +419,21 @@ $RankingMetricCopyWith<RankingMetric> get copyWith => _$RankingMetricCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RankingMetric&&(identical(other.classificationPoints, classificationPoints) || other.classificationPoints == classificationPoints)&&(identical(other.technicalPoints, technicalPoints) || other.technicalPoints == technicalPoints)&&(identical(other.wins, wins) || other.wins == wins));
+  final _this = this as RankingMetric;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RankingMetric&&(identical(other.classificationPoints, _this.classificationPoints) || other.classificationPoints == _this.classificationPoints)&&(identical(other.technicalPoints, _this.technicalPoints) || other.technicalPoints == _this.technicalPoints)&&(identical(other.wins, _this.wins) || other.wins == _this.wins));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,classificationPoints,technicalPoints,wins);
+int get hashCode {
+  final _this = this as RankingMetric;
+  return Object.hash(runtimeType,_this.classificationPoints,_this.technicalPoints,_this.wins);
+}
 
 @override
 String toString() {
-  return 'RankingMetric(classificationPoints: $classificationPoints, technicalPoints: $technicalPoints, wins: $wins)';
+  final _this = this as RankingMetric;
+  return 'RankingMetric(classificationPoints: ${_this.classificationPoints}, technicalPoints: ${_this.technicalPoints}, wins: ${_this.wins})';
 }
 
 
@@ -449,7 +462,7 @@ class _$RankingMetricCopyWithImpl<$Res>
 /// Create a copy of RankingMetric
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? classificationPoints = null,Object? technicalPoints = null,Object? wins = null,}) {
-  return _then(_self.copyWith(
+  return _then(RankingMetric(
 classificationPoints: null == classificationPoints ? _self.classificationPoints : classificationPoints // ignore: cast_nullable_to_non_nullable
 as int,technicalPoints: null == technicalPoints ? _self.technicalPoints : technicalPoints // ignore: cast_nullable_to_non_nullable
 as int,wins: null == wins ? _self.wins : wins // ignore: cast_nullable_to_non_nullable
@@ -611,16 +624,18 @@ _$RankingMetricCopyWith<_RankingMetric> get copyWith => __$RankingMetricCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RankingMetric&&(identical(other.classificationPoints, classificationPoints) || other.classificationPoints == classificationPoints)&&(identical(other.technicalPoints, technicalPoints) || other.technicalPoints == technicalPoints)&&(identical(other.wins, wins) || other.wins == wins));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RankingMetric&&(identical(other.classificationPoints, classificationPoints) || other.classificationPoints == classificationPoints)&&(identical(other.technicalPoints, technicalPoints) || other.technicalPoints == technicalPoints)&&(identical(other.wins, wins) || other.wins == wins));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,classificationPoints,technicalPoints,wins);
+int get hashCode {
+    return Object.hash(runtimeType,classificationPoints,technicalPoints,wins);
+}
 
 @override
 String toString() {
-  return 'RankingMetric(classificationPoints: $classificationPoints, technicalPoints: $technicalPoints, wins: $wins)';
+    return 'RankingMetric(classificationPoints: $classificationPoints, technicalPoints: $technicalPoints, wins: $wins)';
 }
 
 
@@ -675,16 +690,21 @@ $RankCopyWith<Rank> get copyWith => _$RankCopyWithImpl<Rank>(this as Rank, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Rank&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.metric, metric) || other.metric == metric));
+  final _this = this as Rank;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Rank&&(identical(other.rank, _this.rank) || other.rank == _this.rank)&&(identical(other.metric, _this.metric) || other.metric == _this.metric));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,rank,metric);
+int get hashCode {
+  final _this = this as Rank;
+  return Object.hash(runtimeType,_this.rank,_this.metric);
+}
 
 @override
 String toString() {
-  return 'Rank(rank: $rank, metric: $metric)';
+  final _this = this as Rank;
+  return 'Rank(rank: ${_this.rank}, metric: ${_this.metric})';
 }
 
 
@@ -713,7 +733,7 @@ class _$RankCopyWithImpl<$Res>
 /// Create a copy of Rank
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? rank = null,Object? metric = null,}) {
-  return _then(_self.copyWith(
+  return _then(Rank(
 rank: null == rank ? _self.rank : rank // ignore: cast_nullable_to_non_nullable
 as int,metric: null == metric ? _self.metric : metric // ignore: cast_nullable_to_non_nullable
 as RankingMetric,
@@ -883,16 +903,18 @@ _$RankCopyWith<_Rank> get copyWith => __$RankCopyWithImpl<_Rank>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Rank&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.metric, metric) || other.metric == metric));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Rank&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.metric, metric) || other.metric == metric));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,rank,metric);
+int get hashCode {
+    return Object.hash(runtimeType,rank,metric);
+}
 
 @override
 String toString() {
-  return 'Rank(rank: $rank, metric: $metric)';
+    return 'Rank(rank: $rank, metric: $metric)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'league_team_participation.dart';
@@ -9,6 +9,7 @@ part of 'league_team_participation.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $LeagueTeamParticipationCopyWith<LeagueTeamParticipation> get copyWith => _$Leag
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LeagueTeamParticipation&&(identical(other.id, id) || other.id == id)&&(identical(other.league, league) || other.league == league)&&(identical(other.team, team) || other.team == team));
+  final _this = this as LeagueTeamParticipation;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LeagueTeamParticipation&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.league, _this.league) || other.league == _this.league)&&(identical(other.team, _this.team) || other.team == _this.team));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,league,team);
+int get hashCode {
+  final _this = this as LeagueTeamParticipation;
+  return Object.hash(runtimeType,_this.id,_this.league,_this.team);
+}
 
 @override
 String toString() {
-  return 'LeagueTeamParticipation(id: $id, league: $league, team: $team)';
+  final _this = this as LeagueTeamParticipation;
+  return 'LeagueTeamParticipation(id: ${_this.id}, league: ${_this.league}, team: ${_this.team})';
 }
 
 
@@ -66,7 +72,7 @@ class _$LeagueTeamParticipationCopyWithImpl<$Res>
 /// Create a copy of LeagueTeamParticipation
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? league = null,Object? team = null,}) {
-  return _then(_self.copyWith(
+  return _then(LeagueTeamParticipation(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,league: null == league ? _self.league : league // ignore: cast_nullable_to_non_nullable
 as League,team: null == team ? _self.team : team // ignore: cast_nullable_to_non_nullable
@@ -249,16 +255,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LeagueTeamParticipation&&(identical(other.id, id) || other.id == id)&&(identical(other.league, league) || other.league == league)&&(identical(other.team, team) || other.team == team));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LeagueTeamParticipation&&(identical(other.id, id) || other.id == id)&&(identical(other.league, league) || other.league == league)&&(identical(other.team, team) || other.team == team));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,league,team);
+int get hashCode {
+    return Object.hash(runtimeType,id,league,team);
+}
 
 @override
 String toString() {
-  return 'LeagueTeamParticipation(id: $id, league: $league, team: $team)';
+    return 'LeagueTeamParticipation(id: $id, league: $league, team: $team)';
 }
 
 

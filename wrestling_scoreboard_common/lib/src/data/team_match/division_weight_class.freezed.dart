@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'division_weight_class.dart';
@@ -9,6 +9,7 @@ part of 'division_weight_class.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $DivisionWeightClassCopyWith<DivisionWeightClass> get copyWith => _$DivisionWeig
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DivisionWeightClass&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.pos, pos) || other.pos == pos)&&(identical(other.division, division) || other.division == division)&&(identical(other.weightClass, weightClass) || other.weightClass == weightClass)&&(identical(other.seasonPartition, seasonPartition) || other.seasonPartition == seasonPartition));
+  final _this = this as DivisionWeightClass;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DivisionWeightClass&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orgSyncId, _this.orgSyncId) || other.orgSyncId == _this.orgSyncId)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.pos, _this.pos) || other.pos == _this.pos)&&(identical(other.division, _this.division) || other.division == _this.division)&&(identical(other.weightClass, _this.weightClass) || other.weightClass == _this.weightClass)&&(identical(other.seasonPartition, _this.seasonPartition) || other.seasonPartition == _this.seasonPartition));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,pos,division,weightClass,seasonPartition);
+int get hashCode {
+  final _this = this as DivisionWeightClass;
+  return Object.hash(runtimeType,_this.id,_this.orgSyncId,_this.organization,_this.pos,_this.division,_this.weightClass,_this.seasonPartition);
+}
 
 @override
 String toString() {
-  return 'DivisionWeightClass(id: $id, orgSyncId: $orgSyncId, organization: $organization, pos: $pos, division: $division, weightClass: $weightClass, seasonPartition: $seasonPartition)';
+  final _this = this as DivisionWeightClass;
+  return 'DivisionWeightClass(id: ${_this.id}, orgSyncId: ${_this.orgSyncId}, organization: ${_this.organization}, pos: ${_this.pos}, division: ${_this.division}, weightClass: ${_this.weightClass}, seasonPartition: ${_this.seasonPartition})';
 }
 
 
@@ -66,7 +72,7 @@ class _$DivisionWeightClassCopyWithImpl<$Res>
 /// Create a copy of DivisionWeightClass
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? orgSyncId = freezed,Object? organization = freezed,Object? pos = null,Object? division = null,Object? weightClass = null,Object? seasonPartition = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(DivisionWeightClass(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,orgSyncId: freezed == orgSyncId ? _self.orgSyncId : orgSyncId // ignore: cast_nullable_to_non_nullable
 as String?,organization: freezed == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
@@ -269,16 +275,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DivisionWeightClass&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.pos, pos) || other.pos == pos)&&(identical(other.division, division) || other.division == division)&&(identical(other.weightClass, weightClass) || other.weightClass == weightClass)&&(identical(other.seasonPartition, seasonPartition) || other.seasonPartition == seasonPartition));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DivisionWeightClass&&(identical(other.id, id) || other.id == id)&&(identical(other.orgSyncId, orgSyncId) || other.orgSyncId == orgSyncId)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.pos, pos) || other.pos == pos)&&(identical(other.division, division) || other.division == division)&&(identical(other.weightClass, weightClass) || other.weightClass == weightClass)&&(identical(other.seasonPartition, seasonPartition) || other.seasonPartition == seasonPartition));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,orgSyncId,organization,pos,division,weightClass,seasonPartition);
+int get hashCode {
+    return Object.hash(runtimeType,id,orgSyncId,organization,pos,division,weightClass,seasonPartition);
+}
 
 @override
 String toString() {
-  return 'DivisionWeightClass(id: $id, orgSyncId: $orgSyncId, organization: $organization, pos: $pos, division: $division, weightClass: $weightClass, seasonPartition: $seasonPartition)';
+    return 'DivisionWeightClass(id: $id, orgSyncId: $orgSyncId, organization: $organization, pos: $pos, division: $division, weightClass: $weightClass, seasonPartition: $seasonPartition)';
 }
 
 

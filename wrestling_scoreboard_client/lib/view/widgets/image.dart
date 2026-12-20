@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 
 ImageProvider getImageProviderFromString(String imageUri) {

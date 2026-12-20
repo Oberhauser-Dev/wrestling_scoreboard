@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wrestling_scoreboard_client/utils/colors.dart';
 
 /// The colors of the red and blue corner (and home and guest team) in the UI.

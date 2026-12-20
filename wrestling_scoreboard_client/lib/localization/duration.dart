@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 
 extension DurationLocalization on Duration {

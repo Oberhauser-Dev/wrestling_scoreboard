@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'competition_age_category.dart';
@@ -9,6 +9,7 @@ part of 'competition_age_category.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $CompetitionAgeCategoryCopyWith<CompetitionAgeCategory> get copyWith => _$Compet
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionAgeCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.ageCategory, ageCategory) || other.ageCategory == ageCategory)&&(identical(other.pos, pos) || other.pos == pos)&&const DeepCollectionEquality().equals(other.skippedCycles, skippedCycles));
+  final _this = this as CompetitionAgeCategory;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompetitionAgeCategory&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.competition, _this.competition) || other.competition == _this.competition)&&(identical(other.ageCategory, _this.ageCategory) || other.ageCategory == _this.ageCategory)&&(identical(other.pos, _this.pos) || other.pos == _this.pos)&&const DeepCollectionEquality().equals(other.skippedCycles, _this.skippedCycles));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,competition,ageCategory,pos,const DeepCollectionEquality().hash(skippedCycles));
+int get hashCode {
+  final _this = this as CompetitionAgeCategory;
+  return Object.hash(runtimeType,_this.id,_this.competition,_this.ageCategory,_this.pos,const DeepCollectionEquality().hash(_this.skippedCycles));
+}
 
 @override
 String toString() {
-  return 'CompetitionAgeCategory(id: $id, competition: $competition, ageCategory: $ageCategory, pos: $pos, skippedCycles: $skippedCycles)';
+  final _this = this as CompetitionAgeCategory;
+  return 'CompetitionAgeCategory(id: ${_this.id}, competition: ${_this.competition}, ageCategory: ${_this.ageCategory}, pos: ${_this.pos}, skippedCycles: ${_this.skippedCycles})';
 }
 
 
@@ -66,7 +72,7 @@ class _$CompetitionAgeCategoryCopyWithImpl<$Res>
 /// Create a copy of CompetitionAgeCategory
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? competition = null,Object? ageCategory = null,Object? pos = null,Object? skippedCycles = null,}) {
-  return _then(_self.copyWith(
+  return _then(CompetitionAgeCategory(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,competition: null == competition ? _self.competition : competition // ignore: cast_nullable_to_non_nullable
 as Competition,ageCategory: null == ageCategory ? _self.ageCategory : ageCategory // ignore: cast_nullable_to_non_nullable
@@ -231,7 +237,7 @@ return $default(_that.id,_that.competition,_that.ageCategory,_that.pos,_that.ski
 @JsonSerializable()
 
 class _CompetitionAgeCategory extends CompetitionAgeCategory {
-  const _CompetitionAgeCategory({this.id, required this.competition, required this.ageCategory, this.pos = 0, final  List<int> skippedCycles = const []}): _skippedCycles = skippedCycles,super._();
+  const _CompetitionAgeCategory({this.id, required this.competition, required this.ageCategory, this.pos = 0,  List<int> skippedCycles = const []}): _skippedCycles = skippedCycles,super._();
   factory _CompetitionAgeCategory.fromJson(Map<String, dynamic> json) => _$CompetitionAgeCategoryFromJson(json);
 
 @override final  int? id;
@@ -259,16 +265,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionAgeCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.ageCategory, ageCategory) || other.ageCategory == ageCategory)&&(identical(other.pos, pos) || other.pos == pos)&&const DeepCollectionEquality().equals(other._skippedCycles, _skippedCycles));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompetitionAgeCategory&&(identical(other.id, id) || other.id == id)&&(identical(other.competition, competition) || other.competition == competition)&&(identical(other.ageCategory, ageCategory) || other.ageCategory == ageCategory)&&(identical(other.pos, pos) || other.pos == pos)&&const DeepCollectionEquality().equals(other.skippedCycles, _skippedCycles));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,competition,ageCategory,pos,const DeepCollectionEquality().hash(_skippedCycles));
+int get hashCode {
+    return Object.hash(runtimeType,id,competition,ageCategory,pos,const DeepCollectionEquality().hash(_skippedCycles));
+}
 
 @override
 String toString() {
-  return 'CompetitionAgeCategory(id: $id, competition: $competition, ageCategory: $ageCategory, pos: $pos, skippedCycles: $skippedCycles)';
+    return 'CompetitionAgeCategory(id: $id, competition: $competition, ageCategory: $ageCategory, pos: $pos, skippedCycles: $skippedCycles)';
 }
 
 
