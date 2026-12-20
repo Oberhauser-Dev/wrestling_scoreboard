@@ -92,9 +92,10 @@ class RestDataManager extends DataManager {
   @override
   /// As we need the return value immediately, we need to use the rest API.
   Future<int> createOrUpdateSingle<T extends DataObject>(T obj) async {
-    final body = jsonEncode(singleToJson(obj, T, obj.id != null ? CRUD.update : CRUD.create));
-    final uri = Uri.parse('$_apiUrl/${obj.tableName}');
-    final response = await http.post(uri, headers: _headers, body: body);
+    final body = jsonEncode(obj);
+    final response = obj.id == null
+        ? await http.post(Uri.parse('$_apiUrl/${obj.tableName}'), headers: _headers, body: body)
+        : await http.put(Uri.parse('$_apiUrl/${obj.tableName}/${obj.id}'), headers: _headers, body: body);
 
     await _handleResponse(
       response,
@@ -136,7 +137,7 @@ class RestDataManager extends DataManager {
 
   @override
   Future<void> mergeObjects<T extends DataObject>(List<T> objects) async {
-    final body = jsonEncode(manyToJson(objects, T, CRUD.update, isRaw: false));
+    final body = jsonEncode(objects);
     final uri = Uri.parse('$_apiUrl/${getTableNameFromType(T)}s/merge');
     final response = await http.post(uri, headers: _headers, body: body);
     await _handleResponse(response, errorMessage: 'Failed to merge objects ${getTableNameFromType(T)}');
@@ -316,7 +317,7 @@ class RestDataManager extends DataManager {
 
   @override
   Future<String> signUp(User user) async {
-    final body = jsonEncode(singleToJson(user, User, CRUD.create));
+    final body = jsonEncode(user);
     final uri = Uri.parse('$_apiUrl/auth/sign_up');
     final response = await http.post(uri, headers: _headers, body: body);
     await _handleResponse(
@@ -357,9 +358,9 @@ class RestDataManager extends DataManager {
 
   @override
   Future<String> updateUser(User user) async {
-    final body = jsonEncode(singleToJson(user, User, CRUD.update));
+    final body = jsonEncode(user);
     final uri = Uri.parse('$_apiUrl/auth/user');
-    final response = await http.post(uri, headers: _headers, body: body);
+    final response = await http.put(uri, headers: _headers, body: body);
 
     await _handleResponse(response, errorMessage: 'Failed to change password');
     return response.body;

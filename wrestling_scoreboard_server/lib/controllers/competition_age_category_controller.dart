@@ -20,25 +20,18 @@ class CompetitionAgeCategoryController extends ShelfController<CompetitionAgeCat
   CompetitionAgeCategoryController._internal() : super();
 
   @override
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
+  Future<bool> updateFromClient(CompetitionAgeCategory single) async {
+    final updatedCompetitionAgeCategory = single;
     // If updating the skipped_cycles, then also update the competition_age_categories and the competition_bout order.
-    final updatedCompetitionAgeCategory = parseSingleJson<CompetitionAgeCategory>(json);
-
-    CompetitionAgeCategory? oldCompetitionAgeCategory;
-    final operation = CRUD.values.byName(json['operation'] as String);
-    if (operation == CRUD.update) {
-      oldCompetitionAgeCategory = await getSingle(updatedCompetitionAgeCategory.id!, obfuscate: false);
-    }
+    final oldCompetitionAgeCategory = await getSingle(updatedCompetitionAgeCategory.id!, obfuscate: false);
 
     // Need to update before further sorting calculations
-    final response = await super.handlePostRequestSingle(json);
+    final changed = await super.updateFromClient(updatedCompetitionAgeCategory);
 
-    // There are probably no bouts to sort, if no competition_age_category was present
-    if (oldCompetitionAgeCategory != null &&
-        !SetEquality().equals(
-          oldCompetitionAgeCategory.skippedCycles.toSet(),
-          updatedCompetitionAgeCategory.skippedCycles.toSet(),
-        )) {
+    if (!SetEquality().equals(
+      oldCompetitionAgeCategory.skippedCycles.toSet(),
+      updatedCompetitionAgeCategory.skippedCycles.toSet(),
+    )) {
       final weightCategoryController = CompetitionWeightCategoryController();
       final query =
           '''
@@ -69,7 +62,7 @@ RETURNING $primaryKeyName;
         filterId: updatedCompetitionAgeCategory.competition.id!,
       );
     }
-    return response;
+    return changed;
   }
 
   @override

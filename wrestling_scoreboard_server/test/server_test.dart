@@ -173,7 +173,7 @@ void main() {
           final objs = mockedData.getByType(dataType);
           if (objs.isEmpty) throw 'No mocked datatypes provided for $dataType';
           for (var obj in objs) {
-            final body = jsonEncode(singleToJson(obj, dataType, CRUD.create));
+            final body = jsonEncode(obj);
             final tableUrl = '$apiUrl/${obj.tableName}';
             final uri = Uri.parse(tableUrl);
             final postRes = await http.post(uri, headers: authHeaders, body: body);
@@ -202,7 +202,6 @@ void main() {
           if (objs.isEmpty) throw 'No mocked datatypes provided for $dataType';
           // Need to delete in reversed order, as entities can be their own parent.
           for (var obj in objs.reversed) {
-            final body = jsonEncode(singleToJson(obj, dataType, CRUD.delete));
             final tableUrl = '$apiUrl/${obj.tableName}';
             final uri = Uri.parse('$tableUrl/${obj.id}');
 
@@ -212,7 +211,7 @@ void main() {
               continue;
             }
 
-            final deleteRes = await http.delete(uri, headers: authHeaders, body: body);
+            final deleteRes = await http.delete(uri, headers: authHeaders);
             expect(deleteRes.statusCode, 200, reason: deleteRes.body);
 
             final wasSuccessful = jsonDecode(deleteRes.body);

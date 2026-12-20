@@ -9,7 +9,13 @@ import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler
 import 'package:wrestling_scoreboard_server/services/mail.dart';
 
 User parseAndCheckUser(String message) {
-  var user = parseSingleJson<User>(jsonDecode(message));
+  User user;
+  try {
+    user = User.fromJson(jsonDecode(message));
+  } catch (e) {
+    // Only parsing can fail here, e.g. by invalid JSON or missing attributes.
+    throw InvalidParameterException('The body is no valid ${User.cTableName}: $e');
+  }
   if (!User.isValidUsername(user.username)) {
     throw InvalidParameterException('Username not valid: ${user.username}');
   }
@@ -53,14 +59,22 @@ class SecuredUserController extends ShelfController<SecuredUser> {
     return Response.ok(jsonEncode(user.toUser()));
   }
 
-  /// Creates or updates an account as admin, received as [User]. The password can only be set, when creating it.
+  /// Creates an account as admin, received as [User] with its password.
   @override
   Future<Response> postRequestSingle(Request request, User? _) async {
     final user = parseAndCheckUser(await request.readAsString());
-    if (user.id == null) {
-      final id = await createSingle(user.toSecuredUser());
-      _broadcastUsers();
-      return Response.ok(jsonEncode(id));
+    if (user.id != null) throw InvalidParameterException('A new account must not have an id, update it via PUT');
+    final id = await createSingle(user.toSecuredUser());
+    _broadcastUsers();
+    return Response.ok(jsonEncode(id));
+  }
+
+  /// Updates an account as admin, received as [User]. The password cannot be changed.
+  @override
+  Future<Response> putRequestSingle(Request request, User? _, String id) async {
+    final user = parseAndCheckUser(await request.readAsString());
+    if (user.id != int.parse(id)) {
+      throw InvalidParameterException('The id ${user.id} of the body does not match the id $id of the route');
     }
     final existingSecuredUser = await getSingle(user.id!, obfuscate: false);
     final needsEmailVerification = supportEmail && user.email != existingSecuredUser.email;

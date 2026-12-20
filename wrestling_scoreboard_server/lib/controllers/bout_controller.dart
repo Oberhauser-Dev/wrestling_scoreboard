@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:postgres/postgres.dart' as psql;
-import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/athlete_bout_state_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_action_controller.dart';
@@ -56,26 +53,27 @@ class BoutController extends ShelfController<Bout> with OrganizationalController
   }
 
   @override
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
-    final updatedBout = parseSingleJson<Bout>(json);
-    // A created bout may also carry an id (e.g. on import), but does not exist yet.
-    if (json['operation'] == CRUD.update.name && updatedBout.id != null) {
-      // Skip the update (and its side effects), if the bout has not changed
-      // We purposely do not process further the result, as e.g. time is autosaved without actively changing the result.
-      // Otherwise we would override a customized existing result, by just seeing the bout view.
-      // We could probably solve this by calling a dedicated endpoint just when the result is changed,
-      // which processes the result (may or may not update the team match points).
-      //
-      // The result should not update only by changing the actions or the bouts participant states.
-      // So it is always ensured the processing of the result is only happening when the bout result has actually changed.
-      final oldBout = await getSingle(updatedBout.id!, obfuscate: false);
-      if (oldBout == updatedBout) {
-        return Response.ok(jsonEncode(updatedBout.id));
-      }
-    }
-    final res = await super.handlePostRequestSingle(json);
-    await processOnResult(updatedBout);
-    return res;
+  Future<int> createFromClient(Bout single) async {
+    final id = await super.createFromClient(single);
+    await processOnResult(single);
+    return id;
+  }
+
+  @override
+  Future<bool> updateFromClient(Bout single) async {
+    // Skip the update (and its side effects), if the bout has not changed
+    // We purposely do not process further the result, as e.g. time is autosaved without actively changing the result.
+    // Otherwise we would override a customized existing result, by just seeing the bout view.
+    // We could probably solve this by calling a dedicated endpoint just when the result is changed,
+    // which processes the result (may or may not update the team match points).
+    //
+    // The result should not update only by changing the actions or the bouts participant states.
+    // So it is always ensured the processing of the result is only happening when the bout result has actually changed.
+    final oldBout = await getSingle(single.id!, obfuscate: false);
+    if (oldBout == single) return false;
+    await super.updateFromClient(single);
+    await processOnResult(single);
+    return true;
   }
 
   Future<void> processOnResult(Bout updatedBout) async {

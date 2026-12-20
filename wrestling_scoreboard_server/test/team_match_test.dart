@@ -90,7 +90,7 @@ void main() {
         for (final dataType in teamMatchDataTypes.reversed) {
           final Iterable<DataObject> objs = mockedData.getByType(dataType);
           for (var obj in objs) {
-            final body = jsonEncode(singleToJson(obj, dataType, CRUD.create));
+            final body = jsonEncode(obj);
             final tableUrl = '$apiUrl/${obj.tableName}';
             final uri = Uri.parse(tableUrl);
             final postRes = await http.post(uri, headers: authHeaders, body: body);
@@ -160,7 +160,7 @@ void main() {
           weightClass: mockedData.wc57,
           weight: 56.5,
         );
-        final body = jsonEncode(singleToJson(duplicateParticipation, TeamLineupParticipation, CRUD.create));
+        final body = jsonEncode(duplicateParticipation);
         final uri = Uri.parse('$apiUrl/${duplicateParticipation.tableName}');
         final postRes = await http.post(uri, headers: authHeaders, body: body);
         expect(postRes.statusCode, 400, reason: postRes.body);
@@ -176,11 +176,7 @@ void main() {
           isSubstitute: true,
         );
         final uri = Uri.parse('$apiUrl/${secondSubstitute.tableName}');
-        final postRes = await http.post(
-          uri,
-          headers: authHeaders,
-          body: jsonEncode(singleToJson(secondSubstitute, TeamLineupParticipation, CRUD.create)),
-        );
+        final postRes = await http.post(uri, headers: authHeaders, body: jsonEncode(secondSubstitute));
         expect(postRes.statusCode, 400, reason: postRes.body);
         expect(postRes.body, contains('team_lineup_participation_weight_class_uk'));
 

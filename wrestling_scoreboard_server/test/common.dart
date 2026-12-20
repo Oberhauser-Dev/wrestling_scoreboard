@@ -1,6 +1,13 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
+
+/// Creates the [single] via POST, or updates it via PUT, if it has an id. The [url] is the one of its table.
+Future<http.Response> postOrPut(String url, DataObject single, {Map<String, String>? headers}) => single.id == null
+    ? http.post(Uri.parse(url), headers: headers, body: jsonEncode(single))
+    : http.put(Uri.parse('$url/${single.id}'), headers: headers, body: jsonEncode(single));
 
 /// Data types without mocked data, which the tests skip when iterating over all data types.
 const ignoredDataTypes = [User, SecuredUser, ScratchBout];

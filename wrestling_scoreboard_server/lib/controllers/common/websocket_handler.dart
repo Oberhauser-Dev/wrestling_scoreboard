@@ -384,7 +384,8 @@ Future<int> handleSingle<T extends DataObject>({
   final controller = ShelfController.getControllerFromDataType(T)!;
   if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single.id);
   if (operation == CRUD.update) {
-    await controller.updateSingle(single);
+    // Nothing changed, so there is nothing to broadcast.
+    if (!await controller.updateFromClient(single)) return single.id!;
     _broadcast((obfuscate) async {
       // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
       return jsonEncode(
@@ -392,9 +393,9 @@ Future<int> handleSingle<T extends DataObject>({
       );
     }, requiredPrivilege: controller.controllerPrivilege);
   } else if (operation == CRUD.create) {
-    single = single.copyWithId(await controller.createSingle(single)) as T;
+    single = single.copyWithId(await controller.createFromClient(single)) as T;
   } else if (operation == CRUD.delete) {
-    await controller.deleteSingle(single.id!);
+    await controller.deleteFromClient(single);
   }
   if (operation == CRUD.create || operation == CRUD.delete) {
     // Update doesn't need to update filtered lists, as it should already be listened to the object itself, which gets an update event

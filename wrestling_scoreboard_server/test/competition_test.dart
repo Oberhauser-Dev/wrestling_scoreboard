@@ -91,7 +91,7 @@ void main() {
         for (final dataType in competitionDataTypes.reversed) {
           final Iterable<DataObject> objs = mockedData.getByType(dataType);
           for (var obj in objs) {
-            final body = jsonEncode(singleToJson(obj, dataType, CRUD.create));
+            final body = jsonEncode(obj);
             final tableUrl = '$apiUrl/${obj.tableName}';
             final uri = Uri.parse(tableUrl);
             final postRes = await http.post(uri, headers: authHeaders, body: body);
@@ -101,6 +101,25 @@ void main() {
         final databaseExportForApi = await db.export();
 
         expect(DatabaseExt.sanitizeSql(databaseExportForApi), DatabaseExt.sanitizeSql(databaseExportForController));
+      });
+
+      test('A mat holds only one bout without a result', () async {
+        await loadMockedData();
+        // A bout without a result occupies the mat, until it has one.
+        await CompetitionBoutController().updateSingle(mockedData.competitionBout3.copyWith(mat: 1));
+        final occupyingMat = mockedData.competitionBout4.copyWith(mat: 1);
+
+        final apiUrl = 'http://${serverInstance.address.address}:${serverInstance.port}/api';
+        final res = await http.put(
+          Uri.parse('$apiUrl/${CompetitionBout.cTableName}/${occupyingMat.id}'),
+          headers: await getAuthHeaders(apiUrl),
+          body: jsonEncode(occupyingMat),
+        );
+        expect(res.statusCode, 400, reason: res.body);
+        expect(
+          (await CompetitionBoutController().getSingle(occupyingMat.id!, obfuscate: false)).mat,
+          mockedData.competitionBout4.mat,
+        );
       });
 
       test('Generate bouts', () async {
