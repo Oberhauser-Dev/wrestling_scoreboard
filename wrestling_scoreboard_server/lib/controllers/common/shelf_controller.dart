@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:logging/logging.dart';
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/age_category_controller.dart';
@@ -12,6 +11,7 @@ import 'package:wrestling_scoreboard_server/controllers/bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_result_rule_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/club_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_age_category_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
@@ -42,8 +42,6 @@ import 'package:wrestling_scoreboard_server/controllers/team_match_person_contro
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
-
-final _logger = Logger('shelf_controller');
 
 abstract class ShelfController<T extends DataObject> extends EntityController<T> {
   ShelfController({super.primaryKeyName});
@@ -110,34 +108,57 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     }
   }
 
+  /// Creates the entity of the request body. Responds with its id.
   Future<Response> postRequestSingle(Request request, User? user) async {
-    final message = await request.readAsString();
-    try {
-      return await handlePostRequestSingle(jsonDecode(message));
-    } on FormatException catch (e) {
-      final errMessage =
-          'The data object of table "$tableName" could not be created. Check the format: $message'
-          '\nFormatException: ${e.message}';
-      _logger.warning(errMessage.toString());
-      return Response.badRequest(body: errMessage);
-    }
+    final single = await parseRequestSingle(request);
+    final privilege = user?.privilege ?? UserPrivilege.none;
+    return Response.ok(jsonEncode(await handleSingle<T>(operation: CRUD.create, single: single, privilege: privilege)));
   }
 
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
-    final id = await handleJson<T>(
-      json,
-      handleSingle: handleSingle,
-      handleMany: handleMany,
-      handleSingleRaw: handleSingleRaw,
-      handleManyRaw: handleManyRaw,
-    );
-    return Response.ok(jsonEncode(id));
+  /// Updates the entity with the [id] of the route by the request body. Responds with its id.
+  Future<Response> putRequestSingle(Request request, User? user, String id) async {
+    final single = await parseRequestSingle(request, id: int.parse(id));
+    final privilege = user?.privilege ?? UserPrivilege.none;
+    return Response.ok(jsonEncode(await handleSingle<T>(operation: CRUD.update, single: single, privilege: privilege)));
   }
 
-  Future<Response> deleteRequestSingle(Request request, User? user, String idStr) async {
-    final single = await getSingle(int.parse(idStr), obfuscate: false);
-    await handleSingle(operation: CRUD.delete, single: single, privilege: user!.privilege);
+  Future<Response> deleteRequestSingle(Request request, User? user, String id) async {
+    final single = await getSingle(int.parse(id), obfuscate: false);
+    await handleSingle(operation: CRUD.delete, single: single, privilege: user?.privilege ?? UserPrivilege.none);
     return Response.ok(jsonEncode(true));
+  }
+
+  // The writes of clients, after their privilege was checked, see [handleSingle].
+  // They can be overridden for validations and side effects, which apply to every write of a client,
+  // but not to internal writes, e.g. by API imports. Throw an [InvalidParameterException] to reject the entity.
+
+  /// Creates the [single] entity of a client. Returns its id.
+  Future<int> createFromClient(T single) => createSingle(single);
+
+  /// Updates the [single] entity of a client. Returns whether it was changed, as only changes are broadcast.
+  /// By default, it always writes and returns true. Overrides may skip unchanged entities and return false.
+  Future<bool> updateFromClient(T single) async {
+    await updateSingle(single);
+    return true;
+  }
+
+  /// Deletes the [single] entity of a client.
+  Future<void> deleteFromClient(T single) => deleteSingle(single.id!);
+
+  /// Parses the entity of the request body. If the route contains the [id], the body must have the same one.
+  Future<T> parseRequestSingle(Request request, {int? id}) async {
+    final message = await request.readAsString();
+    final T single;
+    try {
+      single = DataObjectParser.fromJson<T>(jsonDecode(message));
+    } catch (e) {
+      // Only parsing can fail here, e.g. by invalid JSON or missing attributes.
+      throw InvalidParameterException('The body is no valid $tableName: $e');
+    }
+    if (id != null && single.id != id) {
+      throw InvalidParameterException('The id ${single.id} of the body does not match the id $id of the route');
+    }
+    return single;
   }
 
   static ShelfController? getControllerFromDataType(Type t) {

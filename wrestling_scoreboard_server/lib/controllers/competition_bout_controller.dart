@@ -1,7 +1,7 @@
 import 'package:postgres/postgres.dart' as psql;
-import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/orderable_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_weight_category_controller.dart';
@@ -31,8 +31,19 @@ class CompetitionBoutController extends ShelfController<CompetitionBout> with Or
         WHERE cb.mat = @mat AND b.bout_result IS NULL;''';
 
   @override
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
-    final updatedCompetitionBout = parseSingleJson<CompetitionBout>(json);
+  Future<int> createFromClient(CompetitionBout single) async {
+    await _checkMatIsFree(single);
+    return super.createFromClient(single);
+  }
+
+  @override
+  Future<bool> updateFromClient(CompetitionBout single) async {
+    await _checkMatIsFree(single);
+    return super.updateFromClient(single);
+  }
+
+  /// A mat can only hold one bout without a result.
+  Future<void> _checkMatIsFree(CompetitionBout updatedCompetitionBout) async {
     final obfuscate = false;
     if (updatedCompetitionBout.bout.result == null) {
       if (updatedCompetitionBout.mat != null) {
@@ -43,21 +54,19 @@ class CompetitionBoutController extends ShelfController<CompetitionBout> with Or
           obfuscate: obfuscate,
           substitutionValues: {'mat': updatedCompetitionBout.mat},
         );
-        // final operation = CRUD.values.byName(json['operation']);
         if (curCompetitionBoutsOfMat.isNotEmpty) {
           // Don't let occupy the mat with more than one bout
           final curCompetitionBout = curCompetitionBoutsOfMat.first;
-          if (curCompetitionBout.id != json['id']) {
+          if (curCompetitionBout.id != updatedCompetitionBout.id) {
             // But only complain if the updated bout is not the current one on the mat
-            return Response.badRequest(
-              body:
-                  'Mat ${updatedCompetitionBout.mat} is already occupied a CompetitionBout. Please add a bout result first:\n${curCompetitionBout.toJson()}',
+            throw InvalidParameterException(
+              'Mat ${updatedCompetitionBout.mat} is already occupied by the ${CompetitionBout.cTableName} '
+              '${curCompetitionBout.id}. Please add a bout result first.',
             );
           }
         }
       }
     }
-    return super.handlePostRequestSingle(json);
   }
 
   Future<void> processOnResult(CompetitionBout competitionBout) async {

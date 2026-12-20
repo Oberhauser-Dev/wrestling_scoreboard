@@ -31,32 +31,25 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
   CompetitionWeightCategoryController._internal() : super();
 
   @override
-  Future<Response> handlePostRequestSingle(Map<String, Object?> json) async {
+  Future<bool> updateFromClient(CompetitionWeightCategory single) async {
+    final updatedCompetitionWeightCategory = single;
     // If updating the skipped_cycles, then also update the competition bout order.
-    final updatedCompetitionWeightCategory = parseSingleJson<CompetitionWeightCategory>(json);
-
-    CompetitionWeightCategory? oldCompetitionWeightCategory;
-    final operation = CRUD.values.byName(json['operation'] as String);
-    if (operation == CRUD.update) {
-      oldCompetitionWeightCategory = await getSingle(updatedCompetitionWeightCategory.id!, obfuscate: false);
-    }
+    final oldCompetitionWeightCategory = await getSingle(updatedCompetitionWeightCategory.id!, obfuscate: false);
 
     // Need to update before further sorting calculations
-    final response = await super.handlePostRequestSingle(json);
+    final changed = await super.updateFromClient(updatedCompetitionWeightCategory);
 
-    // There are probably no bouts to sort, if no competition_weight_category was present
-    if (oldCompetitionWeightCategory != null &&
-        !SetEquality().equals(
-          oldCompetitionWeightCategory.skippedCycles.toSet(),
-          updatedCompetitionWeightCategory.skippedCycles.toSet(),
-        )) {
+    if (!SetEquality().equals(
+      oldCompetitionWeightCategory.skippedCycles.toSet(),
+      updatedCompetitionWeightCategory.skippedCycles.toSet(),
+    )) {
       await CompetitionBoutController().reorderBlocks(
         orderType: CompetitionWeightCategory,
         filterType: Competition,
         filterId: updatedCompetitionWeightCategory.competition.id!,
       );
     }
-    return response;
+    return changed;
   }
 
   @override

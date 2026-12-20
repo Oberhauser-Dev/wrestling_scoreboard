@@ -58,7 +58,7 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
   Future<Response> postMerge(Request request, User? user) async {
     final message = await request.readAsString();
     try {
-      final many = parseManyJson<Person>(jsonDecode(message)).data;
+      final many = (jsonDecode(message) as List).map((json) => Person.fromJson(json as Map<String, dynamic>)).toList();
       if (many.length < 2) throw Exception('Cannot merge less than 2 elements');
       var keepPerson = many.first;
       final deletePersons = many.sublist(1);

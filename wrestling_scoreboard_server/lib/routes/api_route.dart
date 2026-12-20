@@ -40,6 +40,7 @@ class ApiRoute {
         router.restrictedPostOne('$typeRoute/<id|[0-9]+>/reorder', controller.postRequestReorder);
       }
       router.restrictedPost(typeRoute, controller.postRequestSingle);
+      router.restrictedPutOne('$typeRoute/<id|[0-9]+>', controller.putRequestSingle);
       router.restrictedDeleteOne('$typeRoute/<id|[0-9]+>', controller.deleteRequestSingle);
       router.restrictedGet('${typeRoute}s', controller.getRequestMany);
       router.restrictedGetOne('$typeRoute/<id|[0-9]+>', controller.getRequestSingle);
@@ -83,7 +84,7 @@ class ApiRoute {
     router.post('/auth/sign_in', authController.signIn);
     router.post('/auth/${UserVerification.cTableName}', authController.signInVerification);
     router.post('/auth/sign_up', authController.signUp);
-    router.restrictedPost('/auth/user', authController.updateSingle, UserPrivilege.none);
+    router.restrictedPut('/auth/user', authController.updateSingle, UserPrivilege.none);
     router.restrictedDelete('/auth/user', authController.deleteSingle, UserPrivilege.none);
     router.post('/auth/${VerificationCodeRequest.cTableName}', authController.requestVerificationCode);
 
@@ -92,6 +93,7 @@ class ApiRoute {
     router.restrictedGet('/${User.cTableName}s', userController.getRequestMany, UserPrivilege.admin);
     router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle, UserPrivilege.admin);
     router.restrictedPost('/${User.cTableName}', userController.postRequestSingle, UserPrivilege.admin);
+    router.restrictedPutOne('/${User.cTableName}/<id|[0-9]+>', userController.putRequestSingle, UserPrivilege.admin);
     router.restrictedDeleteOne(
       '/${User.cTableName}/<id|[0-9]+>',
       userController.deleteRequestSingle,

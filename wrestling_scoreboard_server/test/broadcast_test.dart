@@ -51,7 +51,7 @@ void main() {
       final res = await http.post(
         Uri.parse('http://$address/api/persons/merge'),
         headers: headers,
-        body: jsonEncode(manyToJson([person, mockedData.p6], Person, CRUD.update, isRaw: false)),
+        body: jsonEncode([person, mockedData.p6]),
       );
       expect(res.statusCode, 200, reason: res.body);
       await Future.delayed(const Duration(seconds: 1));

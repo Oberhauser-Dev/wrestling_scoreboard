@@ -58,6 +58,15 @@ extension RestrictedRouter on Router {
     UserPrivilege privilege = UserPrivilege.none,
   ]) => options(route, (Request request) => request.restricted(privilege: privilege, handler: handler));
 
+  void restrictedPutOne(
+    String route,
+    Future<Response> Function(Request request, User? user, String arg1) handler, [
+    UserPrivilege privilege = UserPrivilege.write,
+  ]) => put(
+    route,
+    (Request request, arg1) => request.restricted(privilege: privilege, handler: (r, u) => handler(r, u, arg1)),
+  );
+
   void restrictedDelete(
     String route,
     Future<Response> Function(Request request, User? user) handler, [

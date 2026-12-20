@@ -79,11 +79,7 @@ void main() {
       final updated = private.toUser().copyWith(privilege: UserPrivilege.admin);
       for (final (headers, statusCode) in [(<String, String>{}, 401), (writerHeaders, 403)]) {
         for (final user in [created, updated]) {
-          final res = await http.post(
-            Uri.parse('$apiUrl/user'),
-            headers: headers,
-            body: jsonEncode(singleToJson(user, User, user.id == null ? CRUD.create : CRUD.update)),
-          );
+          final res = await postOrPut('$apiUrl/user', user, headers: headers);
           expect(res.statusCode, statusCode, reason: user.username);
         }
         final res = await http.delete(Uri.parse('$apiUrl/user/${private.id}'), headers: headers);
@@ -126,10 +122,10 @@ void main() {
       final received = User.fromJson(
         jsonDecode((await http.get(Uri.parse('$apiUrl/user/${private.id}'), headers: adminHeaders)).body),
       );
-      final res = await http.post(
-        Uri.parse('$apiUrl/user'),
+      final res = await postOrPut(
+        '$apiUrl/user',
+        received.copyWith(privilege: UserPrivilege.read),
         headers: adminHeaders,
-        body: jsonEncode(singleToJson(received.copyWith(privilege: UserPrivilege.read), User, CRUD.update)),
       );
       expect(res.statusCode, 200, reason: res.body);
       await Future.delayed(const Duration(milliseconds: 500));
@@ -160,11 +156,9 @@ void main() {
         ('user', updated, adminHeaders),
         ('auth/user', updated, privateHeaders),
       ]) {
-        final res = await http.post(
-          Uri.parse('$apiUrl/$path'),
-          headers: headers,
-          body: jsonEncode(singleToJson(user, User, user.id == null ? CRUD.create : CRUD.update)),
-        );
+        final res = path == 'auth/user'
+            ? await http.put(Uri.parse('$apiUrl/$path'), headers: headers, body: jsonEncode(user))
+            : await postOrPut('$apiUrl/$path', user, headers: headers);
         expect(res.statusCode, 400, reason: '$path: ${res.body}');
         // Only the names of the columns are mentioned, but not their values.
         for (final secret in [private.passwordHash.toString(), private.salt!, verificationCode]) {
