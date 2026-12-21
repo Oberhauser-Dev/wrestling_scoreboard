@@ -2,34 +2,22 @@ import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
 
 extension AuthRequest on Request {
-  Future<Response> restricted({
-    required UserPrivilege privilege,
-    required Future<Response> Function(Request request, User? user) handler,
-  }) async {
-    final authorizationHeader = headers['authorization'];
-    if (authorizationHeader == null) {
-      if (privilege > UserPrivilege.none) {
-        return Response.unauthorized('No authorization header provided.');
-      } else {
-        return handler(this, null);
-      }
-    }
-
+  /// Calls the [handler] with the [AccessControl] of the signed in user, or of no user, if the request is not signed.
+  ///
+  /// The [handler] checks the access itself, e.g. by an operation, see `EntityOperations`.
+  Future<Response> restricted(Future<Response> Function(Request request, AccessControl access) handler) async {
     try {
-      final authService = BearerAuthService.fromHeader(authorizationHeader);
-      final user = await authService.getUser();
-      if (user == null) {
-        return Response.unauthorized('User not found from JWT token.');
+      final authorizationHeader = headers['authorization'];
+      User? user;
+      if (authorizationHeader != null) {
+        user = await BearerAuthService.fromHeader(authorizationHeader).getUser();
+        if (user == null) return Response.unauthorized('User not found from JWT token.');
       }
-      if (user.privilege < privilege) {
-        return Response.forbidden(
-          'You don\'t have the permission for this request. Ask the administrator in order to give you access.',
-        );
-      }
-      return await handler(this, user);
+      return await handler(this, AccessControl(user));
     } on JWTExpiredException {
       return Response.unauthorized('JWT token expired');
     } on JWTException catch (ex) {

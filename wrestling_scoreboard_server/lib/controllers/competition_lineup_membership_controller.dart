@@ -1,6 +1,6 @@
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class CompetitionLineupMembershipController extends ShelfController<CompetitionLineupMembership> {
   static final CompetitionLineupMembershipController _singleton = CompetitionLineupMembershipController._internal();
@@ -11,11 +11,11 @@ class CompetitionLineupMembershipController extends ShelfController<CompetitionL
 
   CompetitionLineupMembershipController._internal() : super();
 
-  Future<List<CompetitionLineupMembership>> getByMembership(User? user, int id) async {
+  Future<List<CompetitionLineupMembership>> getByMembership(AccessControl access, int id) async {
     return await getMany(
       conditions: ['membership_id = @id'],
       substitutionValues: {'id': id},
-      obfuscate: user?.obfuscate ?? true,
+      obfuscate: await access.mustObfuscate(),
     );
   }
 }
