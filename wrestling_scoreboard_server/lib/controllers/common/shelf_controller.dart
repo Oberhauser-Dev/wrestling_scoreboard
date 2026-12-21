@@ -12,7 +12,7 @@ import 'package:wrestling_scoreboard_server/controllers/bout_result_rule_control
 import 'package:wrestling_scoreboard_server/controllers/club_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
-import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
+import 'package:wrestling_scoreboard_server/controllers/common/entity_operations.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_age_category_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_controller.dart';
@@ -43,7 +43,7 @@ import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
 
-abstract class ShelfController<T extends DataObject> extends EntityController<T> {
+abstract class ShelfController<T extends DataObject> extends EntityController<T> with EntityOperations<T> {
   ShelfController({super.primaryKeyName});
 
   Future<Response> getRequestSingle(Request request, User? user, String id) async {
@@ -112,38 +112,20 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
   Future<Response> postRequestSingle(Request request, User? user) async {
     final single = await parseRequestSingle(request);
     final privilege = user?.privilege ?? UserPrivilege.none;
-    return Response.ok(jsonEncode(await handleSingle<T>(operation: CRUD.create, single: single, privilege: privilege)));
+    return Response.ok(jsonEncode(await createWithAccess(single, privilege: privilege)));
   }
 
   /// Updates the entity with the [id] of the route by the request body. Responds with its id.
   Future<Response> putRequestSingle(Request request, User? user, String id) async {
     final single = await parseRequestSingle(request, id: int.parse(id));
     final privilege = user?.privilege ?? UserPrivilege.none;
-    return Response.ok(jsonEncode(await handleSingle<T>(operation: CRUD.update, single: single, privilege: privilege)));
+    return Response.ok(jsonEncode(await updateWithAccess(single, privilege: privilege)));
   }
 
   Future<Response> deleteRequestSingle(Request request, User? user, String id) async {
-    final single = await getSingle(int.parse(id), obfuscate: false);
-    await handleSingle(operation: CRUD.delete, single: single, privilege: user?.privilege ?? UserPrivilege.none);
+    await deleteWithAccess(int.parse(id), privilege: user?.privilege ?? UserPrivilege.none);
     return Response.ok(jsonEncode(true));
   }
-
-  // The writes of clients, after their privilege was checked, see [handleSingle].
-  // They can be overridden for validations and side effects, which apply to every write of a client,
-  // but not to internal writes, e.g. by API imports. Throw an [InvalidParameterException] to reject the entity.
-
-  /// Creates the [single] entity of a client. Returns its id.
-  Future<int> createFromClient(T single) => createSingle(single);
-
-  /// Updates the [single] entity of a client. Returns whether it was changed, as only changes are broadcast.
-  /// By default, it always writes and returns true. Overrides may skip unchanged entities and return false.
-  Future<bool> updateFromClient(T single) async {
-    await updateSingle(single);
-    return true;
-  }
-
-  /// Deletes the [single] entity of a client.
-  Future<void> deleteFromClient(T single) => deleteSingle(single.id!);
 
   /// Parses the entity of the request body. If the route contains the [id], the body must have the same one.
   Future<T> parseRequestSingle(Request request, {int? id}) async {
@@ -237,6 +219,4 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
         return null;
     }
   }
-
-  UserPrivilege get controllerPrivilege => UserPrivilege.none;
 }

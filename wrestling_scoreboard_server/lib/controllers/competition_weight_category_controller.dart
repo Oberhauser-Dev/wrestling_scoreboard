@@ -31,25 +31,17 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
   CompetitionWeightCategoryController._internal() : super();
 
   @override
-  Future<bool> updateFromClient(CompetitionWeightCategory single) async {
+  Future<void> afterUpdate(CompetitionWeightCategory single, {required CompetitionWeightCategory previous}) async {
     final updatedCompetitionWeightCategory = single;
     // If updating the skipped_cycles, then also update the competition bout order.
-    final oldCompetitionWeightCategory = await getSingle(updatedCompetitionWeightCategory.id!, obfuscate: false);
-
-    // Need to update before further sorting calculations
-    final changed = await super.updateFromClient(updatedCompetitionWeightCategory);
-
-    if (!SetEquality().equals(
-      oldCompetitionWeightCategory.skippedCycles.toSet(),
-      updatedCompetitionWeightCategory.skippedCycles.toSet(),
-    )) {
+    // It is updated before, as the sorting depends on it.
+    if (!SetEquality().equals(previous.skippedCycles.toSet(), updatedCompetitionWeightCategory.skippedCycles.toSet())) {
       await CompetitionBoutController().reorderBlocks(
         orderType: CompetitionWeightCategory,
         filterType: Competition,
         filterId: updatedCompetitionWeightCategory.competition.id!,
       );
     }
-    return changed;
   }
 
   @override

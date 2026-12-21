@@ -31,16 +31,10 @@ class CompetitionBoutController extends ShelfController<CompetitionBout> with Or
         WHERE cb.mat = @mat AND b.bout_result IS NULL;''';
 
   @override
-  Future<int> createFromClient(CompetitionBout single) async {
-    await _checkMatIsFree(single);
-    return super.createFromClient(single);
-  }
+  Future<void> beforeCreate(CompetitionBout single) => _checkMatIsFree(single);
 
   @override
-  Future<bool> updateFromClient(CompetitionBout single) async {
-    await _checkMatIsFree(single);
-    return super.updateFromClient(single);
-  }
+  Future<void> beforeUpdate(CompetitionBout single, {required CompetitionBout previous}) => _checkMatIsFree(single);
 
   /// A mat can only hold one bout without a result.
   Future<void> _checkMatIsFree(CompetitionBout updatedCompetitionBout) async {
