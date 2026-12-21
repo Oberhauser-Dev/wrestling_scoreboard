@@ -4,7 +4,6 @@ import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/age_category_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/athlete_bout_state_controller.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_action_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_config_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_controller.dart';
@@ -42,26 +41,47 @@ import 'package:wrestling_scoreboard_server/controllers/team_match_person_contro
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 abstract class ShelfController<T extends DataObject> extends EntityController<T> with EntityOperations<T> {
   ShelfController({super.primaryKeyName});
 
-  Future<Response> getRequestSingle(Request request, User? user, String id) async {
-    return handleGetRequestSingle(int.parse(id), isRaw: request.isRaw, obfuscate: user?.obfuscate ?? true);
+  // The request handlers of the generic routes check the access by their operation, see [EntityOperations].
+
+  Future<Response> getRequestSingle(Request request, AccessControl access, String id) async {
+    if (request.isRaw) return Response.ok(rawJsonEncode(await readRawWithAccess(int.parse(id), access: access)));
+    return Response.ok(jsonEncode(await readWithAccess(int.parse(id), access: access)));
   }
 
-  Future<Response> getRequestMany(Request request, User? user) async {
-    return handleGetRequestMany(isRaw: request.isRaw, obfuscate: user?.obfuscate ?? true);
+  Future<Response> getRequestMany(Request request, AccessControl access) async {
+    if (request.isRaw) return Response.ok(rawJsonEncode(await readManyRawWithAccess(access: access)));
+    return Response.ok(jsonEncode(await readManyWithAccess(access: access)));
   }
 
-  Future<Response> handleGetRequestSingle(int id, {bool isRaw = false, bool obfuscate = false}) async {
-    if (isRaw) {
-      final single = await getSingleRaw(id, obfuscate: obfuscate);
-      return Response.ok(rawJsonEncode(single));
-    } else {
-      final single = await getSingle(id, obfuscate: obfuscate);
-      return Response.ok(jsonEncode(single));
+  /// Lists the entities, which reference the entity with the [id] by any of the [foreignKeys].
+  Future<Response> getRequestManyOf(
+    Request request,
+    AccessControl access,
+    String id, {
+    required List<String> foreignKeys,
+  }) async {
+    final conditions = foreignKeys.map((foreignKey) => '$foreignKey = @id').toList();
+    if (request.isRaw) {
+      final many = await readManyRawWithAccess(
+        access: access,
+        conditions: conditions,
+        conjunction: Conjunction.or,
+        substitutionValues: {'id': id},
+      );
+      return Response.ok(rawJsonEncode(many));
     }
+    final many = await readManyWithAccess(
+      access: access,
+      conditions: conditions,
+      conjunction: Conjunction.or,
+      substitutionValues: {'id': id},
+    );
+    return Response.ok(jsonEncode(many));
   }
 
   Future<Response> handleGetRequestMany({
@@ -109,21 +129,18 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
   }
 
   /// Creates the entity of the request body. Responds with its id.
-  Future<Response> postRequestSingle(Request request, User? user) async {
-    final single = await parseRequestSingle(request);
-    final privilege = user?.privilege ?? UserPrivilege.none;
-    return Response.ok(jsonEncode(await createWithAccess(single, privilege: privilege)));
+  Future<Response> postRequestSingle(Request request, AccessControl access) async {
+    return Response.ok(jsonEncode(await createWithAccess(await parseRequestSingle(request), access: access)));
   }
 
   /// Updates the entity with the [id] of the route by the request body. Responds with its id.
-  Future<Response> putRequestSingle(Request request, User? user, String id) async {
+  Future<Response> putRequestSingle(Request request, AccessControl access, String id) async {
     final single = await parseRequestSingle(request, id: int.parse(id));
-    final privilege = user?.privilege ?? UserPrivilege.none;
-    return Response.ok(jsonEncode(await updateWithAccess(single, privilege: privilege)));
+    return Response.ok(jsonEncode(await updateWithAccess(single, access: access)));
   }
 
-  Future<Response> deleteRequestSingle(Request request, User? user, String id) async {
-    await deleteWithAccess(int.parse(id), privilege: user?.privilege ?? UserPrivilege.none);
+  Future<Response> deleteRequestSingle(Request request, AccessControl access, String id) async {
+    await deleteWithAccess(int.parse(id), access: access);
     return Response.ok(jsonEncode(true));
   }
 

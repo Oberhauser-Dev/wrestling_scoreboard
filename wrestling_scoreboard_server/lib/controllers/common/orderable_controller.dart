@@ -7,14 +7,17 @@ import 'package:wrestling_scoreboard_server/controllers/common/entity_controller
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 
 mixin OrderableController<T extends PosOrderable> on ShelfController<T> {
-  Future<Response> postRequestReorder(Request request, User? user, String idAsStr) async {
+  Future<Response> postRequestReorder(Request request, AccessControl access, String idAsStr) async {
     final id = int.tryParse(idAsStr);
     if (id == null) {
       return Response.badRequest(body: 'Id "$idAsStr" cannot be parsed');
     }
+
+    await access.checkUpdate(this, id);
 
     final newPos = jsonDecode(await request.readAsString());
     if (newPos is! int) {

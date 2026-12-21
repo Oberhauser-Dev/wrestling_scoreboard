@@ -8,6 +8,7 @@ import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_weight_category_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class CompetitionAgeCategoryController extends ShelfController<CompetitionAgeCategory>
     with OrderableController<CompetitionAgeCategory> {
@@ -58,8 +59,8 @@ RETURNING $primaryKeyName;
   }
 
   @override
-  Future<Response> postRequestReorder(Request request, User? user, String idAsStr) async {
-    final response = await super.postRequestReorder(request, user, idAsStr);
+  Future<Response> postRequestReorder(Request request, AccessControl access, String idAsStr) async {
+    final response = await super.postRequestReorder(request, access, idAsStr);
     final filterTypes = request.filterTypes.map((ft) => getTypeFromTableName(ft)).toList();
     final filterIds = request.filterIds;
     for (int i = 0; i < filterTypes.length; i++) {

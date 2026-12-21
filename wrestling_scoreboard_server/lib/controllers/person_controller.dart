@@ -4,7 +4,6 @@ import 'package:logging/logging.dart';
 import 'package:postgres/postgres.dart' as psql;
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/organizational_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
@@ -15,6 +14,7 @@ import 'package:wrestling_scoreboard_server/controllers/organization_controller.
 import 'package:wrestling_scoreboard_server/controllers/team_lineup_membership_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_lineup_participation_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_person_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 final _logger = Logger('PersonController');
 
@@ -55,7 +55,9 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
     );
   }
 
-  Future<Response> postMerge(Request request, User? user) async {
+  Future<Response> postMerge(Request request, AccessControl access) async {
+    // Persons can be merged across clubs, so it requires the global privilege.
+    await access.checkGlobal(UserPrivilege.write);
     final message = await request.readAsString();
     try {
       final many = (jsonDecode(message) as List).map((json) => Person.fromJson(json as Map<String, dynamic>)).toList();
@@ -63,10 +65,10 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
       var keepPerson = many.first;
       final deletePersons = many.sublist(1);
 
-      final keepMemberships = await getMemberships(user, keepPerson.id!);
+      final keepMemberships = await getMemberships(access, keepPerson.id!);
 
       for (final deletePerson in deletePersons) {
-        final deleteMemberships = await getMemberships(user, deletePerson.id!);
+        final deleteMemberships = await getMemberships(access, deletePerson.id!);
         for (final deleteMembership in deleteMemberships) {
           final replacingMembership = keepMemberships
               .where((m) => m.club == deleteMembership.club && m.organization == deleteMembership.organization)
@@ -82,8 +84,8 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
 
             // Update deleted memberships
             final tlmc = TeamLineupMembershipController();
-            final keepTeamLineupMemberships = await tlmc.getByMembership(user, replacingMembership.id!);
-            final teamLineupMemberships = await tlmc.getByMembership(user, deleteMembership.id!);
+            final keepTeamLineupMemberships = await tlmc.getByMembership(access, replacingMembership.id!);
+            final teamLineupMemberships = await tlmc.getByMembership(access, deleteMembership.id!);
             await Future.wait(
               teamLineupMemberships.map((e) {
                 // Avoid duplicates, if the replacing membership already has the same role in the lineup.
@@ -95,8 +97,8 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
             );
 
             final clmc = CompetitionLineupMembershipController();
-            final keepCompetitionLineupMemberships = await clmc.getByMembership(user, replacingMembership.id!);
-            final competitionLineupMemberships = await clmc.getByMembership(user, deleteMembership.id!);
+            final keepCompetitionLineupMemberships = await clmc.getByMembership(access, replacingMembership.id!);
+            final competitionLineupMemberships = await clmc.getByMembership(access, deleteMembership.id!);
             await Future.wait(
               competitionLineupMemberships.map((e) {
                 final isDuplicate = keepCompetitionLineupMemberships.any(
@@ -109,7 +111,7 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
             );
 
             final participations = await TeamLineupParticipationController().getByMembership(
-              user,
+              access,
               deleteMembership.id!,
             );
             await Future.wait(
@@ -128,11 +130,11 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
         // TODO: Referenced by SecuredUser: Probably only should be allowed for admins.
 
         final tmpc = TeamMatchPersonController();
-        final teamMatchPersonsByPerson = await tmpc.getByPerson(user, deletePerson.id!);
+        final teamMatchPersonsByPerson = await tmpc.getByPerson(access, deletePerson.id!);
         await Future.wait(teamMatchPersonsByPerson.map((e) => tmpc.updateSingle(e.copyWith(person: keepPerson))));
 
         final cpc = CompetitionPersonController();
-        final competitionPersonsByPerson = await cpc.getByPerson(user, deletePerson.id!);
+        final competitionPersonsByPerson = await cpc.getByPerson(access, deletePerson.id!);
         await Future.wait(competitionPersonsByPerson.map((e) => cpc.updateSingle(e.copyWith(person: keepPerson))));
 
         // Override keepPerson. It falls back to deletePerson, if an attribute is missing.
@@ -174,11 +176,11 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
     }
   }
 
-  Future<List<Membership>> getMemberships(User? user, int id) async {
+  Future<List<Membership>> getMemberships(AccessControl access, int id) async {
     return await MembershipController().getMany(
       conditions: ['person_id = @id'],
       substitutionValues: {'id': id},
-      obfuscate: user?.obfuscate ?? true,
+      obfuscate: await access.mustObfuscate(),
     );
   }
 

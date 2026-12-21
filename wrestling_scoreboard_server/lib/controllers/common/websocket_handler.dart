@@ -13,14 +13,17 @@ import 'package:wrestling_scoreboard_server/controllers/team_club_affiliation_co
 import 'package:wrestling_scoreboard_server/controllers/team_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_lineup_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/auth.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
 
 final _logger = Logger('Websocket');
 
-final Map<WebSocketChannel, User?> webSocketPool = <WebSocketChannel, User?>{};
+/// The connected clients with the access of their user, which is kept until they authorize again.
+/// So changed privileges apply after signing in again.
+final Map<WebSocketChannel, AccessControl> webSocketPool = <WebSocketChannel, AccessControl>{};
 
-void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserPrivilege requiredPrivilege}) async {
+void _broadcast(Future<String> Function(bool obfuscate) builder, {required ShelfController controller}) async {
   // We only build and assign the values, if one is actually subscribed and has the permission to read it.
   Future<String>? futureData;
   Future<String>? futureObfuscatedData;
@@ -43,10 +46,10 @@ void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserP
     webSocketPool.entries.map(
       (poolEntry) => _addDataToWsChannel(
         channel: poolEntry.key,
-        userPrivilege: poolEntry.value?.privilege ?? UserPrivilege.none,
+        access: poolEntry.value,
         buildData: buildData,
         buildObfuscatedData: buildObfuscatedData,
-        requiredPrivilege: requiredPrivilege,
+        controller: controller,
       ),
     ),
   );
@@ -54,37 +57,35 @@ void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserP
 
 Future<void> _addDataToWsChannel({
   required WebSocketChannel channel,
-  required UserPrivilege userPrivilege,
-  required UserPrivilege requiredPrivilege,
+  required AccessControl access,
+  required ShelfController controller,
   required Future<String> Function() buildData,
   required Future<String> Function() buildObfuscatedData,
 }) async {
-  // Avoid sending data if not having the permission.
-  if (userPrivilege < requiredPrivilege) {
-    return;
-  }
-
-  // Send obfuscated data to users with no read privilege
-  if (userPrivilege <= UserPrivilege.none) {
-    channel.sink.add(await buildObfuscatedData());
-  } else {
-    channel.sink.add(await buildData());
+  // The same check as when requesting the data, see [AccessControl.checkRead].
+  switch (await access.getReadAccess(controller)) {
+    case ReadAccess.denied:
+      return;
+    case ReadAccess.obfuscated:
+      channel.sink.add(await buildObfuscatedData());
+    case ReadAccess.full:
+      channel.sink.add(await buildData());
   }
 }
 
 void _unicast(
   Future<String> Function(bool obfuscate) builder, {
   required User user,
-  required UserPrivilege requiredPrivilege,
+  required ShelfController controller,
 }) {
-  final entry = webSocketPool.entries.singleWhereOrNull((element) => element.value?.id == user.id);
+  final entry = webSocketPool.entries.singleWhereOrNull((element) => element.value.user?.id == user.id);
   if (entry != null) {
     _addDataToWsChannel(
       channel: entry.key,
-      userPrivilege: entry.value?.privilege ?? UserPrivilege.none,
+      access: entry.value,
       buildData: () => builder(false),
       buildObfuscatedData: () => builder(true),
-      requiredPrivilege: requiredPrivilege,
+      controller: controller,
     );
   }
 }
@@ -93,7 +94,7 @@ void unicastUpdateSingle<T extends DataObject>(Future<T> Function(bool obfuscate
   _unicast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     user: user,
-    requiredPrivilege: ShelfController.getControllerFromDataType(T)!.controllerPrivilege,
+    controller: ShelfController.getControllerFromDataType(T)!,
   );
 }
 
@@ -104,14 +105,14 @@ void broadcastUpdateSingle<T extends DataObject>(
 }) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
-    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
+    controller: controller ?? ShelfController.getControllerFromDataType(T)!,
   );
 }
 
 void broadcastUpdateSingleRaw(Future<Map<String, dynamic>> Function(bool obfuscate) builder, {required Type dataType}) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), dataType, CRUD.update)),
-    requiredPrivilege: ShelfController.getControllerFromDataType(dataType)!.controllerPrivilege,
+    controller: ShelfController.getControllerFromDataType(dataType)!,
   );
 }
 
@@ -126,7 +127,7 @@ void broadcastUpdateMany<T extends DataObject>(
     (obfuscate) async => jsonEncode(
       manyToJson(await builder(obfuscate), T, CRUD.update, isRaw: false, filterType: filterType, filterId: filterId),
     ),
-    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
+    controller: controller ?? ShelfController.getControllerFromDataType(T)!,
   );
 }
 
@@ -147,7 +148,7 @@ void broadcastUpdateManyRaw(
         filterId: filterId,
       ),
     ),
-    requiredPrivilege: ShelfController.getControllerFromDataType(dataType)!.controllerPrivilege,
+    controller: ShelfController.getControllerFromDataType(dataType)!,
   );
 }
 
@@ -369,7 +370,7 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
 
 final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? subProtocol) {
   _logger.fine('New websocket connection: ${webSocket.hashCode}');
-  webSocketPool[webSocket] = null;
+  webSocketPool[webSocket] = const AccessControl(null);
   webSocket.stream.listen(
     (message) async {
       // The WebSocket only pushes data to clients. Requests, which need an answer, e.g. to read or write data,
@@ -379,7 +380,7 @@ final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? s
         _logger.warning('Ignored WebSocket message, as only the authorization is accepted: ${webSocket.hashCode}');
         return;
       }
-      webSocketPool[webSocket] = await BearerAuthService.fromHeader(authorization).getUser();
+      webSocketPool[webSocket] = AccessControl(await BearerAuthService.fromHeader(authorization).getUser());
     },
     onDone: () {
       webSocketPool.remove(webSocket);

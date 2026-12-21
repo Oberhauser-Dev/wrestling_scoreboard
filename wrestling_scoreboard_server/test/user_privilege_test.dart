@@ -1,8 +1,13 @@
+import 'package:shelf/shelf.dart';
 import 'package:test/test.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
+import 'package:wrestling_scoreboard_server/controllers/database_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/person_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/routes/api_route.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 
 void main() {
@@ -28,28 +33,52 @@ void main() {
       await db.close();
     });
 
-    final throwsNotAllowed = throwsA(
-      isA<Exception>().having((e) => e.toString(), 'message', contains('Not allowed to perform')),
-    );
+    AccessControl accessWith(UserPrivilege privilege) => AccessControl(user.copyWith(privilege: privilege).toUser());
 
-    Future<UserPrivilege> getCurrentPrivilege() async =>
-        (await SecuredUserController().getSingle(user.id!, obfuscate: false)).privilege;
+    test('Accounts have no generic routes', () async {
+      // They are only changed via the routes of users, see user_test.dart, so their credentials never leave the server.
+      final router = ApiRoute().router;
+      for (final (method, route) in [
+        ('GET', '${SecuredUser.cTableName}s'),
+        ('GET', '${SecuredUser.cTableName}/${user.id}'),
+        ('POST', SecuredUser.cTableName),
+        ('PUT', '${SecuredUser.cTableName}/${user.id}'),
+        ('DELETE', '${SecuredUser.cTableName}/${user.id}'),
+      ]) {
+        final response = await router.call(Request(method, Uri.parse('http://localhost/$route')));
+        expect(response.statusCode, 404, reason: '$method $route');
+      }
+    });
 
-    test('Accounts cannot be changed via the generic path', () async {
-      // Not even by admins, as they are only changed via the routes of users, see user_test.dart.
-      final throwsInvalid = throwsA(isA<InvalidParameterException>());
-      const privilege = UserPrivilege.admin;
-      final newUser = User(username: 'other', password: 'other', createdAt: DateTime(2024)).toSecuredUser();
-      final updated = user.copyWith(privilege: UserPrivilege.admin);
-      final updatedRaw = {'id': user.id, 'privilege': UserPrivilege.admin.name};
-      final controller = SecuredUserController();
-      await expectLater(controller.createWithAccess(newUser, privilege: privilege), throwsInvalid);
-      await expectLater(controller.createRawWithAccess(newUser.toRaw(), privilege: privilege), throwsInvalid);
-      await expectLater(controller.updateWithAccess(updated, privilege: privilege), throwsInvalid);
-      await expectLater(controller.updateRawWithAccess(updatedRaw, privilege: privilege), throwsInvalid);
-      await expectLater(controller.deleteWithAccess(user.id!, privilege: privilege), throwsInvalid);
-      expect(await SecuredUserController().getSingleByUsername('other'), isNull);
-      expect(await getCurrentPrivilege(), UserPrivilege.write);
+    test('Requests for all data require the global privilege', () async {
+      // Their handlers check it themselves, so test each of them.
+      final organization = await OrganizationController().createSingleReturn(const Organization(name: 'Org'));
+      Request post(String path, [String body = '']) => Request('POST', Uri.parse('http://localhost/$path'), body: body);
+      final orgId = '${organization.id}';
+      final database = DatabaseController();
+      final users = SecuredUserController();
+      final requests = <(UserPrivilege, Future<Response> Function(AccessControl access))>[
+        (UserPrivilege.admin, (access) => database.export(Request('GET', Uri.parse('http://localhost/')), access)),
+        (UserPrivilege.admin, (access) => database.reset(post('database/reset'), access)),
+        (UserPrivilege.admin, (access) => database.restore(post('database/restore'), access)),
+        (UserPrivilege.admin, (access) => database.restorePrepopulated(post('database/restore_default'), access)),
+        (UserPrivilege.admin, (access) => users.getRequestSingle(post('user/${user.id}'), access, '${user.id}')),
+        (UserPrivilege.admin, (access) => users.postRequestSingle(post('user'), access)),
+        (UserPrivilege.admin, (access) => users.putRequestSingle(post('user/${user.id}'), access, '${user.id}')),
+        (UserPrivilege.admin, (access) => users.deleteRequestSingle(post('user/${user.id}'), access, '${user.id}')),
+        (UserPrivilege.write, (access) => PersonController().postMerge(post('persons/merge', '[]'), access)),
+        (UserPrivilege.write, (access) => OrganizationController().postImport(post('import'), access, orgId)),
+        (
+          UserPrivilege.write,
+          (access) => OrganizationController().postCheckCredentials(post('check_credentials'), access, orgId),
+        ),
+      ];
+      for (final (index, (privilege, request)) in requests.indexed) {
+        final below = UserPrivilege.values[privilege.index - 1];
+        await expectLater(request(accessWith(below)), throwsA(isA<ForbiddenException>()), reason: '$index');
+        await expectLater(request(AccessControl(null)), throwsA(isA<UnauthorizedException>()), reason: '$index');
+      }
+      expect(await SecuredUserController().getSingleByUsername('writer'), isNotNull);
     });
 
     test('Entities without further restriction require write privilege', () async {
@@ -57,12 +86,12 @@ void main() {
       final updated = organization.copyWith(name: 'After');
 
       await expectLater(
-        OrganizationController().updateWithAccess(updated, privilege: UserPrivilege.read),
-        throwsNotAllowed,
+        OrganizationController().updateWithAccess(updated, access: accessWith(UserPrivilege.read)),
+        throwsA(isA<ForbiddenException>()),
       );
       expect((await OrganizationController().getSingle(organization.id!, obfuscate: false)).name, 'Before');
 
-      await OrganizationController().updateWithAccess(updated, privilege: UserPrivilege.write);
+      await OrganizationController().updateWithAccess(updated, access: accessWith(UserPrivilege.write));
       expect((await OrganizationController().getSingle(organization.id!, obfuscate: false)).name, 'After');
     });
   });

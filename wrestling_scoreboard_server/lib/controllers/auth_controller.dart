@@ -4,6 +4,7 @@ import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
 import 'package:wrestling_scoreboard_server/services/mail.dart';
 
@@ -55,7 +56,8 @@ class AuthController {
     return Response.ok(token);
   }
 
-  Future<Response> updateSingle(Request request, User? user) async {
+  Future<Response> updateSingle(Request request, AccessControl access) async {
+    final user = access.user;
     final message = await request.readAsString();
 
     final updatedUser = parseAndCheckUser(message);
@@ -73,11 +75,12 @@ class AuthController {
     return Response.ok(token);
   }
 
-  Future<Response> deleteSingle(Request request, User? user) async {
+  Future<Response> deleteSingle(Request request, AccessControl access) async {
+    final user = access.user;
     if (user == null) {
       return Response.badRequest(body: 'The user to be deleted does not exist');
     }
-    if (user.privilege >= UserPrivilege.admin) {
+    if (access.globalPrivilege >= UserPrivilege.admin) {
       return Response.badRequest(
         body: '''As admin you cannot delete your own account.
 This prevents accidentally excluding access to the system.
@@ -88,8 +91,8 @@ Ask another admin to remove you.''',
     return Response.ok('{"status": "success"}');
   }
 
-  Future<Response> requestUser(Request request, User? user) async {
-    return Response.ok(jsonEncode(user));
+  Future<Response> requestUser(Request request, AccessControl access) async {
+    return Response.ok(jsonEncode(access.user));
   }
 
   Future<Response> signIn(Request request) async {
@@ -154,8 +157,4 @@ Ask another admin to remove you.''',
     final token = jwt.sign(SecretKey(jwtSecret), expiresIn: Duration(days: jwtExpiresInDays));
     return token;
   }
-}
-
-extension AuthUserExtension on User {
-  bool get obfuscate => privilege <= UserPrivilege.none;
 }

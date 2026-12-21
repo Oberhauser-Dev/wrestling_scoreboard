@@ -3,7 +3,6 @@ import 'package:shelf_router/shelf_router.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/club_controller.dart';
-import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/orderable_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_controller.dart';
@@ -20,15 +19,16 @@ import 'package:wrestling_scoreboard_server/controllers/team_match_controller.da
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
 import 'package:wrestling_scoreboard_server/middleware/content_type.dart';
 import 'package:wrestling_scoreboard_server/middleware/error.dart';
-import 'package:wrestling_scoreboard_server/request.dart';
 import 'package:wrestling_scoreboard_server/routes/router.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class ApiRoute {
   // By exposing a [Router] for an object, it can be mounted in other routers.
   Router get router {
     final router = Router();
 
-    // Generate POST single, GET single and GET all objects of the dataTypes
+    // The generic routes of the operations on entities. Accounts are excluded, as they have their own routes,
+    // so that their credentials never leave the server.
     for (var dataType in dataTypes) {
       if (dataType == User) continue;
       if (dataType == SecuredUser) continue;
@@ -52,16 +52,14 @@ class ApiRoute {
       relationMap.forEach((propertyType, relations) {
         final listedRelations = relations.where((relation) => relation.isListed);
         if (listedRelations.isEmpty) return;
-        // The path only contains the types, so combine all foreign keys, e.g. the red and the blue athlete of a bout.
-        final conditions = listedRelations.map((relation) => '${relation.foreignKey} = @id').toList();
         router.restrictedGetOne(
           '/${getTableNameFromType(propertyType)}/<id|[0-9]+>/${getTableNameFromType(dataObjectType)}s',
-          (Request request, User? user, String id) => controller.handleGetRequestMany(
-            isRaw: request.isRaw,
-            conditions: conditions,
-            conjunction: Conjunction.or,
-            substitutionValues: {'id': id},
-            obfuscate: user?.obfuscate ?? true,
+          (Request request, AccessControl access, String id) => controller.getRequestManyOf(
+            request,
+            access,
+            id,
+            // The path only contains the types, so combine all foreign keys, e.g. of the red and the blue athlete.
+            foreignKeys: listedRelations.map((relation) => relation.foreignKey).toList(),
           ),
         );
       });
@@ -70,10 +68,10 @@ class ApiRoute {
     // Specify specific API endpoints
 
     final databaseController = DatabaseController();
-    router.restrictedGet('/database/export', databaseController.export, UserPrivilege.admin);
-    router.restrictedPost('/database/reset', databaseController.reset, UserPrivilege.admin);
-    router.restrictedPost('/database/restore', databaseController.restore, UserPrivilege.admin);
-    router.restrictedPost('/database/restore_default', databaseController.restorePrepopulated, UserPrivilege.admin);
+    router.restrictedGet('/database/export', databaseController.export);
+    router.restrictedPost('/database/reset', databaseController.reset);
+    router.restrictedPost('/database/restore', databaseController.restore);
+    router.restrictedPost('/database/restore_default', databaseController.restorePrepopulated);
     // TODO: Remove, when clients are not likely to access this endpoint any more.
     // ignore: deprecated_member_use_from_same_package
     router.get('/database/${Migration.cTableName}', databaseController.getMigration);
@@ -84,21 +82,17 @@ class ApiRoute {
     router.post('/auth/sign_in', authController.signIn);
     router.post('/auth/${UserVerification.cTableName}', authController.signInVerification);
     router.post('/auth/sign_up', authController.signUp);
-    router.restrictedPut('/auth/user', authController.updateSingle, UserPrivilege.none);
-    router.restrictedDelete('/auth/user', authController.deleteSingle, UserPrivilege.none);
+    router.restrictedPut('/auth/user', authController.updateSingle);
+    router.restrictedDelete('/auth/user', authController.deleteSingle);
     router.post('/auth/${VerificationCodeRequest.cTableName}', authController.requestVerificationCode);
 
     final userController = SecuredUserController();
     // Admin: Accounts are only exposed as users without credentials, never as secured users.
-    router.restrictedGet('/${User.cTableName}s', userController.getRequestMany, UserPrivilege.admin);
-    router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle, UserPrivilege.admin);
-    router.restrictedPost('/${User.cTableName}', userController.postRequestSingle, UserPrivilege.admin);
-    router.restrictedPutOne('/${User.cTableName}/<id|[0-9]+>', userController.putRequestSingle, UserPrivilege.admin);
-    router.restrictedDeleteOne(
-      '/${User.cTableName}/<id|[0-9]+>',
-      userController.deleteRequestSingle,
-      UserPrivilege.admin,
-    );
+    router.restrictedGet('/${User.cTableName}s', userController.getRequestMany);
+    router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle);
+    router.restrictedPost('/${User.cTableName}', userController.postRequestSingle);
+    router.restrictedPutOne('/${User.cTableName}/<id|[0-9]+>', userController.putRequestSingle);
+    router.restrictedDeleteOne('/${User.cTableName}/<id|[0-9]+>', userController.deleteRequestSingle);
 
     final searchController = SearchController();
     router.restrictedGet('/search', searchController.search);
