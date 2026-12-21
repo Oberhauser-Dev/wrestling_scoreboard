@@ -4,15 +4,19 @@ import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 final _logger = Logger('EntityOperations');
 
-/// The operations, by which clients write entities via the generic REST routes.
+/// The operations, which clients perform on entities via the generic REST routes.
 ///
-/// Each operation checks the privilege of the user and broadcasts the change.
-/// In contrast, e.g. [createSingle] writes without any check, which is meant for internal writes like imports.
+/// Each operation checks the access of the user itself. Writing operations also broadcast the change to the users,
+/// who may read it, see [AccessControl.getReadAccess].
+/// In contrast, e.g. [getSingle] or [createSingle] do not check anything, which is meant for internal use like
+/// API imports.
 mixin EntityOperations<T extends DataObject> on EntityController<T> {
-  /// The privilege, which is required to modify the entities, if it is higher than [UserPrivilege.write].
+  /// The privilege, which is required to read the entities and to modify them, if it is higher than
+  /// [UserPrivilege.write]. See [AccessControl].
   UserPrivilege get controllerPrivilege => UserPrivilege.none;
 
   // The hooks of the writes of clients, which run before and after the entity is written.
@@ -44,13 +48,56 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   @protected
   Future<void> afterDelete(T single) async {}
 
-  // The operations
+  // Read
+
+  /// Reads the entity with the [id]. Personal data is obfuscated, if the user must not see it.
+  Future<T> readWithAccess(int id, {required AccessControl access}) async {
+    return await getSingle(id, obfuscate: await access.checkRead(this));
+  }
+
+  /// Like [readWithAccess], but as raw data.
+  Future<Map<String, dynamic>> readRawWithAccess(int id, {required AccessControl access}) async {
+    return await getSingleRaw(id, obfuscate: await access.checkRead(this));
+  }
+
+  /// Reads the entities, which match the [conditions]. Personal data is obfuscated, if the user must not see it.
+  Future<List<T>> readManyWithAccess({
+    required AccessControl access,
+    List<String>? conditions,
+    Conjunction conjunction = Conjunction.and,
+    Map<String, dynamic>? substitutionValues,
+  }) async {
+    return await getMany(
+      conditions: conditions,
+      conjunction: conjunction,
+      substitutionValues: substitutionValues,
+      obfuscate: await access.checkRead(this),
+    );
+  }
+
+  /// Like [readManyWithAccess], but as raw data.
+  Future<List<Map<String, dynamic>>> readManyRawWithAccess({
+    required AccessControl access,
+    List<String>? conditions,
+    Conjunction conjunction = Conjunction.and,
+    Map<String, dynamic>? substitutionValues,
+  }) async {
+    return await getManyRaw(
+      conditions: conditions,
+      conjunction: conjunction,
+      substitutionValues: substitutionValues,
+      obfuscate: await access.checkRead(this),
+    );
+  }
+
+  // Write
   //
   // Raw data is written directly, without the hooks, as it may only contain some columns.
 
   /// Creates the [single] entity and broadcasts the lists, which contain it. Returns its id.
-  Future<int> createWithAccess(T single, {required UserPrivilege privilege}) async {
-    _checkWrite('create', privilege: privilege);
+  Future<int> createWithAccess(T single, {required AccessControl access}) async {
+    _log('create');
+    await access.checkCreate(this);
     await beforeCreate(single);
     single = single.copyWithId(await createSingle(single)) as T;
     await afterCreate(single);
@@ -59,8 +106,9 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   }
 
   /// Like [createWithAccess], but for raw data.
-  Future<int> createRawWithAccess(Map<String, dynamic> single, {required UserPrivilege privilege}) async {
-    _checkWrite('create', privilege: privilege);
+  Future<int> createRawWithAccess(Map<String, dynamic> single, {required AccessControl access}) async {
+    _log('create');
+    await access.checkCreate(this);
     _validateRaw(single);
     single['id'] = await createSingleRaw(single);
     broadcastDependantsRaw<T>(single);
@@ -68,8 +116,9 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   }
 
   /// Updates the [single] entity and broadcasts it. Returns its id.
-  Future<int> updateWithAccess(T single, {required UserPrivilege privilege}) async {
-    _checkWrite('update', id: single.id, privilege: privilege);
+  Future<int> updateWithAccess(T single, {required AccessControl access}) async {
+    _log('update', single.id);
+    await access.checkUpdate(this, single.id!);
     final previous = await getSingle(single.id!, obfuscate: false);
     // Nothing changed, so there is nothing to write and to broadcast.
     if (previous == single) return single.id!;
@@ -88,9 +137,10 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   }
 
   /// Like [updateWithAccess], but for raw data, which only contains the changed columns.
-  Future<int> updateRawWithAccess(Map<String, dynamic> single, {required UserPrivilege privilege}) async {
-    _checkWrite('update', id: single['id'], privilege: privilege);
+  Future<int> updateRawWithAccess(Map<String, dynamic> single, {required AccessControl access}) async {
+    _log('update', single['id']);
     _validateRaw(single);
+    await access.checkUpdate(this, single['id']);
     await updateSingleRaw(single);
     // Reuse the received data, if it does not need to be obfuscated.
     broadcastUpdateSingleRaw(
@@ -105,8 +155,9 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   }
 
   /// Deletes the entity with the [id] and broadcasts the lists, which contained it.
-  Future<void> deleteWithAccess(int id, {required UserPrivilege privilege}) async {
-    _checkWrite('delete', id: id, privilege: privilege);
+  Future<void> deleteWithAccess(int id, {required AccessControl access}) async {
+    _log('delete', id);
+    await access.checkDelete(this, id);
     final single = await getSingle(id, obfuscate: false);
     await beforeDelete(single);
     await deleteSingle(id);
@@ -114,16 +165,8 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
     broadcastDependants<T>(single);
   }
 
-  /// Modifying an entity requires write privileges, or even higher ones, if the entity itself is restricted.
-  void _checkWrite(String operation, {Object? id, required UserPrivilege privilege}) {
-    final target = '$tableName${id == null ? '' : '/$id'}';
-    _logger.fine('${operation.toUpperCase()} $target');
-    // Accounts are only changed by their own routes, so that their credentials never leave the server.
-    if (T == SecuredUser) throw InvalidParameterException('Accounts can only be changed via /${User.cTableName}');
-    if (privilege < UserPrivilege.write || privilege < controllerPrivilege) {
-      throw Exception('Not allowed to perform $operation operation on $target');
-    }
-  }
+  void _log(String operation, [Object? id]) =>
+      _logger.fine('${operation.toUpperCase()} $tableName${id == null ? '' : '/$id'}');
 
   /// The column names of raw data are part of the SQL statement, so they must not contain anything else.
   // TODO: Replace by typed raw models, which only write their known columns, see https://github.com/Oberhauser-Dev/wrestling_scoreboard/issues/323

@@ -10,6 +10,30 @@ class ConflictException implements Exception {
   }
 }
 
+/// The request requires a signed in user.
+class UnauthorizedException implements Exception {
+  String message;
+
+  UnauthorizedException(this.message);
+
+  @override
+  String toString() {
+    return 'UnauthorizedException(message: "$message")';
+  }
+}
+
+/// The user is not allowed to perform the request.
+class ForbiddenException implements Exception {
+  String message;
+
+  ForbiddenException(this.message);
+
+  @override
+  String toString() {
+    return 'ForbiddenException(message: "$message")';
+  }
+}
+
 class InvalidParameterException implements Exception {
   String message;
 
