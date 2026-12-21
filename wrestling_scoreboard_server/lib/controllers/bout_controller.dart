@@ -53,15 +53,11 @@ class BoutController extends ShelfController<Bout> with OrganizationalController
   }
 
   @override
-  Future<int> createFromClient(Bout single) async {
-    final id = await super.createFromClient(single);
-    await processOnResult(single);
-    return id;
-  }
+  Future<void> afterCreate(Bout single) => processOnResult(single);
 
   @override
-  Future<bool> updateFromClient(Bout single) async {
-    // Skip the update (and its side effects), if the bout has not changed
+  Future<void> afterUpdate(Bout single, {required Bout previous}) async {
+    // The result is only processed, if the bout has changed, as unchanged updates are skipped.
     // We purposely do not process further the result, as e.g. time is autosaved without actively changing the result.
     // Otherwise we would override a customized existing result, by just seeing the bout view.
     // We could probably solve this by calling a dedicated endpoint just when the result is changed,
@@ -69,11 +65,7 @@ class BoutController extends ShelfController<Bout> with OrganizationalController
     //
     // The result should not update only by changing the actions or the bouts participant states.
     // So it is always ensured the processing of the result is only happening when the bout result has actually changed.
-    final oldBout = await getSingle(single.id!, obfuscate: false);
-    if (oldBout == single) return false;
-    await super.updateFromClient(single);
     await processOnResult(single);
-    return true;
   }
 
   Future<void> processOnResult(Bout updatedBout) async {

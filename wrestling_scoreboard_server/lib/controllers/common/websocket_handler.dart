@@ -6,7 +6,6 @@ import 'package:shelf_web_socket/shelf_web_socket.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
-import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
@@ -14,7 +13,6 @@ import 'package:wrestling_scoreboard_server/controllers/team_club_affiliation_co
 import 'package:wrestling_scoreboard_server/controllers/team_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_lineup_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_controller.dart';
-import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
 import 'package:wrestling_scoreboard_server/services/auth.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
 
@@ -107,6 +105,13 @@ void broadcastUpdateSingle<T extends DataObject>(
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
+  );
+}
+
+void broadcastUpdateSingleRaw(Future<Map<String, dynamic>> Function(bool obfuscate) builder, {required Type dataType}) {
+  _broadcast(
+    (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), dataType, CRUD.update)),
+    requiredPrivilege: ShelfController.getControllerFromDataType(dataType)!.controllerPrivilege,
   );
 }
 
@@ -360,94 +365,6 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
       filterId: guestTeamId,
     );
   }
-}
-
-/// Modifying an entity requires write privileges, or even higher ones, if the entity itself is restricted (e.g. users).
-void _checkWritePrivilege(
-  ShelfController controller,
-  UserPrivilege privilege, {
-  required CRUD operation,
-  required int? id,
-}) {
-  if (privilege < UserPrivilege.write || privilege < controller.controllerPrivilege) {
-    throw Exception('Not allowed to perform ${operation.name} operation on ${controller.tableName}/$id');
-  }
-}
-
-Future<int> handleSingle<T extends DataObject>({
-  required CRUD operation,
-  required T single,
-  UserPrivilege privilege = UserPrivilege.write,
-}) async {
-  _logger.fine('${operation.name.toUpperCase()} ${single.tableName}/${single.id}');
-  _checkIsNoAccount(T);
-  final controller = ShelfController.getControllerFromDataType(T)!;
-  if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single.id);
-  if (operation == CRUD.update) {
-    // Nothing changed, so there is nothing to broadcast.
-    if (!await controller.updateFromClient(single)) return single.id!;
-    _broadcast((obfuscate) async {
-      // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
-      return jsonEncode(
-        singleToJson(obfuscate ? await controller.getSingle(single.id!, obfuscate: true) : single, T, operation),
-      );
-    }, requiredPrivilege: controller.controllerPrivilege);
-  } else if (operation == CRUD.create) {
-    single = single.copyWithId(await controller.createFromClient(single)) as T;
-  } else if (operation == CRUD.delete) {
-    await controller.deleteFromClient(single);
-  }
-  if (operation == CRUD.create || operation == CRUD.delete) {
-    // Update doesn't need to update filtered lists, as it should already be listened to the object itself, which gets an update event
-    broadcastDependants<T>(single);
-  } else if (operation == CRUD.update &&
-      (single is Bout /* Bout result changes ranking */ ||
-          single is BoutAction /* Order of BoutAction changes */ ||
-          single is CompetitionBout /* Mat changes in display */ )) {
-    // Update nonetheless, if order of items has changed
-    broadcastDependants<T>(single);
-  }
-  return single.id!;
-}
-
-/// Accounts are only changed by [SecuredUserController], so that their credentials never leave the server.
-void _checkIsNoAccount(Type type) {
-  if (type == SecuredUser || type == User) {
-    throw InvalidParameterException('Accounts can only be changed via /${User.cTableName}');
-  }
-}
-
-Future<int> handleSingleRaw<T extends DataObject>({
-  required CRUD operation,
-  required Map<String, dynamic> single,
-  UserPrivilege privilege = UserPrivilege.write,
-}) async {
-  _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}/${single['id']}');
-  _checkIsNoAccount(T);
-  final controller = ShelfController.getControllerFromDataType(T)!;
-  if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single['id']);
-  if (operation == CRUD.update) {
-    await controller.updateSingleRaw(single);
-    _broadcast((obfuscate) async {
-      // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
-      return jsonEncode(
-        singleToJson(obfuscate ? await controller.getSingleRaw(single['id'], obfuscate: true) : single, T, operation),
-      );
-    }, requiredPrivilege: controller.controllerPrivilege);
-  } else if (operation == CRUD.create) {
-    single['id'] = await controller.createSingleRaw(single);
-  } else if (operation == CRUD.delete) {
-    await controller.deleteSingle(single['id']);
-  }
-  if (operation == CRUD.create || operation == CRUD.delete) {
-    // Update doesn't need to update filtered lists, as it should already be listened to the object itself, which gets an update event
-    broadcastDependantsRaw<T>(single);
-  } else if (operation == CRUD.update &&
-      (T == BoutAction /* Order of BoutAction changes */ || T == CompetitionBout /* Mat changes in display */ )) {
-    // Update nonetheless, if order of items has changed
-    broadcastDependantsRaw<T>(single);
-  }
-  return single['id'];
 }
 
 final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? subProtocol) {

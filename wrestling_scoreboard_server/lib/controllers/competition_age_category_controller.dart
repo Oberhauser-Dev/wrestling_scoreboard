@@ -20,18 +20,11 @@ class CompetitionAgeCategoryController extends ShelfController<CompetitionAgeCat
   CompetitionAgeCategoryController._internal() : super();
 
   @override
-  Future<bool> updateFromClient(CompetitionAgeCategory single) async {
+  Future<void> afterUpdate(CompetitionAgeCategory single, {required CompetitionAgeCategory previous}) async {
     final updatedCompetitionAgeCategory = single;
     // If updating the skipped_cycles, then also update the competition_age_categories and the competition_bout order.
-    final oldCompetitionAgeCategory = await getSingle(updatedCompetitionAgeCategory.id!, obfuscate: false);
-
-    // Need to update before further sorting calculations
-    final changed = await super.updateFromClient(updatedCompetitionAgeCategory);
-
-    if (!SetEquality().equals(
-      oldCompetitionAgeCategory.skippedCycles.toSet(),
-      updatedCompetitionAgeCategory.skippedCycles.toSet(),
-    )) {
+    // It is updated before, as the sorting depends on it.
+    if (!SetEquality().equals(previous.skippedCycles.toSet(), updatedCompetitionAgeCategory.skippedCycles.toSet())) {
       final weightCategoryController = CompetitionWeightCategoryController();
       final query =
           '''
@@ -62,7 +55,6 @@ RETURNING $primaryKeyName;
         filterId: updatedCompetitionAgeCategory.competition.id!,
       );
     }
-    return changed;
   }
 
   @override
