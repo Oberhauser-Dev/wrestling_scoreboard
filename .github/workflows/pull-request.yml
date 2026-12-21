@@ -7,6 +7,11 @@ on:
       - synchronize
       - ready_for_review
 
+# Cancel the run of a pull request, if it is superseded by a later commit.
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   call-test:
     uses: ./.github/workflows/test.yml
