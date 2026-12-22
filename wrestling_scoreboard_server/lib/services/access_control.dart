@@ -42,11 +42,17 @@ class AccessControl {
   static UserPrivilege _getWritePrivilege(EntityOperations controller) =>
       controller.controllerPrivilege > UserPrivilege.write ? controller.controllerPrivilege : UserPrivilege.write;
 
-  /// Whether personal data has to be hidden from the user.
-  Future<bool> mustObfuscate() async {
+  /// Whether personal data has to be hidden from the user, when requesting the [entity].
+  ///
+  /// It applies to everything nested in the [entity], e.g. also to the opponents in a match of the own club.
+  /// Lists, which do not belong to a single entity, have no [entity].
+  Future<bool> mustObfuscate([EntityRef? entity]) async {
     if (await globalPrivilege >= UserPrivilege.read) return false;
+    final readableScopes = await _readableScopes;
+    if (readableScopes.isEmpty) return true;
     // Whoever is allowed to modify any scope can read everything, e.g. to select the athletes of a match.
-    return (await _writableScopes).isEmpty;
+    if ((await _writableScopes).isNotEmpty) return false;
+    return entity == null || !await _isInScope(entity, readableScopes, {});
   }
 
   /// The highest privilege on an entity of the [controller], either globally or by a scoped permission.
@@ -68,7 +74,7 @@ class AccessControl {
   /// The [entity] is the requested one, or the one whose list is requested.
   Future<ReadAccess> getReadAccess(EntityOperations controller, [EntityRef? entity]) async {
     if (!await _canRead(controller, entity)) return ReadAccess.denied;
-    return await mustObfuscate() ? ReadAccess.obfuscated : ReadAccess.full;
+    return await mustObfuscate(entity) ? ReadAccess.obfuscated : ReadAccess.full;
   }
 
   /// Throws, if the user must not read entities of the [controller], see [getReadAccess].
@@ -284,6 +290,8 @@ class AccessControl {
     final organizations = await _resolver.getScopes((type: Organization, id: organizationId));
     return organizations.intersection(await _ownOrganizations).isNotEmpty;
   }
+
+  late final Future<Set<EntityRef>> _readableScopes = _getScopes(UserPrivilege.read);
 
   late final Future<Set<EntityRef>> _writableScopes = _getScopes(UserPrivilege.write);
 
