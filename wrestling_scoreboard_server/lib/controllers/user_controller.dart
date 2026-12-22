@@ -46,9 +46,10 @@ class SecuredUserController extends ShelfController<SecuredUser> {
   // The handlers are overridden, so that no entry point of this controller exposes credentials:
   // accounts are only received and sent as [User].
 
-  /// The accounts of all users as [User] for admins.
+  /// The accounts of all users as [User], so that global and scoped admins can grant them permissions.
   @override
-  Future<Response> getRequestMany(Request request, AccessControl _) async {
+  Future<Response> getRequestMany(Request request, AccessControl access) async {
+    await access.checkAnyAdmin();
     final users = await getMany(obfuscate: false);
     return Response.ok(jsonEncode(users.map((user) => user.toUser()).toList()));
   }
@@ -87,7 +88,6 @@ class SecuredUserController extends ShelfController<SecuredUser> {
       username: user.username,
       email: user.email,
       person: user.person,
-      privilege: user.privilege,
     );
     await updateSingle(securedUser);
     if (needsEmailVerification) {
@@ -111,6 +111,7 @@ class SecuredUserController extends ShelfController<SecuredUser> {
   /// Sends the account to admins, but only without credentials.
   void _broadcastUser(int id) => broadcastUpdateSingle<User>(
     (obfuscate) async => (await getSingle(id, obfuscate: obfuscate)).toUser(),
+    id: id,
     controller: this,
   );
 
@@ -146,7 +147,6 @@ class SecuredUserController extends ShelfController<SecuredUser> {
       passwordHash: dataObject.passwordHash ?? existingSecuredUser.passwordHash,
       salt: dataObject.salt ?? existingSecuredUser.salt,
       isEmailVerified: needsEmailVerification ? false : existingSecuredUser.isEmailVerified,
-      // privilege: Do not allow raising privileges for oneself.
       // createdAt: Do not allow to set the createdAt property.
       // emailVerificationCode: Do not allow to set the emailVerificationCode property.
       // emailVerificationCodeExpirationDate: Do not allow to change.
@@ -248,11 +248,7 @@ class SecuredUserController extends ShelfController<SecuredUser> {
 
   @override
   Map<String, psql.Type?> getPostgresDataTypes() {
-    return {
-      // 'privilege': null,
-      'password_hash': psql.Type.byteArray,
-      'email_verification_code_expiration_date': psql.Type.timestampTz,
-    };
+    return {'password_hash': psql.Type.byteArray, 'email_verification_code_expiration_date': psql.Type.timestampTz};
   }
 
   @override

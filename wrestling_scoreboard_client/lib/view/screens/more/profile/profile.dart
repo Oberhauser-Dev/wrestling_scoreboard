@@ -97,7 +97,10 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     ListTile(
                       leading: const Icon(Icons.key),
-                      title: Text(user.privilege.name),
+                      title: LoadingBuilder<UserPrivilege>(
+                        future: ref.watch(effectivePrivilegeProvider().future),
+                        builder: (context, privilege) => Text(privilege.name),
+                      ),
                       subtitle: Text(localizations.privilege),
                     ),
                     Column(

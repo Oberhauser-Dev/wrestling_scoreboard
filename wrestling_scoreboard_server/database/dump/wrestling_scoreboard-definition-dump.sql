@@ -1334,7 +1334,6 @@ CREATE TABLE public.secured_user (
     person_id integer,
     salt character varying(127) NOT NULL,
     created_at date NOT NULL,
-    privilege public.user_privilege DEFAULT 'none'::public.user_privilege NOT NULL,
     is_email_verified boolean DEFAULT false NOT NULL,
     email_verification_code character varying,
     email_verification_code_expiration_date timestamp with time zone
@@ -1588,6 +1587,52 @@ ALTER SEQUENCE public.user_id_seq OWNER TO wrestling;
 --
 
 ALTER SEQUENCE public.user_id_seq OWNED BY public.secured_user.id;
+
+
+--
+-- Name: user_permission; Type: TABLE; Schema: public; Owner: wrestling
+--
+
+CREATE TABLE public.user_permission (
+    id integer NOT NULL,
+    user_id integer NOT NULL,
+    privilege public.user_privilege NOT NULL,
+    is_global boolean DEFAULT false NOT NULL,
+    organization_id integer,
+    club_id integer,
+    competition_id integer,
+    team_match_id integer,
+    CONSTRAINT user_permission_privilege_check CHECK ((privilege <> 'none'::public.user_privilege)),
+    CONSTRAINT user_permission_scope_check CHECK ((num_nonnulls(organization_id, club_id, competition_id, team_match_id) =
+CASE
+    WHEN is_global THEN 0
+    ELSE 1
+END))
+);
+
+
+ALTER TABLE public.user_permission OWNER TO wrestling;
+
+--
+-- Name: user_permission_id_seq; Type: SEQUENCE; Schema: public; Owner: wrestling
+--
+
+CREATE SEQUENCE public.user_permission_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.user_permission_id_seq OWNER TO wrestling;
+
+--
+-- Name: user_permission_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: wrestling
+--
+
+ALTER SEQUENCE public.user_permission_id_seq OWNED BY public.user_permission.id;
 
 
 --
@@ -1888,6 +1933,13 @@ ALTER TABLE ONLY public.team_match_person ALTER COLUMN id SET DEFAULT nextval('p
 
 
 --
+-- Name: user_permission id; Type: DEFAULT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.user_permission ALTER COLUMN id SET DEFAULT nextval('public.user_permission_id_seq'::regclass);
+
+
+--
 -- Name: weight_class id; Type: DEFAULT; Schema: public; Owner: wrestling
 --
 
@@ -2098,7 +2150,7 @@ COPY public.membership (id, person_id, club_id, no, org_sync_id, organization_id
 --
 
 COPY public.migration (semver, min_client_version) FROM stdin;
-0.3.17-pre.4	0.3.15
+0.3.17-pre.5	0.3.15
 \.
 
 
@@ -2122,8 +2174,8 @@ COPY public.person (id, prename, surname, birth_date, gender, nationality, org_s
 -- Data for Name: secured_user; Type: TABLE DATA; Schema: public; Owner: wrestling
 --
 
-COPY public.secured_user (id, username, password_hash, email, person_id, salt, created_at, privilege, is_email_verified, email_verification_code, email_verification_code_expiration_date) FROM stdin;
-1	admin	\\xb2950268d52c1d17f1b35edd35c071be3d320b488c81425c6b144340963e524a		\N	924VOg==	2024-08-25	admin	f	\N	\N
+COPY public.secured_user (id, username, password_hash, email, person_id, salt, created_at, is_email_verified, email_verification_code, email_verification_code_expiration_date) FROM stdin;
+1	admin	\\xb2950268d52c1d17f1b35edd35c071be3d320b488c81425c6b144340963e524a		\N	924VOg==	2024-08-25	f	\N	\N
 \.
 
 
@@ -2188,6 +2240,15 @@ COPY public.team_match_bout (id, team_match_id, bout_id, pos, org_sync_id, organ
 --
 
 COPY public.team_match_person (id, team_match_id, person_id, person_role) FROM stdin;
+\.
+
+
+--
+-- Data for Name: user_permission; Type: TABLE DATA; Schema: public; Owner: wrestling
+--
+
+COPY public.user_permission (id, user_id, privilege, is_global, organization_id, club_id, competition_id, team_match_id) FROM stdin;
+1	1	admin	t	\N	\N	\N	\N
 \.
 
 
@@ -2443,6 +2504,13 @@ SELECT pg_catalog.setval('public.team_match_person_id_seq', 1, false);
 --
 
 SELECT pg_catalog.setval('public.user_id_seq', 1, true);
+
+
+--
+-- Name: user_permission_id_seq; Type: SEQUENCE SET; Schema: public; Owner: wrestling
+--
+
+SELECT pg_catalog.setval('public.user_permission_id_seq', 1, true);
 
 
 --
@@ -2873,6 +2941,22 @@ ALTER TABLE ONLY public.team
 
 ALTER TABLE ONLY public.team
     ADD CONSTRAINT team_pk PRIMARY KEY (id);
+
+
+--
+-- Name: user_permission user_permission_pk; Type: CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.user_permission
+    ADD CONSTRAINT user_permission_pk PRIMARY KEY (id);
+
+
+--
+-- Name: user_permission user_permission_scope_unique; Type: CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.user_permission
+    ADD CONSTRAINT user_permission_scope_unique UNIQUE NULLS NOT DISTINCT (user_id, organization_id, club_id, competition_id, team_match_id);
 
 
 --
@@ -3396,6 +3480,34 @@ CREATE INDEX team_match_person_team_match_id_index ON public.team_match_person U
 --
 
 CREATE INDEX team_organization_id_index ON public.team USING btree (organization_id);
+
+
+--
+-- Name: user_permission_club_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX user_permission_club_id_index ON public.user_permission USING btree (club_id);
+
+
+--
+-- Name: user_permission_competition_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX user_permission_competition_id_index ON public.user_permission USING btree (competition_id);
+
+
+--
+-- Name: user_permission_organization_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX user_permission_organization_id_index ON public.user_permission USING btree (organization_id);
+
+
+--
+-- Name: user_permission_team_match_id_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX user_permission_team_match_id_index ON public.user_permission USING btree (team_match_id);
 
 
 --
@@ -3947,6 +4059,46 @@ ALTER TABLE ONLY public.team_match_person
 
 ALTER TABLE ONLY public.team
     ADD CONSTRAINT team_organization_id_fk FOREIGN KEY (organization_id) REFERENCES public.organization(id);
+
+
+--
+-- Name: user_permission user_permission_club_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.user_permission
+    ADD CONSTRAINT user_permission_club_id_fk FOREIGN KEY (club_id) REFERENCES public.club(id) ON DELETE CASCADE;
+
+
+--
+-- Name: user_permission user_permission_competition_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.user_permission
+    ADD CONSTRAINT user_permission_competition_id_fk FOREIGN KEY (competition_id) REFERENCES public.competition(id) ON DELETE CASCADE;
+
+
+--
+-- Name: user_permission user_permission_organization_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.user_permission
+    ADD CONSTRAINT user_permission_organization_id_fk FOREIGN KEY (organization_id) REFERENCES public.organization(id) ON DELETE CASCADE;
+
+
+--
+-- Name: user_permission user_permission_team_match_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.user_permission
+    ADD CONSTRAINT user_permission_team_match_id_fk FOREIGN KEY (team_match_id) REFERENCES public.team_match(id) ON DELETE CASCADE;
+
+
+--
+-- Name: user_permission user_permission_user_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.user_permission
+    ADD CONSTRAINT user_permission_user_id_fk FOREIGN KEY (user_id) REFERENCES public.secured_user(id) ON DELETE CASCADE;
 
 
 --

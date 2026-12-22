@@ -6,6 +6,7 @@ import 'package:wrestling_scoreboard_server/controllers/database_controller.dart
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/person_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/user_permission_controller.dart';
 import 'package:wrestling_scoreboard_server/routes/api_route.dart';
 import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
@@ -20,12 +21,7 @@ void main() {
       await db.open();
       await db.reset();
       user = await SecuredUserController().createSingleReturn(
-        User(
-          username: 'writer',
-          password: 'writer',
-          createdAt: DateTime(2024),
-          privilege: UserPrivilege.write,
-        ).toSecuredUser(),
+        User(username: 'writer', password: 'writer', createdAt: DateTime(2024)).toSecuredUser(),
       );
     });
 
@@ -33,7 +29,20 @@ void main() {
       await db.close();
     });
 
-    AccessControl accessWith(UserPrivilege privilege) => AccessControl(user.copyWith(privilege: privilege).toUser());
+    /// Replaces the global permission of the user.
+    Future<AccessControl> accessWith(UserPrivilege privilege) async {
+      final controller = UserPermissionController();
+      final permissions = await controller.getMany(
+        conditions: ['user_id = @userId'],
+        substitutionValues: {'userId': user.id},
+        obfuscate: false,
+      );
+      for (final permission in permissions) {
+        await controller.deleteSingle(permission.id!);
+      }
+      await controller.createSingle(UserPermission(user: user.toUser(), privilege: privilege, isGlobal: true));
+      return AccessControl(user.toUser());
+    }
 
     test('Accounts have no generic routes', () async {
       // They are only changed via the routes of users, see user_test.dart, so their credentials never leave the server.
@@ -75,7 +84,7 @@ void main() {
       ];
       for (final (index, (privilege, request)) in requests.indexed) {
         final below = UserPrivilege.values[privilege.index - 1];
-        await expectLater(request(accessWith(below)), throwsA(isA<ForbiddenException>()), reason: '$index');
+        await expectLater(request(await accessWith(below)), throwsA(isA<ForbiddenException>()), reason: '$index');
         await expectLater(request(AccessControl(null)), throwsA(isA<UnauthorizedException>()), reason: '$index');
       }
       expect(await SecuredUserController().getSingleByUsername('writer'), isNotNull);
@@ -86,12 +95,12 @@ void main() {
       final updated = organization.copyWith(name: 'After');
 
       await expectLater(
-        OrganizationController().updateWithAccess(updated, access: accessWith(UserPrivilege.read)),
+        OrganizationController().updateWithAccess(updated, access: await accessWith(UserPrivilege.read)),
         throwsA(isA<ForbiddenException>()),
       );
       expect((await OrganizationController().getSingle(organization.id!, obfuscate: false)).name, 'Before');
 
-      await OrganizationController().updateWithAccess(updated, access: accessWith(UserPrivilege.write));
+      await OrganizationController().updateWithAccess(updated, access: await accessWith(UserPrivilege.write));
       expect((await OrganizationController().getSingle(organization.id!, obfuscate: false)).name, 'After');
     });
   });

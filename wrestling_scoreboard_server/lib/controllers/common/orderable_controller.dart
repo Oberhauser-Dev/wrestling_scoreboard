@@ -17,8 +17,6 @@ mixin OrderableController<T extends PosOrderable> on ShelfController<T> {
       return Response.badRequest(body: 'Id "$idAsStr" cannot be parsed');
     }
 
-    await access.checkUpdate(this, id);
-
     final newPos = jsonDecode(await request.readAsString());
     if (newPos is! int) {
       return Response.badRequest(body: 'newPos "$newPos" cannot be parsed');
@@ -31,6 +29,12 @@ mixin OrderableController<T extends PosOrderable> on ShelfController<T> {
     }
 
     final indexedFilter = Iterable<int>.generate(filterTypes.length);
+
+    await access.checkUpdate(this, id);
+    // The other entities of the list are moved, too.
+    for (final i in indexedFilter) {
+      await access.checkUpdate(ShelfController.getControllerFromDataType(filterTypes[i])!, filterIds[i]);
+    }
     final conditions = indexedFilter
         .map((i) => '${directDataObjectRelations[T]![filterTypes[i]]!.first.foreignKey} = @fid$i')
         .toList();

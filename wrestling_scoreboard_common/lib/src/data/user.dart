@@ -20,8 +20,6 @@ abstract class AbstractUser implements DataObject {
   Person? get person;
 
   DateTime get createdAt;
-
-  UserPrivilege get privilege;
 }
 
 @freezed
@@ -36,7 +34,6 @@ abstract class User with _$User implements AbstractUser {
     String? password,
     Person? person,
     required DateTime createdAt,
-    @Default(UserPrivilege.none) UserPrivilege privilege,
   }) = _User;
 
   static bool isValidUsername(String username) => RegExp(r'^[a-z0-9.-]+$').hasMatch(username);
@@ -48,7 +45,6 @@ abstract class User with _$User implements AbstractUser {
 
   static Future<User> fromRaw(Map<String, dynamic> e, GetSingleOfTypeCallback getSingle) async {
     final personId = e['person_id'] as int?;
-    final privilege = e['privilege'] as String;
     return User(
       id: e['id'] as int?,
       email: e['email'] as String?,
@@ -56,7 +52,6 @@ abstract class User with _$User implements AbstractUser {
       password: e['password'] as String?,
       person: personId == null ? null : await getSingle<Person>(personId),
       createdAt: e['created_at'] as DateTime,
-      privilege: UserPrivilege.values.byName(privilege),
       isEmailVerified: e['is_email_verified'] as bool,
     );
   }
@@ -70,7 +65,6 @@ abstract class User with _$User implements AbstractUser {
       'username': username,
       if (password != null) 'password': password,
       'created_at': createdAt,
-      'privilege': privilege.name,
       'is_email_verified': isEmailVerified,
     };
   }
@@ -90,7 +84,6 @@ abstract class User with _$User implements AbstractUser {
       isEmailVerified: isEmailVerified,
       person: person,
       createdAt: createdAt,
-      privilege: privilege,
     );
   }
 
@@ -128,14 +121,12 @@ abstract class SecuredUser with _$SecuredUser implements AbstractUser {
     String? salt,
     Person? person,
     required DateTime createdAt,
-    @Default(UserPrivilege.none) UserPrivilege privilege,
   }) = _SecuredUser;
 
   factory SecuredUser.fromJson(Map<String, Object?> json) => _$SecuredUserFromJson(json);
 
   static Future<SecuredUser> fromRaw(Map<String, dynamic> e, GetSingleOfTypeCallback getSingle) async {
     final personId = e['person_id'] as int?;
-    final privilege = e['privilege'] as String;
     return SecuredUser(
       id: e['id'] as int?,
       email: e['email'] as String?,
@@ -144,7 +135,6 @@ abstract class SecuredUser with _$SecuredUser implements AbstractUser {
       salt: e['salt'] as String?,
       person: personId == null ? null : await getSingle<Person>(personId),
       createdAt: e['created_at'] as DateTime,
-      privilege: UserPrivilege.values.byName(privilege),
       isEmailVerified: e['is_email_verified'] as bool,
       emailVerificationCode: e['email_verification_code'] as String?,
       emailVerificationCodeExpirationDate: e['email_verification_code_expiration_date'] as DateTime?,
@@ -166,7 +156,6 @@ abstract class SecuredUser with _$SecuredUser implements AbstractUser {
       if (passwordHash != null) 'password_hash': passwordHash,
       if (salt != null) 'salt': salt,
       'created_at': createdAt,
-      'privilege': privilege.name,
       'is_email_verified': isEmailVerified,
       'email_verification_code': emailVerificationCode,
       'email_verification_code_expiration_date': emailVerificationCodeExpirationDate,
@@ -190,7 +179,6 @@ abstract class SecuredUser with _$SecuredUser implements AbstractUser {
       email: email,
       person: person,
       createdAt: createdAt,
-      privilege: privilege,
       isEmailVerified: isEmailVerified,
     );
   }

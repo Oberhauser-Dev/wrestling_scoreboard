@@ -39,6 +39,7 @@ import 'package:wrestling_scoreboard_server/controllers/team_match_bout_controll
 import 'package:wrestling_scoreboard_server/controllers/team_match_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_person_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/user_permission_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
 import 'package:wrestling_scoreboard_server/services/access_control.dart';
@@ -53,22 +54,31 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     return Response.ok(jsonEncode(await readWithAccess(int.parse(id), access: access)));
   }
 
+  /// The effective privilege of the user on the entity, e.g. to only offer permitted actions.
+  Future<Response> getRequestPrivilege(Request request, AccessControl access, String id) async {
+    final privilege = await access.getPrivilege(this, int.parse(id));
+    return Response.ok(jsonEncode(privilege.name));
+  }
+
   Future<Response> getRequestMany(Request request, AccessControl access) async {
     if (request.isRaw) return Response.ok(rawJsonEncode(await readManyRawWithAccess(access: access)));
     return Response.ok(jsonEncode(await readManyWithAccess(access: access)));
   }
 
-  /// Lists the entities, which reference the entity with the [id] by any of the [foreignKeys].
+  /// Lists the entities, which reference the entity of the [propertyType] with the [id] by any of the [foreignKeys].
   Future<Response> getRequestManyOf(
     Request request,
     AccessControl access,
     String id, {
+    required Type propertyType,
     required List<String> foreignKeys,
   }) async {
+    final of = (type: propertyType, id: int.parse(id));
     final conditions = foreignKeys.map((foreignKey) => '$foreignKey = @id').toList();
     if (request.isRaw) {
       final many = await readManyRawWithAccess(
         access: access,
+        of: of,
         conditions: conditions,
         conjunction: Conjunction.or,
         substitutionValues: {'id': id},
@@ -77,6 +87,7 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     }
     final many = await readManyWithAccess(
       access: access,
+      of: of,
       conditions: conditions,
       conjunction: Conjunction.or,
       substitutionValues: {'id': id},
@@ -220,6 +231,8 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
         return PersonController();
       case const (SecuredUser):
         return SecuredUserController();
+      case const (UserPermission):
+        return UserPermissionController();
       case const (Team):
         return TeamController();
       case const (TeamClubAffiliation):

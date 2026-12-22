@@ -61,7 +61,6 @@ class UserOverview extends ConsumerWidget {
                 },
               ),
             ContentItem.icon(title: data.email ?? '-', subtitle: localizations.email, iconData: Icons.email),
-            ContentItem.icon(title: data.privilege.name, subtitle: localizations.privilege, iconData: Icons.key),
           ],
         );
         return OverviewScaffold(

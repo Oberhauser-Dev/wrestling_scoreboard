@@ -61,6 +61,8 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
 
   /// isReset: delete all previous Bouts and CompetitionBouts, else reuse the states
   Future<Response> postGenerateBouts(Request request, AccessControl access, String id) async {
+    // The bouts belong to the weight category.
+    await access.checkUpdate(this, int.parse(id));
     final bool obfuscate = await access.mustObfuscate();
     // TODO: option to reset, override existing bouts if present, keep athlete bout state.
     final isReset = (request.url.queryParameters['isReset'] ?? '').parseBool();

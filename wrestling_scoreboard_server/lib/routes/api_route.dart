@@ -44,6 +44,8 @@ class ApiRoute {
       router.restrictedDeleteOne('$typeRoute/<id|[0-9]+>', controller.deleteRequestSingle);
       router.restrictedGet('${typeRoute}s', controller.getRequestMany);
       router.restrictedGetOne('$typeRoute/<id|[0-9]+>', controller.getRequestSingle);
+      // Everyone can ask, the privilege is none without a permission.
+      router.restrictedGetOne('$typeRoute/<id|[0-9]+>/privilege', controller.getRequestPrivilege);
     }
 
     // Generate GET endpoints simple object relations
@@ -58,6 +60,7 @@ class ApiRoute {
             request,
             access,
             id,
+            propertyType: propertyType,
             // The path only contains the types, so combine all foreign keys, e.g. of the red and the blue athlete.
             foreignKeys: listedRelations.map((relation) => relation.foreignKey).toList(),
           ),
@@ -79,6 +82,7 @@ class ApiRoute {
 
     final authController = AuthController();
     router.restrictedGet('/auth/user', authController.requestUser);
+    router.restrictedGet('/auth/user/${UserPermission.cTableName}s', authController.requestUserPermissions);
     router.post('/auth/sign_in', authController.signIn);
     router.post('/auth/${UserVerification.cTableName}', authController.signInVerification);
     router.post('/auth/sign_up', authController.signUp);
@@ -88,6 +92,7 @@ class ApiRoute {
 
     final userController = SecuredUserController();
     // Admin: Accounts are only exposed as users without credentials, never as secured users.
+    // Global and scoped admins, see the handler.
     router.restrictedGet('/${User.cTableName}s', userController.getRequestMany);
     router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle);
     router.restrictedPost('/${User.cTableName}', userController.postRequestSingle);

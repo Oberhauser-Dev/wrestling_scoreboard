@@ -16,6 +16,7 @@ import 'package:wrestling_scoreboard_server/controllers/team_match_controller.da
 import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/auth.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
+import 'package:wrestling_scoreboard_server/services/scope_resolver.dart';
 
 final _logger = Logger('Websocket');
 
@@ -23,7 +24,13 @@ final _logger = Logger('Websocket');
 /// So changed privileges apply after signing in again.
 final Map<WebSocketChannel, AccessControl> webSocketPool = <WebSocketChannel, AccessControl>{};
 
-void _broadcast(Future<String> Function(bool obfuscate) builder, {required ShelfController controller}) async {
+/// The [entity] is the one, or the one whose list is sent. It determines, who receives the data,
+/// and for whom it is obfuscated.
+void _broadcast(
+  Future<String> Function(bool obfuscate) builder, {
+  required ShelfController controller,
+  required EntityRef? entity,
+}) async {
   // We only build and assign the values, if one is actually subscribed and has the permission to read it.
   Future<String>? futureData;
   Future<String>? futureObfuscatedData;
@@ -50,6 +57,7 @@ void _broadcast(Future<String> Function(bool obfuscate) builder, {required Shelf
         buildData: buildData,
         buildObfuscatedData: buildObfuscatedData,
         controller: controller,
+        entity: entity,
       ),
     ),
   );
@@ -59,11 +67,12 @@ Future<void> _addDataToWsChannel({
   required WebSocketChannel channel,
   required AccessControl access,
   required ShelfController controller,
+  required EntityRef? entity,
   required Future<String> Function() buildData,
   required Future<String> Function() buildObfuscatedData,
 }) async {
   // The same check as when requesting the data, see [AccessControl.checkRead].
-  switch (await access.getReadAccess(controller)) {
+  switch (await access.getReadAccess(controller, entity)) {
     case ReadAccess.denied:
       return;
     case ReadAccess.obfuscated:
@@ -77,6 +86,7 @@ void _unicast(
   Future<String> Function(bool obfuscate) builder, {
   required User user,
   required ShelfController controller,
+  required EntityRef? entity,
 }) {
   final entry = webSocketPool.entries.singleWhereOrNull((element) => element.value.user?.id == user.id);
   if (entry != null) {
@@ -86,33 +96,46 @@ void _unicast(
       buildData: () => builder(false),
       buildObfuscatedData: () => builder(true),
       controller: controller,
+      entity: entity,
     );
   }
 }
 
-void unicastUpdateSingle<T extends DataObject>(Future<T> Function(bool obfuscate) builder, {required User user}) {
+void unicastUpdateSingle<T extends DataObject>(
+  Future<T> Function(bool obfuscate) builder, {
+  required int id,
+  required User user,
+}) {
   _unicast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     user: user,
     controller: ShelfController.getControllerFromDataType(T)!,
+    entity: (type: T, id: id),
   );
 }
 
-/// The [controller] decides, who may read it. It defaults to the one of [T].
+/// The [controller] decides, who may read the entity with the [id]. It defaults to the one of [T].
 void broadcastUpdateSingle<T extends DataObject>(
   Future<T> Function(bool obfuscate) builder, {
+  required int id,
   ShelfController? controller,
 }) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     controller: controller ?? ShelfController.getControllerFromDataType(T)!,
+    entity: (type: T, id: id),
   );
 }
 
-void broadcastUpdateSingleRaw(Future<Map<String, dynamic>> Function(bool obfuscate) builder, {required Type dataType}) {
+void broadcastUpdateSingleRaw(
+  Future<Map<String, dynamic>> Function(bool obfuscate) builder, {
+  required Type dataType,
+  required int id,
+}) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), dataType, CRUD.update)),
     controller: ShelfController.getControllerFromDataType(dataType)!,
+    entity: (type: dataType, id: id),
   );
 }
 
@@ -128,6 +151,7 @@ void broadcastUpdateMany<T extends DataObject>(
       manyToJson(await builder(obfuscate), T, CRUD.update, isRaw: false, filterType: filterType, filterId: filterId),
     ),
     controller: controller ?? ShelfController.getControllerFromDataType(T)!,
+    entity: filterType == null || filterId == null ? null : (type: filterType, id: filterId),
   );
 }
 
@@ -149,6 +173,7 @@ void broadcastUpdateManyRaw(
       ),
     ),
     controller: ShelfController.getControllerFromDataType(dataType)!,
+    entity: filterType == null || filterId == null ? null : (type: filterType, id: filterId),
   );
 }
 
@@ -370,7 +395,7 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
 
 final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? subProtocol) {
   _logger.fine('New websocket connection: ${webSocket.hashCode}');
-  webSocketPool[webSocket] = const AccessControl(null);
+  webSocketPool[webSocket] = AccessControl(null);
   webSocket.stream.listen(
     (message) async {
       // The WebSocket only pushes data to clients. Requests, which need an answer, e.g. to read or write data,
