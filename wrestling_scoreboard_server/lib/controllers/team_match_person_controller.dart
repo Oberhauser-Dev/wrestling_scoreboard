@@ -13,7 +13,7 @@ class TeamMatchPersonController extends ShelfController<TeamMatchPerson> {
     return await getMany(
       conditions: ['person_id = @id'],
       substitutionValues: {'id': id},
-      obfuscate: await access.mustObfuscate(),
+      obfuscate: await access.mustObfuscate((type: Person, id: id)),
     );
   }
 

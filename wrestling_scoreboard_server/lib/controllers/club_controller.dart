@@ -39,7 +39,7 @@ class ClubController extends ShelfController<Club> with OrganizationalController
         ORDER BY t.name;''';
 
   Future<Response> requestTeams(Request request, AccessControl access, String id) async {
-    final bool obfuscate = await access.checkRead(TeamController());
+    final bool obfuscate = await access.checkRead(TeamController(), (type: Club, id: int.parse(id)));
     return TeamController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
       sqlQuery: teamsQuery,

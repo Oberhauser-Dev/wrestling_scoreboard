@@ -44,7 +44,7 @@ class TeamMatchController extends ShelfController<TeamMatch>
         ORDER BY tmf.pos;''';
 
   Future<Response> requestBouts(Request request, AccessControl access, String id) async {
-    final bool obfuscate = await access.checkRead(BoutController());
+    final bool obfuscate = await access.checkRead(BoutController(), (type: TeamMatch, id: int.parse(id)));
 
     return BoutController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
