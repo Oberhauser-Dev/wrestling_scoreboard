@@ -86,6 +86,7 @@ class ApiRoute {
     router.post('/auth/sign_in', authController.signIn);
     router.post('/auth/${UserVerification.cTableName}', authController.signInVerification);
     router.post('/auth/sign_up', authController.signUp);
+    // Users change their own account, see the handlers.
     router.restrictedPut('/auth/user', authController.updateSingle);
     router.restrictedDelete('/auth/user', authController.deleteSingle);
     router.post('/auth/${VerificationCodeRequest.cTableName}', authController.requestVerificationCode);
