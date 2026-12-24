@@ -188,7 +188,7 @@ void main() {
         ('other', UserPrivilege.read, competition),
       ]);
       expect(await requestOwnPermissions(adminHeaders), [('admin', UserPrivilege.admin, null)]);
-      expect(await requestOwnPermissions({}), isEmpty);
+      expect((await http.get(uri)).statusCode, 401);
     });
 
     test('Scoped admins can manage permissions within their scope', () async {
