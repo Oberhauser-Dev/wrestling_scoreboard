@@ -69,13 +69,13 @@ class AuthController {
   }
 
   Future<Response> updateSingle(Request request, AccessControl access) async {
-    final user = access.user;
+    final user = access.checkSignedIn();
     final message = await request.readAsString();
 
     final updatedUser = parseAndCheckUser(message);
-    if (user == null || updatedUser.id != user.id!) {
+    if (updatedUser.id != user.id!) {
       return Response.badRequest(
-        body: 'The updated user ${updatedUser.id} does not match the currently logged in user ${user?.id}',
+        body: 'The updated user ${updatedUser.id} does not match the currently logged in user ${user.id}',
       );
     }
 
@@ -88,10 +88,7 @@ class AuthController {
   }
 
   Future<Response> deleteSingle(Request request, AccessControl access) async {
-    final user = access.user;
-    if (user == null) {
-      return Response.badRequest(body: 'The user to be deleted does not exist');
-    }
+    final user = access.checkSignedIn();
     if (await access.globalPrivilege >= UserPrivilege.admin) {
       return Response.badRequest(
         body: '''As admin you cannot delete your own account.

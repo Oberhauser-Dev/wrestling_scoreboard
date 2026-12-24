@@ -98,6 +98,9 @@ class AccessControl {
     if (await globalPrivilege < privilege) _deny('perform this request without the ${privilege.name} privilege');
   }
 
+  /// Throws, if the user is not signed in. Returns the signed in user otherwise.
+  User checkSignedIn() => user ?? _deny('perform this request');
+
   /// Throws, if the user is neither a global nor a scoped admin, who can grant permissions to other users.
   Future<void> checkAnyAdmin() async {
     if (await globalPrivilege >= UserPrivilege.admin) return;

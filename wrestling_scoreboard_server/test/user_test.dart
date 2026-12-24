@@ -93,6 +93,14 @@ void main() {
       expect(await SecuredUserController().getSingleByUsername('private'), isNull);
     });
 
+    test('Changing the own account requires to sign in', () async {
+      final url = Uri.parse('$apiUrl/auth/user');
+      final updated = private.toUser().copyWith(username: 'changed');
+      expect((await http.put(url, body: jsonEncode(updated))).statusCode, 401);
+      expect((await http.delete(url)).statusCode, 401);
+      expect((await SecuredUserController().getSingle(private.id!, obfuscate: false)).username, 'private');
+    });
+
     test('Credentials never leave the server', () async {
       final adminSocket = await WebSocket.connect('${apiUrl.replaceFirst('http', 'ws').replaceFirst('/api', '')}/ws');
       final messages = <String>[];
