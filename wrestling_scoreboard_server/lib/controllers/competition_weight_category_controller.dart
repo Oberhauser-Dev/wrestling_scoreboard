@@ -6,7 +6,6 @@ import 'package:postgres/postgres.dart' as psql;
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/athlete_bout_state_controller.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_action_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
@@ -18,6 +17,7 @@ import 'package:wrestling_scoreboard_server/controllers/competition_participatio
 import 'package:wrestling_scoreboard_server/controllers/competition_system_affiliation_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_system_phase_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/utils/competition_system_algorithms.dart';
 
 class CompetitionWeightCategoryController extends ShelfController<CompetitionWeightCategory>
@@ -31,30 +31,22 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
   CompetitionWeightCategoryController._internal() : super();
 
   @override
-  Future<bool> updateFromClient(CompetitionWeightCategory single) async {
+  Future<void> afterUpdate(CompetitionWeightCategory single, {required CompetitionWeightCategory previous}) async {
     final updatedCompetitionWeightCategory = single;
     // If updating the skipped_cycles, then also update the competition bout order.
-    final oldCompetitionWeightCategory = await getSingle(updatedCompetitionWeightCategory.id!, obfuscate: false);
-
-    // Need to update before further sorting calculations
-    final changed = await super.updateFromClient(updatedCompetitionWeightCategory);
-
-    if (!SetEquality().equals(
-      oldCompetitionWeightCategory.skippedCycles.toSet(),
-      updatedCompetitionWeightCategory.skippedCycles.toSet(),
-    )) {
+    // It is updated before, as the sorting depends on it.
+    if (!SetEquality().equals(previous.skippedCycles.toSet(), updatedCompetitionWeightCategory.skippedCycles.toSet())) {
       await CompetitionBoutController().reorderBlocks(
         orderType: CompetitionWeightCategory,
         filterType: Competition,
         filterId: updatedCompetitionWeightCategory.competition.id!,
       );
     }
-    return changed;
   }
 
   @override
-  Future<Response> postRequestReorder(Request request, User? user, String idAsStr) async {
-    final response = await super.postRequestReorder(request, user, idAsStr);
+  Future<Response> postRequestReorder(Request request, AccessControl access, String idAsStr) async {
+    final response = await super.postRequestReorder(request, access, idAsStr);
     final filterTypes = request.filterTypes.map((ft) => getTypeFromTableName(ft)).toList();
     final filterIds = request.filterIds;
     for (int i = 0; i < filterTypes.length; i++) {
@@ -68,8 +60,10 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
   }
 
   /// isReset: delete all previous Bouts and CompetitionBouts, else reuse the states
-  Future<Response> postGenerateBouts(Request request, User? user, String id) async {
-    final bool obfuscate = user?.obfuscate ?? true;
+  Future<Response> postGenerateBouts(Request request, AccessControl access, String id) async {
+    // The bouts belong to the weight category.
+    await access.checkUpdate(this, int.parse(id));
+    final bool obfuscate = await access.mustObfuscate();
     // TODO: option to reset, override existing bouts if present, keep athlete bout state.
     final isReset = (request.url.queryParameters['isReset'] ?? '').parseBool();
     final weightCategoryId = int.parse(id);

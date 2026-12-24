@@ -8,6 +8,7 @@ import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_weight_category_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class CompetitionAgeCategoryController extends ShelfController<CompetitionAgeCategory>
     with OrderableController<CompetitionAgeCategory> {
@@ -20,18 +21,11 @@ class CompetitionAgeCategoryController extends ShelfController<CompetitionAgeCat
   CompetitionAgeCategoryController._internal() : super();
 
   @override
-  Future<bool> updateFromClient(CompetitionAgeCategory single) async {
+  Future<void> afterUpdate(CompetitionAgeCategory single, {required CompetitionAgeCategory previous}) async {
     final updatedCompetitionAgeCategory = single;
     // If updating the skipped_cycles, then also update the competition_age_categories and the competition_bout order.
-    final oldCompetitionAgeCategory = await getSingle(updatedCompetitionAgeCategory.id!, obfuscate: false);
-
-    // Need to update before further sorting calculations
-    final changed = await super.updateFromClient(updatedCompetitionAgeCategory);
-
-    if (!SetEquality().equals(
-      oldCompetitionAgeCategory.skippedCycles.toSet(),
-      updatedCompetitionAgeCategory.skippedCycles.toSet(),
-    )) {
+    // It is updated before, as the sorting depends on it.
+    if (!SetEquality().equals(previous.skippedCycles.toSet(), updatedCompetitionAgeCategory.skippedCycles.toSet())) {
       final weightCategoryController = CompetitionWeightCategoryController();
       final query =
           '''
@@ -53,6 +47,7 @@ RETURNING $primaryKeyName;
         broadcastUpdateSingle<CompetitionWeightCategory>(
           (obfuscate) async =>
               await weightCategoryController.getSingle(competitionWeightCategoryId, obfuscate: obfuscate),
+          id: competitionWeightCategoryId,
         );
       }
 
@@ -62,12 +57,11 @@ RETURNING $primaryKeyName;
         filterId: updatedCompetitionAgeCategory.competition.id!,
       );
     }
-    return changed;
   }
 
   @override
-  Future<Response> postRequestReorder(Request request, User? user, String idAsStr) async {
-    final response = await super.postRequestReorder(request, user, idAsStr);
+  Future<Response> postRequestReorder(Request request, AccessControl access, String idAsStr) async {
+    final response = await super.postRequestReorder(request, access, idAsStr);
     final filterTypes = request.filterTypes.map((ft) => getTypeFromTableName(ft)).toList();
     final filterIds = request.filterIds;
     for (int i = 0; i < filterTypes.length; i++) {

@@ -1,10 +1,10 @@
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/organizational_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 class ClubController extends ShelfController<Club> with OrganizationalController<Club> {
   static final ClubController _singleton = ClubController._internal();
@@ -38,8 +38,8 @@ class ClubController extends ShelfController<Club> with OrganizationalController
         WHERE tca.club_id = @id
         ORDER BY t.name;''';
 
-  Future<Response> requestTeams(Request request, User? user, String id) async {
-    final bool obfuscate = user?.obfuscate ?? true;
+  Future<Response> requestTeams(Request request, AccessControl access, String id) async {
+    final bool obfuscate = await access.checkRead(TeamController(), (type: Club, id: int.parse(id)));
     return TeamController().handleGetRequestManyFromQuery(
       isRaw: request.isRaw,
       sqlQuery: teamsQuery,

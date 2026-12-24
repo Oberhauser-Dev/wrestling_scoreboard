@@ -2,11 +2,11 @@ import 'package:logging/logging.dart';
 import 'package:postgres/postgres.dart' as psql;
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/league_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/api.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 
@@ -15,7 +15,7 @@ final _logger = Logger('ImportController');
 mixin ImportController<T extends DataObject> implements ShelfController<T> {
   double? importProgress;
 
-  Future<Response> requestLastImportUtcDateTime(Request request, User? user, String entityId) async {
+  Future<Response> requestLastImportUtcDateTime(Request request, AccessControl access, String entityId) async {
     final res = await PostgresDb().connection.execute(
       "SELECT * FROM ${ApiMetadata.cTableName} WHERE entity_id = $entityId AND entity_type = '$tableName' LIMIT 1;",
     );
@@ -24,7 +24,7 @@ mixin ImportController<T extends DataObject> implements ShelfController<T> {
     return Response.ok(apiMetaData?.lastImport?.toIso8601String());
   }
 
-  Future<Response> requestImportProgress(Request request, User? user, String entityId) async {
+  Future<Response> requestImportProgress(Request request, AccessControl access, String entityId) async {
     return Response.ok(importProgress.toString());
   }
 
@@ -47,12 +47,12 @@ DO UPDATE SET last_import = EXCLUDED.last_import;
 
   Organization? getOrganization(T entity);
 
-  Future<Response> postCheckCredentials(Request request, User? user, String entityIdStr) async {
-    final bool obfuscate = user?.obfuscate ?? true;
+  Future<Response> postCheckCredentials(Request request, AccessControl access, String entityIdStr) async {
+    await access.checkGlobal(UserPrivilege.write);
     final entityId = int.parse(entityIdStr);
     final message = await request.readAsString();
 
-    final entity = await getSingle(entityId, obfuscate: obfuscate);
+    final entity = await getSingle(entityId, obfuscate: false);
     final organization = getOrganization(entity);
     if (organization == null) {
       throw Exception('No organization found for $T $entityId.');
@@ -64,11 +64,8 @@ DO UPDATE SET last_import = EXCLUDED.last_import;
     return Response.ok((await apiProvider.checkCredentials()).toString());
   }
 
-  Future<Response> postImport(Request request, User? user, String entityIdStr) async {
-    final bool obfuscate = user?.obfuscate ?? true;
-    if (obfuscate) {
-      return Response.forbidden('A user without read permissions should also not be able to process an import.');
-    }
+  Future<Response> postImport(Request request, AccessControl access, String entityIdStr) async {
+    await access.checkGlobal(UserPrivilege.write);
     final entityId = int.parse(entityIdStr);
     final queryParams = request.requestedUri.queryParameters;
     if (importProgress != null) {
@@ -84,9 +81,8 @@ DO UPDATE SET last_import = EXCLUDED.last_import;
 
       // Only admins can call a subjacent import, to prevent overwriting critical entities.
       final includeSubjacent =
-          bool.parse(queryParams['subjacent'] ?? 'false') &&
-          (user?.privilege ?? UserPrivilege.none) >= UserPrivilege.admin;
-      final entity = await getSingle(entityId, obfuscate: obfuscate);
+          bool.parse(queryParams['subjacent'] ?? 'false') && await access.globalPrivilege >= UserPrivilege.admin;
+      final entity = await getSingle(entityId, obfuscate: false);
 
       final organization = getOrganization(entity);
       if (organization == null) {

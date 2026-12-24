@@ -6,7 +6,6 @@ import 'package:shelf_web_socket/shelf_web_socket.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
-import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/competition_bout_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
@@ -14,15 +13,24 @@ import 'package:wrestling_scoreboard_server/controllers/team_club_affiliation_co
 import 'package:wrestling_scoreboard_server/controllers/team_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_lineup_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_controller.dart';
-import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/auth.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
+import 'package:wrestling_scoreboard_server/services/scope_resolver.dart';
 
 final _logger = Logger('Websocket');
 
-final Map<WebSocketChannel, User?> webSocketPool = <WebSocketChannel, User?>{};
+/// The connected clients with the access of their user, which is kept until they authorize again.
+/// So changed privileges apply after signing in again.
+final Map<WebSocketChannel, AccessControl> webSocketPool = <WebSocketChannel, AccessControl>{};
 
-void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserPrivilege requiredPrivilege}) async {
+/// The [entity] is the one, or the one whose list is sent. It determines, who receives the data,
+/// and for whom it is obfuscated.
+void _broadcast(
+  Future<String> Function(bool obfuscate) builder, {
+  required ShelfController controller,
+  required EntityRef? entity,
+}) async {
   // We only build and assign the values, if one is actually subscribed and has the permission to read it.
   Future<String>? futureData;
   Future<String>? futureObfuscatedData;
@@ -45,10 +53,11 @@ void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserP
     webSocketPool.entries.map(
       (poolEntry) => _addDataToWsChannel(
         channel: poolEntry.key,
-        userPrivilege: poolEntry.value?.privilege ?? UserPrivilege.none,
+        access: poolEntry.value,
         buildData: buildData,
         buildObfuscatedData: buildObfuscatedData,
-        requiredPrivilege: requiredPrivilege,
+        controller: controller,
+        entity: entity,
       ),
     ),
   );
@@ -56,57 +65,77 @@ void _broadcast(Future<String> Function(bool obfuscate) builder, {required UserP
 
 Future<void> _addDataToWsChannel({
   required WebSocketChannel channel,
-  required UserPrivilege userPrivilege,
-  required UserPrivilege requiredPrivilege,
+  required AccessControl access,
+  required ShelfController controller,
+  required EntityRef? entity,
   required Future<String> Function() buildData,
   required Future<String> Function() buildObfuscatedData,
 }) async {
-  // Avoid sending data if not having the permission.
-  if (userPrivilege < requiredPrivilege) {
-    return;
-  }
-
-  // Send obfuscated data to users with no read privilege
-  if (userPrivilege <= UserPrivilege.none) {
-    channel.sink.add(await buildObfuscatedData());
-  } else {
-    channel.sink.add(await buildData());
+  // The same check as when requesting the data, see [AccessControl.checkRead].
+  switch (await access.getReadAccess(controller, entity)) {
+    case ReadAccess.denied:
+      return;
+    case ReadAccess.obfuscated:
+      channel.sink.add(await buildObfuscatedData());
+    case ReadAccess.full:
+      channel.sink.add(await buildData());
   }
 }
 
 void _unicast(
   Future<String> Function(bool obfuscate) builder, {
   required User user,
-  required UserPrivilege requiredPrivilege,
+  required ShelfController controller,
+  required EntityRef? entity,
 }) {
-  final entry = webSocketPool.entries.singleWhereOrNull((element) => element.value?.id == user.id);
+  final entry = webSocketPool.entries.singleWhereOrNull((element) => element.value.user?.id == user.id);
   if (entry != null) {
     _addDataToWsChannel(
       channel: entry.key,
-      userPrivilege: entry.value?.privilege ?? UserPrivilege.none,
+      access: entry.value,
       buildData: () => builder(false),
       buildObfuscatedData: () => builder(true),
-      requiredPrivilege: requiredPrivilege,
+      controller: controller,
+      entity: entity,
     );
   }
 }
 
-void unicastUpdateSingle<T extends DataObject>(Future<T> Function(bool obfuscate) builder, {required User user}) {
+void unicastUpdateSingle<T extends DataObject>(
+  Future<T> Function(bool obfuscate) builder, {
+  required int id,
+  required User user,
+}) {
   _unicast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
     user: user,
-    requiredPrivilege: ShelfController.getControllerFromDataType(T)!.controllerPrivilege,
+    controller: ShelfController.getControllerFromDataType(T)!,
+    entity: (type: T, id: id),
   );
 }
 
-/// The [controller] decides, who may read it. It defaults to the one of [T].
+/// The [controller] decides, who may read the entity with the [id]. It defaults to the one of [T].
 void broadcastUpdateSingle<T extends DataObject>(
   Future<T> Function(bool obfuscate) builder, {
+  required int id,
   ShelfController? controller,
 }) {
   _broadcast(
     (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), T, CRUD.update)),
-    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
+    controller: controller ?? ShelfController.getControllerFromDataType(T)!,
+    entity: (type: T, id: id),
+  );
+}
+
+void broadcastUpdateSingleRaw(
+  Future<Map<String, dynamic>> Function(bool obfuscate) builder, {
+  required Type dataType,
+  required int id,
+}) {
+  _broadcast(
+    (obfuscate) async => jsonEncode(singleToJson(await builder(obfuscate), dataType, CRUD.update)),
+    controller: ShelfController.getControllerFromDataType(dataType)!,
+    entity: (type: dataType, id: id),
   );
 }
 
@@ -121,7 +150,8 @@ void broadcastUpdateMany<T extends DataObject>(
     (obfuscate) async => jsonEncode(
       manyToJson(await builder(obfuscate), T, CRUD.update, isRaw: false, filterType: filterType, filterId: filterId),
     ),
-    requiredPrivilege: (controller ?? ShelfController.getControllerFromDataType(T)!).controllerPrivilege,
+    controller: controller ?? ShelfController.getControllerFromDataType(T)!,
+    entity: filterType == null || filterId == null ? null : (type: filterType, id: filterId),
   );
 }
 
@@ -142,7 +172,8 @@ void broadcastUpdateManyRaw(
         filterId: filterId,
       ),
     ),
-    requiredPrivilege: ShelfController.getControllerFromDataType(dataType)!.controllerPrivilege,
+    controller: ShelfController.getControllerFromDataType(dataType)!,
+    entity: filterType == null || filterId == null ? null : (type: filterType, id: filterId),
   );
 }
 
@@ -362,97 +393,9 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
   }
 }
 
-/// Modifying an entity requires write privileges, or even higher ones, if the entity itself is restricted (e.g. users).
-void _checkWritePrivilege(
-  ShelfController controller,
-  UserPrivilege privilege, {
-  required CRUD operation,
-  required int? id,
-}) {
-  if (privilege < UserPrivilege.write || privilege < controller.controllerPrivilege) {
-    throw Exception('Not allowed to perform ${operation.name} operation on ${controller.tableName}/$id');
-  }
-}
-
-Future<int> handleSingle<T extends DataObject>({
-  required CRUD operation,
-  required T single,
-  UserPrivilege privilege = UserPrivilege.write,
-}) async {
-  _logger.fine('${operation.name.toUpperCase()} ${single.tableName}/${single.id}');
-  _checkIsNoAccount(T);
-  final controller = ShelfController.getControllerFromDataType(T)!;
-  if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single.id);
-  if (operation == CRUD.update) {
-    // Nothing changed, so there is nothing to broadcast.
-    if (!await controller.updateFromClient(single)) return single.id!;
-    _broadcast((obfuscate) async {
-      // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
-      return jsonEncode(
-        singleToJson(obfuscate ? await controller.getSingle(single.id!, obfuscate: true) : single, T, operation),
-      );
-    }, requiredPrivilege: controller.controllerPrivilege);
-  } else if (operation == CRUD.create) {
-    single = single.copyWithId(await controller.createFromClient(single)) as T;
-  } else if (operation == CRUD.delete) {
-    await controller.deleteFromClient(single);
-  }
-  if (operation == CRUD.create || operation == CRUD.delete) {
-    // Update doesn't need to update filtered lists, as it should already be listened to the object itself, which gets an update event
-    broadcastDependants<T>(single);
-  } else if (operation == CRUD.update &&
-      (single is Bout /* Bout result changes ranking */ ||
-          single is BoutAction /* Order of BoutAction changes */ ||
-          single is CompetitionBout /* Mat changes in display */ )) {
-    // Update nonetheless, if order of items has changed
-    broadcastDependants<T>(single);
-  }
-  return single.id!;
-}
-
-/// Accounts are only changed by [SecuredUserController], so that their credentials never leave the server.
-void _checkIsNoAccount(Type type) {
-  if (type == SecuredUser || type == User) {
-    throw InvalidParameterException('Accounts can only be changed via /${User.cTableName}');
-  }
-}
-
-Future<int> handleSingleRaw<T extends DataObject>({
-  required CRUD operation,
-  required Map<String, dynamic> single,
-  UserPrivilege privilege = UserPrivilege.write,
-}) async {
-  _logger.fine('${operation.name.toUpperCase()} ${getTableNameFromType(T)}/${single['id']}');
-  _checkIsNoAccount(T);
-  final controller = ShelfController.getControllerFromDataType(T)!;
-  if (operation != CRUD.read) _checkWritePrivilege(controller, privilege, operation: operation, id: single['id']);
-  if (operation == CRUD.update) {
-    await controller.updateSingleRaw(single);
-    _broadcast((obfuscate) async {
-      // Need to provide an obfuscated version of the dataObject, but can reuse the `single` object for non obfuscated broadcast, to raise performance
-      return jsonEncode(
-        singleToJson(obfuscate ? await controller.getSingleRaw(single['id'], obfuscate: true) : single, T, operation),
-      );
-    }, requiredPrivilege: controller.controllerPrivilege);
-  } else if (operation == CRUD.create) {
-    single['id'] = await controller.createSingleRaw(single);
-  } else if (operation == CRUD.delete) {
-    await controller.deleteSingle(single['id']);
-  }
-  if (operation == CRUD.create || operation == CRUD.delete) {
-    // Update doesn't need to update filtered lists, as it should already be listened to the object itself, which gets an update event
-    broadcastDependantsRaw<T>(single);
-  } else if (operation == CRUD.update &&
-      (T == BoutAction /* Order of BoutAction changes */ || T == CompetitionBout /* Mat changes in display */ )) {
-    // Update nonetheless, if order of items has changed
-    broadcastDependantsRaw<T>(single);
-  }
-  return single['id'];
-}
-
 final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? subProtocol) {
   _logger.fine('New websocket connection: ${webSocket.hashCode}');
-  webSocketPool[webSocket] = null;
+  webSocketPool[webSocket] = AccessControl(null);
   webSocket.stream.listen(
     (message) async {
       // The WebSocket only pushes data to clients. Requests, which need an answer, e.g. to read or write data,
@@ -462,7 +405,7 @@ final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? s
         _logger.warning('Ignored WebSocket message, as only the authorization is accepted: ${webSocket.hashCode}');
         return;
       }
-      webSocketPool[webSocket] = await BearerAuthService.fromHeader(authorization).getUser();
+      webSocketPool[webSocket] = AccessControl(await BearerAuthService.fromHeader(authorization).getUser());
     },
     onDone: () {
       webSocketPool.remove(webSocket);

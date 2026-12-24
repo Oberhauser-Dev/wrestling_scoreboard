@@ -30,6 +30,7 @@ class InfoWidget extends StatelessWidget {
       header: HeadingItem(
         trailing: Restricted(
           privilege: UserPrivilege.write,
+          entity: obj,
           child: Wrap(
             children: [
               ...actions,

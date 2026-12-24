@@ -10,7 +10,7 @@ Future<http.Response> postOrPut(String url, DataObject single, {Map<String, Stri
     : http.put(Uri.parse('$url/${single.id}'), headers: headers, body: jsonEncode(single));
 
 /// Data types without mocked data, which the tests skip when iterating over all data types.
-const ignoredDataTypes = [User, SecuredUser, ScratchBout];
+const ignoredDataTypes = [User, SecuredUser, UserPermission, ScratchBout];
 
 Future<Map<String, String>> getAuthHeaders(
   String apiUrl, {

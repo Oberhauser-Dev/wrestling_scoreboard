@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/user_permission_controller.dart';
 import 'package:wrestling_scoreboard_server/server.dart' as server;
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 
@@ -66,17 +67,15 @@ void main() {
     }
 
     test('Only admins can change accounts', () async {
-      await SecuredUserController().createSingle(
-        User(
-          username: 'writer',
-          password: 'writer',
-          createdAt: DateTime(2024),
-          privilege: UserPrivilege.write,
-        ).toSecuredUser(),
+      final writer = await SecuredUserController().createSingleReturn(
+        User(username: 'writer', password: 'writer', createdAt: DateTime(2024)).toSecuredUser(),
+      );
+      await UserPermissionController().createSingle(
+        UserPermission(user: writer.toUser(), privilege: UserPrivilege.write, isGlobal: true),
       );
       final writerHeaders = await getAuthHeaders(apiUrl, username: 'writer', password: 'writer');
       final created = User(username: 'other', password: 'other', createdAt: DateTime(2024));
-      final updated = private.toUser().copyWith(privilege: UserPrivilege.admin);
+      final updated = private.toUser().copyWith(username: 'changed');
       for (final (headers, statusCode) in [(<String, String>{}, 401), (writerHeaders, 403)]) {
         for (final user in [created, updated]) {
           final res = await postOrPut('$apiUrl/user', user, headers: headers);
@@ -86,12 +85,20 @@ void main() {
         expect(res.statusCode, statusCode);
       }
       expect(await SecuredUserController().getSingleByUsername('other'), isNull);
-      expect((await SecuredUserController().getSingle(private.id!, obfuscate: false)).privilege, UserPrivilege.none);
+      expect((await SecuredUserController().getSingle(private.id!, obfuscate: false)).username, 'private');
 
       // Admins can.
       final res = await http.delete(Uri.parse('$apiUrl/user/${private.id}'), headers: adminHeaders);
       expect(res.statusCode, 200, reason: res.body);
       expect(await SecuredUserController().getSingleByUsername('private'), isNull);
+    });
+
+    test('Changing the own account requires to sign in', () async {
+      final url = Uri.parse('$apiUrl/auth/user');
+      final updated = private.toUser().copyWith(username: 'changed');
+      expect((await http.put(url, body: jsonEncode(updated))).statusCode, 401);
+      expect((await http.delete(url)).statusCode, 401);
+      expect((await SecuredUserController().getSingle(private.id!, obfuscate: false)).username, 'private');
     });
 
     test('Credentials never leave the server', () async {
@@ -122,21 +129,17 @@ void main() {
       final received = User.fromJson(
         jsonDecode((await http.get(Uri.parse('$apiUrl/user/${private.id}'), headers: adminHeaders)).body),
       );
-      final res = await postOrPut(
-        '$apiUrl/user',
-        received.copyWith(privilege: UserPrivilege.read),
-        headers: adminHeaders,
-      );
+      final res = await postOrPut('$apiUrl/user', received.copyWith(username: 'renamed'), headers: adminHeaders);
       expect(res.statusCode, 200, reason: res.body);
       await Future.delayed(const Duration(milliseconds: 500));
 
       // The credentials are kept, although the client did not send them.
       final saved = await SecuredUserController().getSingle(private.id!, obfuscate: false);
-      expect(saved.privilege, UserPrivilege.read);
+      expect(saved.username, 'renamed');
       expect(saved.passwordHash, private.passwordHash);
       expect(saved.salt, private.salt);
       expect(saved.emailVerificationCode, verificationCode);
-      final signedIn = await getAuthHeaders(apiUrl, username: 'private', password: 'private');
+      final signedIn = await getAuthHeaders(apiUrl, username: 'renamed', password: 'private');
       expect((await http.get(Uri.parse('$apiUrl/auth/user'), headers: signedIn)).statusCode, 200);
 
       expect(messages, isNotEmpty);

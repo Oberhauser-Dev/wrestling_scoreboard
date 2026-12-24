@@ -26,13 +26,17 @@ final class BackupNotifierProvider extends $NotifierProvider<BackupNotifier, Raw
           BackupNotifierProvider.$allTransitiveDependencies1,
           BackupNotifierProvider.$allTransitiveDependencies2,
           BackupNotifierProvider.$allTransitiveDependencies3,
+          BackupNotifierProvider.$allTransitiveDependencies4,
+          BackupNotifierProvider.$allTransitiveDependencies5,
         },
       );
 
   static final $allTransitiveDependencies0 = backupEnabledProvider;
   static final $allTransitiveDependencies1 = BackupEnabledNotifierProvider.$allTransitiveDependencies0;
   static final $allTransitiveDependencies2 = BackupEnabledNotifierProvider.$allTransitiveDependencies1;
-  static final $allTransitiveDependencies3 = backupRulesProvider;
+  static final $allTransitiveDependencies3 = BackupEnabledNotifierProvider.$allTransitiveDependencies2;
+  static final $allTransitiveDependencies4 = BackupEnabledNotifierProvider.$allTransitiveDependencies3;
+  static final $allTransitiveDependencies5 = backupRulesProvider;
 
   @override
   String debugGetCreateSourceHash() => _$backupNotifierHash();

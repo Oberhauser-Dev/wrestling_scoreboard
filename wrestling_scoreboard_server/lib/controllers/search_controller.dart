@@ -4,23 +4,24 @@ import 'package:collection/collection.dart';
 import 'package:logging/logging.dart';
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
-import 'package:wrestling_scoreboard_server/controllers/auth_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
+import 'package:wrestling_scoreboard_server/services/access_control.dart';
 
 final _logger = Logger('SearchController');
 
 class SearchController {
   /// Search all tables
-  Future<Response> search(Request request, User? user) async {
-    final bool obfuscate = user?.obfuscate ?? true;
-
+  Future<Response> search(Request request, AccessControl access) async {
     final queryParams = request.requestedUri.queryParameters;
 
     final likeParam = queryParams['like'];
     final querySearchTypeStr = queryParams['type'];
     final searchOrganizationId = int.tryParse(queryParams['org'] ?? '');
+    final bool obfuscate = await access.mustObfuscate(
+      searchOrganizationId == null ? null : (type: Organization, id: searchOrganizationId),
+    );
     final useProvider = bool.parse(queryParams['use_provider'] ?? 'false');
     final isValidLikeSearch = likeParam != null && (likeParam.length >= 3 || double.tryParse(likeParam) != null);
     final searchAllTypes = querySearchTypeStr == null;

@@ -222,6 +222,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privilege => 'Privilege';
 
   @override
+  String get scope => 'Scope';
+
+  @override
+  String get permission => 'Permission';
+
+  @override
+  String get permissions => 'Permissions';
+
+  @override
+  String get global => 'Global';
+
+  @override
   String get auth_signIn => 'Sign in';
 
   @override

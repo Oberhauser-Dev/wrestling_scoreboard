@@ -86,7 +86,9 @@ class SingleDataStream<T extends DataObject> extends _$SingleDataStream<T> {
   KeepAliveLink keepAlive() => ref.keepAlive();
 
   static KeepAliveLink? _aliveLink<F extends DataObject>(Ref ref, F? filterObject) {
-    if (filterObject == null) return null;
+    // A user is only a view of an account, which only global admins can request, e.g. not the scoped admins,
+    // who see it within a permission.
+    if (filterObject == null || filterObject is User) return null;
     if (!ref.mounted) return null;
     return ref
         .read(
