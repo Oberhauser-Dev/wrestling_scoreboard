@@ -293,7 +293,7 @@ abstract class EntityController<T extends DataObject> {
     final targets = directDataObjectRelations[T]?.keys ?? const <Type>[];
     if (!targets.any(sharedDataObjectTypes.contains)) return const [];
     // Also those, which do not belong to the entity: they are only deleted, if they are not used anymore.
-    final referenced = await const ScopeResolver().getReferenced(T, [id], where: (_) => true);
+    final referenced = await ScopeResolver().getReferenced(T, [id], where: (_) => true);
     return referenced.where((entity) => sharedDataObjectTypes.contains(entity.type));
   }
 

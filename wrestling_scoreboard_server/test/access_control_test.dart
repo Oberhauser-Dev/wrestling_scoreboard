@@ -505,6 +505,9 @@ void main() {
         expect(await broadcastOf(mockedData.tmb1), contains(opponentName));
         expect(await broadcastOf(member), contains(memberName));
         expect(await broadcastOf(opponent), isNot(contains(opponentName)));
+        // The connection keeps the permissions, but not the relations.
+        await controllerOf<Membership>().updateSingle(opponent.copyWith(club: homeClub));
+        expect(await broadcastOf(opponent), contains(opponentName));
         await webSocket.close();
 
         await permit(organization: organization, privilege: UserPrivilege.read);

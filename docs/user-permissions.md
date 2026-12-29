@@ -20,7 +20,8 @@ and on everything below it. They only extend the global privilege:
   keeps the permissions it had when signing in. The client merely hides actions.
 - **Resolving:** The server walks from an entity up to its scopes, using ids stored in the database. Nested objects sent
   by a client are never trusted. Which relations pass on access is defined per foreign key in
-  `directDataObjectRelations`. By default, a relation passes on no access.
+  `directDataObjectRelations`. By default, a relation passes on no access. The scopes of an entity are only remembered
+  within a single request or broadcast, which all WebSocket connections share.
 - **Unlinked entities:** Bouts, lineups, weight classes and bout configs are created before the entity using them. Any
   scoped writer may create them, but they can only be linked if they are still unlinked or already within the user's scope.
 - **Team matches:** For now, the clubs of both teams can edit the whole match, including the lineup of the opponent.

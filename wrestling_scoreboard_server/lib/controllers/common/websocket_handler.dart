@@ -48,12 +48,14 @@ void _broadcast(
     return futureObfuscatedData!;
   }
 
+  // The connections keep their permissions, but share the current relations, so they are only resolved once.
+  final resolver = ScopeResolver();
   // Use map to perform asynchronously
   await Future.wait(
     webSocketPool.entries.map(
       (poolEntry) => _addDataToWsChannel(
         channel: poolEntry.key,
-        access: poolEntry.value,
+        access: poolEntry.value.withResolver(resolver),
         buildData: buildData,
         buildObfuscatedData: buildObfuscatedData,
         controller: controller,
@@ -92,7 +94,7 @@ void _unicast(
   if (entry != null) {
     _addDataToWsChannel(
       channel: entry.key,
-      access: entry.value,
+      access: entry.value.withResolver(ScopeResolver()),
       buildData: () => builder(false),
       buildObfuscatedData: () => builder(true),
       controller: controller,
