@@ -25,7 +25,6 @@ void main() {
   });
 
   group('ScopeResolver', () {
-    const resolver = ScopeResolver();
     final mockedData = MockedData();
 
     const EntityRef org = (type: Organization, id: 1);
@@ -50,7 +49,7 @@ void main() {
       await db.close();
     });
 
-    Future<Set<EntityRef>> scopesOf(Type type, int id) => resolver.getScopes((type: type, id: id));
+    Future<Set<EntityRef>> scopesOf(Type type, int id) => ScopeResolver().getScopes((type: type, id: id));
 
     test('Organizations include their parents, but not their children', () async {
       expect(await scopesOf(Organization, 2), {subOrg, org});
@@ -172,6 +171,21 @@ void main() {
         Bout,
       )!.createSingle(Bout(organization: mockedData.organization));
       expect(await scopesOf(Bout, unlinkedBoutId), isEmpty);
+    });
+
+    test('Remembers the scopes, until a new resolver is used', () async {
+      final boutId = await ShelfController.getControllerFromDataType(
+        Bout,
+      )!.createSingle(Bout(organization: mockedData.organization));
+      final EntityRef bout = (type: Bout, id: boutId);
+      final resolver = ScopeResolver();
+      expect(await resolver.getScopes(bout), isEmpty);
+
+      await ShelfController.getControllerFromDataType(
+        TeamMatchBout,
+      )!.createSingle(mockedData.tmb1.copyWith(id: null, pos: 99, bout: Bout(id: boutId)));
+      expect(await resolver.getScopes(bout), isEmpty);
+      expect(await ScopeResolver().getScopes(bout), matchScopes);
     });
 
     test('Scoped permission belongs to its scope', () async {

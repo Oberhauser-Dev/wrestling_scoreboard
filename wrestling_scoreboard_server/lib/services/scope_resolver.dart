@@ -17,8 +17,13 @@ Set<EntityRef> getReferencesOfRaw(
 };
 
 /// Finds the scopes an entity belongs to, according to the access flags in [directDataObjectRelations].
+///
+/// The scopes of each entity are remembered, as many entities share them, e.g. the bouts of a match.
+/// So an instance must only be used as long as the relations do not change, e.g. for a single request or broadcast.
 class ScopeResolver {
-  const ScopeResolver();
+  ScopeResolver();
+
+  final _scopes = <EntityRef, Future<Set<EntityRef>>>{};
 
   /// The prepared [_buildScopesSql], as planning its many branches takes longer than running it.
   static late psql.Statement _scopesStmt;
@@ -32,7 +37,9 @@ class ScopeResolver {
   ///
   /// It is empty, if the entity is global (e.g. a user) or not (yet) linked to a scope. A missing scope entity only
   /// contains itself, which matches no permission.
-  Future<Set<EntityRef>> getScopes(EntityRef entity) async {
+  Future<Set<EntityRef>> getScopes(EntityRef entity) => _scopes[entity] ??= _resolveScopes(entity);
+
+  Future<Set<EntityRef>> _resolveScopes(EntityRef entity) async {
     final rows = await _scopesStmt.run({
       'type': psql.TypedValue(psql.Type.text, getTableNameFromType(entity.type)),
       'id': psql.TypedValue(psql.Type.integer, entity.id),

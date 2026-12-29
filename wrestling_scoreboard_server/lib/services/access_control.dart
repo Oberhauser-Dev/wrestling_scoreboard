@@ -21,12 +21,26 @@ enum ReadAccess {
 ///
 /// The permissions are read once per instance and are not updated afterwards.
 /// So changed permissions only apply to new instances, e.g. to a WebSocket connection after signing in again.
+/// The scopes of entities are remembered per instance, too, so it is meant for a single request.
+/// A WebSocket connection uses a new resolver for each broadcast instead, see [withResolver].
 class AccessControl {
-  static const _resolver = ScopeResolver();
-
   final User? user;
 
-  AccessControl(this.user);
+  /// All permissions of the user as raw data, including the global one.
+  /// Parsing them would load the user and the scope of each permission, which are not needed.
+  // TODO: Replace by typed raw models, see https://github.com/Oberhauser-Dev/wrestling_scoreboard/issues/323
+  final Future<List<Map<String, dynamic>>> _permissions;
+
+  final ScopeResolver _resolver;
+
+  // A failure is only reported, where the permissions are used.
+  AccessControl(this.user) : _permissions = _readPermissions(user)..ignore(), _resolver = ScopeResolver();
+
+  AccessControl._(this.user, this._permissions, this._resolver);
+
+  /// The same permissions, but resolving the scopes by the [resolver], e.g. the one shared by all receivers of a
+  /// broadcast. So the relations are up to date, even if the permissions are kept.
+  AccessControl withResolver(ScopeResolver resolver) => AccessControl._(user, _permissions, resolver);
 
   /// The privilege on all entities. It is [UserPrivilege.none], if the user is not signed in or has no global permission.
   late final Future<UserPrivilege> globalPrivilege = () async {
@@ -211,7 +225,7 @@ class AccessControl {
       _everyAsync(entities, (entity) => _hasAccess(entity, scopes));
 
   /// Whether the [entity] belongs to one of the [scopes].
-  static Future<bool> _isInScope(EntityRef entity, Set<EntityRef> scopes) async =>
+  Future<bool> _isInScope(EntityRef entity, Set<EntityRef> scopes) async =>
       (await _resolver.getScopes(entity)).any(scopes.contains);
 
   /// Linking an entity grants access to it. So it must not belong to somebody else.
@@ -258,8 +272,8 @@ class AccessControl {
       if (_getPrivilegeOf(permission) >= privilege) ..._getScopesOf(permission),
   };
 
-  /// All permissions of the user as raw data, including the global one.
-  late final Future<List<Map<String, dynamic>>> _permissions = () async {
+  /// Reads the permissions right away, as almost every request needs them.
+  static Future<List<Map<String, dynamic>>> _readPermissions(User? user) async {
     final userId = user?.id;
     if (userId == null) return const <Map<String, dynamic>>[];
     return await UserPermissionController().getManyRaw(
@@ -267,7 +281,7 @@ class AccessControl {
       substitutionValues: {'userId': userId},
       obfuscate: false,
     );
-  }();
+  }
 
   static bool _isGlobal(Map<String, dynamic> permission) => permission['is_global'] == true;
 
