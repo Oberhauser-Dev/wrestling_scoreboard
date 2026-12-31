@@ -23,6 +23,7 @@ class MatchList<T extends DataObject?> extends StatelessWidget {
         final firstFutureMatchIndex = matches.indexWhere((match) => match.date.compareTo(today) >= 0);
         return SearchableGroupedList(
           trailing: RestrictedAddButton(
+            entity: filterObject,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(

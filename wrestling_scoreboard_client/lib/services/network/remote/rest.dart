@@ -363,6 +363,14 @@ class RestDataManager extends DataManager {
   }
 
   @override
+  Future<UserPrivilege> getPrivilege({required String tableName, required int id}) async {
+    final uri = Uri.parse('$_apiUrl/$tableName/$id/privilege');
+    final response = await http.get(uri, headers: _headers);
+    await _handleResponse(response, errorMessage: 'Failed to READ the privilege on $tableName ($id)');
+    return UserPrivilege.values.byName(jsonDecode(response.body));
+  }
+
+  @override
   Future<String> updateUser(User user) async {
     final body = jsonEncode(user);
     final uri = Uri.parse('$_apiUrl/auth/user');

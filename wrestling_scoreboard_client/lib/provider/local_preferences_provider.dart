@@ -395,7 +395,7 @@ class BackupEnabledNotifier extends _$BackupEnabledNotifier {
   @override
   Raw<Future<bool>> build() async {
     // Enable by default
-    if (await ref.watch(effectivePrivilegeProvider.future) < UserPrivilege.admin) return false;
+    if (await ref.watch(effectivePrivilegeProvider().future) < UserPrivilege.admin) return false;
     return await Preferences.getBool(Preferences.keyBackupEnabled) ?? !kIsWeb;
   }
 

@@ -23,6 +23,7 @@ class CompetitionBoutList<T extends DataObject?> extends StatelessWidget {
       // Adding a bout should not be an option for memberships
       trailing: filterObject is Competition
           ? RestrictedAddButton(
+              entity: filterObject,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
