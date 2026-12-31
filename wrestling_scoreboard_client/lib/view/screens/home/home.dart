@@ -524,13 +524,21 @@ class _EntityGrid extends ConsumerWidget {
                       Expanded(
                         child: ManyConsumer<Club, Team>(
                           filterObject: data.home.team,
-                          builder: (context, clubs) => _CardBackgroundImage(imageUri: clubs.firstOrNull?.imageUri),
+                          builder: (context, clubs) => NullableSingleConsumer<Club>(
+                            id: clubs.firstOrNull?.id,
+                            initialData: clubs.firstOrNull,
+                            builder: (context, club) => _CardBackgroundImage(imageUri: club?.imageUri),
+                          ),
                         ),
                       ),
                       Expanded(
                         child: ManyConsumer<Club, Team>(
                           filterObject: data.guest.team,
-                          builder: (context, clubs) => _CardBackgroundImage(imageUri: clubs.firstOrNull?.imageUri),
+                          builder: (context, clubs) => NullableSingleConsumer<Club>(
+                            id: clubs.firstOrNull?.id,
+                            initialData: clubs.firstOrNull,
+                            builder: (context, club) => _CardBackgroundImage(imageUri: club?.imageUri),
+                          ),
                         ),
                       ),
                     ],

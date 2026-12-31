@@ -6,7 +6,6 @@ import 'package:wrestling_scoreboard_client/localization/weight_class.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/services/network/local/local_providers.dart';
-import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/display/bout/scratch_bout_display.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/scratch_bout_edit.dart';
 import 'package:wrestling_scoreboard_client/view/screens/home/home.dart';
@@ -26,11 +25,8 @@ class ScratchBoutOverview extends ConsumerWidget with BoutOverview<ScratchBout>,
 
   static void navigateTo(BuildContext context, WidgetRef ref, {BoutConfig? boutConfig}) async {
     if (boutConfig != null) {
-      List<BoutResultRule>? boutResultRules;
       if (boutConfig.id != null) {
-        boutResultRules = await ref.readAsync(
-          manyDataStreamProvider<BoutResultRule, BoutConfig>(ManyProviderData(filterObject: boutConfig)).future,
-        );
+        final boutResultRules = await ref.readManyAsync<BoutResultRule, BoutConfig>(filterObject: boutConfig);
         // Can override id with local static id, once the result rules have been fetched.
         boutConfig = boutConfig.copyWithId(0);
         // Cannot use LocaDataManager as it depends on dataManagerProvider internally, which would require a ProviderScope.
@@ -39,7 +35,7 @@ class ScratchBoutOverview extends ConsumerWidget with BoutOverview<ScratchBout>,
         await ref.read(localDataProvider<BoutConfig>().notifier).setState([boutConfig]);
         ref.invalidate(localDataProvider<BoutConfig>());
         // We just assume we can override every bout config & bout result rule without checking the dependency on existing bout configs.
-        if (boutResultRules != null && boutResultRules.isNotEmpty) {
+        if (boutResultRules.isNotEmpty) {
           await ref
               .read(localDataProvider<BoutResultRule>().notifier)
               .setState(boutResultRules.map((e) => e.copyWith(/*id: null,*/ boutConfig: boutConfig!)).toList());

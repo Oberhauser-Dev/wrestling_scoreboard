@@ -264,39 +264,29 @@ class CompetitionOverview extends ConsumerWidget with BoutConfigOverviewTab {
                         cbouts.map((bout) async => MapEntry(bout, await _getActions(ref, bout: bout.bout))),
                       ),
                     );
-                    final weightCategories = await ref.readAsync(
-                      manyDataStreamProvider(
-                        ManyProviderData<CompetitionWeightCategory, Competition>(filterObject: competition),
-                      ).future,
+                    final weightCategories = await ref.readManyAsync<CompetitionWeightCategory, Competition>(
+                      filterObject: competition,
                     );
                     final weightCategoriesMap = Map.fromEntries(
                       await Future.wait(
                         weightCategories.map(
                           (wc) async => MapEntry(
                             wc,
-                            await ref.readAsync(
-                              manyDataStreamProvider(
-                                ManyProviderData<CompetitionParticipation, CompetitionWeightCategory>(filterObject: wc),
-                              ).future,
+                            await ref.readManyAsync<CompetitionParticipation, CompetitionWeightCategory>(
+                              filterObject: wc,
                             ),
                           ),
                         ),
                       ),
                     );
-                    final lineups = await ref.readAsync(
-                      manyDataStreamProvider(
-                        ManyProviderData<CompetitionLineup, Competition>(filterObject: competition),
-                      ).future,
-                    );
+                    final lineups = await ref.readManyAsync<CompetitionLineup, Competition>(filterObject: competition);
                     final lineupsMap = Map.fromEntries(
                       await Future.wait(
                         lineups.map(
                           (lineup) async => MapEntry(
                             lineup,
-                            await ref.readAsync(
-                              manyDataStreamProvider(
-                                ManyProviderData<CompetitionLineupMembership, CompetitionLineup>(filterObject: lineup),
-                              ).future,
+                            await ref.readManyAsync<CompetitionLineupMembership, CompetitionLineup>(
+                              filterObject: lineup,
                             ),
                           ),
                         ),
@@ -321,20 +311,13 @@ class CompetitionOverview extends ConsumerWidget with BoutConfigOverviewTab {
                       if (!continueExport) return;
                     }
 
-                    final competitionSystemAffiliations = await ref.readAsync(
-                      manyDataStreamProvider(
-                        ManyProviderData<CompetitionSystemAffiliation, Competition>(filterObject: competition),
-                      ).future,
-                    );
+                    final competitionSystemAffiliations = await ref
+                        .readManyAsync<CompetitionSystemAffiliation, Competition>(filterObject: competition);
 
                     final competitionSystems = await Future.wait(
                       competitionSystemAffiliations.map((affiliation) async {
-                        final phases = await ref.readAsync(
-                          manyDataStreamProvider(
-                            ManyProviderData<CompetitionSystemPhase, CompetitionSystemAffiliation>(
-                              filterObject: affiliation,
-                            ),
-                          ).future,
+                        final phases = await ref.readManyAsync<CompetitionSystemPhase, CompetitionSystemAffiliation>(
+                          filterObject: affiliation,
                         );
                         return MapEntry(affiliation, phases);
                       }),
@@ -343,17 +326,13 @@ class CompetitionOverview extends ConsumerWidget with BoutConfigOverviewTab {
                     final reportStr = reporter.exportCompetitionReport(
                       competition: competition,
                       boutMap: boutMap,
-                      boutResultRules: await ref.readAsync(
-                        manyDataStreamProvider(
-                          ManyProviderData<BoutResultRule, BoutConfig>(filterObject: competition.boutConfig),
-                        ).future,
+                      boutResultRules: await ref.readManyAsync<BoutResultRule, BoutConfig>(
+                        filterObject: competition.boutConfig,
                       ),
                       competitionLineups: lineups,
                       competitionSystems: Map.fromEntries(competitionSystems),
-                      competitionAgeCategories: await ref.readAsync(
-                        manyDataStreamProvider(
-                          ManyProviderData<CompetitionAgeCategory, Competition>(filterObject: competition),
-                        ).future,
+                      competitionAgeCategories: await ref.readManyAsync<CompetitionAgeCategory, Competition>(
+                        filterObject: competition,
                       ),
                       competitionWeightCategoryMap: weightCategoriesMap,
                     );
@@ -378,11 +357,7 @@ class CompetitionOverview extends ConsumerWidget with BoutConfigOverviewTab {
   }
 
   static Future<Map<Person, PersonRole>> _getOfficials(WidgetRef ref, {required Competition competition}) async {
-    final officials = await ref.readAsync(
-      manyDataStreamProvider<CompetitionPerson, Competition>(
-        ManyProviderData<CompetitionPerson, Competition>(filterObject: competition),
-      ).future,
-    );
+    final officials = await ref.readManyAsync<CompetitionPerson, Competition>(filterObject: competition);
 
     return Map.fromEntries(officials.map((tmp) => MapEntry(tmp.person, tmp.role)));
   }

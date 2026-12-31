@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:async/async.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
 import 'package:flutter_riverpod/misc.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
@@ -157,6 +158,25 @@ Stream<List<T>> manyDataStream<T extends DataObject, S extends DataObject?>(
       oldAliveItems?.forEach((element) => element.close());
       yield many;
     }
+  }
+}
+
+extension ManyDataWidgetRefExtension on WidgetRef {
+  /// Reads the current items of the list, which belongs to the [filterObject].
+  ///
+  /// The server only sends the list, if its items are added, removed or reordered. If an item changes, only the item
+  /// itself is sent. So the list of [manyDataStream] may contain outdated items, which are therefore read separately.
+  Future<List<T>> readManyAsync<T extends DataObject, S extends DataObject?>({S? filterObject}) async {
+    final many = await readAsync(
+      manyDataStreamProvider<T, S>(ManyProviderData<T, S>(filterObject: filterObject)).future,
+    );
+    return await Future.wait(
+      many.map(
+        // The initial data is only used, if the provider of the item doesn't exist yet.
+        (single) =>
+            readAsync(singleDataStreamProvider<T>(SingleProviderData<T>(id: single.id!, initialData: single)).future),
+      ),
+    );
   }
 }
 

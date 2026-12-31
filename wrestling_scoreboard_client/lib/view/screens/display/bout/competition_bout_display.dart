@@ -74,45 +74,52 @@ class CompetitionBoutDisplay extends ConsumerWidget {
                               weightCategory: competitionBout.weightCategory,
                             );
 
-                        // Participants are only paired within their pool before the (semi-)finals.
-                        final poolGroup = switch (competitionBout.roundType) {
-                          RoundType.elimination ||
-                          RoundType.repechage => (homeParticipation ?? guestParticipation)?.poolGroups.elementAtOrNull(
-                            competitionBout.phasePos,
-                          ),
-                          RoundType.semiFinals || RoundType.finals => null,
-                        };
+                        // Watch the single participations, to also get updates of the participants.
+                        return NullableSingleConsumer<CompetitionParticipation>(
+                          id: homeParticipation?.id,
+                          builder: (context, home) => NullableSingleConsumer<CompetitionParticipation>(
+                            id: guestParticipation?.id,
+                            builder: (context, guest) {
+                              // Participants are only paired within their pool before the (semi-)finals.
+                              final poolGroup = switch (competitionBout.roundType) {
+                                RoundType.elimination || RoundType.repechage =>
+                                  (home ?? guest)?.poolGroups.elementAtOrNull(competitionBout.phasePos),
+                                RoundType.semiFinals || RoundType.finals => null,
+                              };
 
-                        return BoutScreen(
-                          wrestlingEvent: competition,
-                          // TODO: Need to be able to define official per bout
-                          officials: {},
-                          boutConfig: competition.boutConfig,
-                          boutRules: boutResultRules,
-                          bouts: matCompetitionBouts.map((e) => e.bout).toList(),
-                          boutIndex: matCompetitionBoutIndex,
-                          bout: bout,
-                          pool: poolGroup?.toLetter(),
-                          round: competitionBout.displayRound,
-                          rank: competitionBout.displayRanks,
-                          mat: competitionBout.displayMat,
-                          actions: [
-                            DefaultResponsiveScaffoldActionItem(
-                              label: localizations.info,
-                              icon: const Icon(Icons.info),
-                              onTap: () => CompetitionBoutOverview.navigateTo(context, competitionBout),
-                            ),
-                          ],
-                          navigateToBoutByIndex: (context, index) {
-                            context.pushReplacement(CompetitionBoutDisplay.fullRoute(matCompetitionBouts[index]));
-                          },
-                          // TODO
-                          headerItems: [],
-                          weightClass: competitionBout.weightCategory?.weightClass,
-                          ageCategory: competitionBout.weightCategory?.competitionAgeCategory.ageCategory,
-                          roundDescription: competitionBout.roundDescription(context),
-                          weightR: homeParticipation?.weight,
-                          weightB: guestParticipation?.weight,
+                              return BoutScreen(
+                                wrestlingEvent: competition,
+                                // TODO: Need to be able to define official per bout
+                                getOfficials: () async => {},
+                                boutConfig: competition.boutConfig,
+                                boutRules: boutResultRules,
+                                bouts: matCompetitionBouts.map((e) => e.bout).toList(),
+                                boutIndex: matCompetitionBoutIndex,
+                                bout: bout,
+                                pool: poolGroup?.toLetter(),
+                                round: competitionBout.displayRound,
+                                rank: competitionBout.displayRanks,
+                                mat: competitionBout.displayMat,
+                                actions: [
+                                  DefaultResponsiveScaffoldActionItem(
+                                    label: localizations.info,
+                                    icon: const Icon(Icons.info),
+                                    onTap: () => CompetitionBoutOverview.navigateTo(context, competitionBout),
+                                  ),
+                                ],
+                                navigateToBoutByIndex: (context, index) {
+                                  context.pushReplacement(CompetitionBoutDisplay.fullRoute(matCompetitionBouts[index]));
+                                },
+                                // TODO
+                                headerItems: [],
+                                weightClass: competitionBout.weightCategory?.weightClass,
+                                ageCategory: competitionBout.weightCategory?.competitionAgeCategory.ageCategory,
+                                roundDescription: competitionBout.roundDescription(context),
+                                weightR: home?.weight,
+                                weightB: guest?.weight,
+                              );
+                            },
+                          ),
                         );
                       },
                     );

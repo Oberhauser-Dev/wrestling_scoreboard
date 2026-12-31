@@ -4,7 +4,6 @@ import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/services/network/data_manager.dart';
-import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/components/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/edit.dart';
@@ -44,10 +43,8 @@ class CompetitionLineupEditState extends ConsumerState<CompetitionLineupEdit> {
   Future<List<CompetitionLineupMembership>> _loadLineupMemberships() async {
     final competitionLineup = widget.competitionLineup;
     if (competitionLineup?.id != null) {
-      _lineupMemberships = await ref.readAsync(
-        manyDataStreamProvider<CompetitionLineupMembership, CompetitionLineup>(
-          ManyProviderData<CompetitionLineupMembership, CompetitionLineup>(filterObject: competitionLineup),
-        ).future,
+      _lineupMemberships = await ref.readManyAsync<CompetitionLineupMembership, CompetitionLineup>(
+        filterObject: competitionLineup!,
       );
     }
     // Only one leader and coach can be edited, even if there are multiple in the background.
@@ -58,9 +55,7 @@ class CompetitionLineupEditState extends ConsumerState<CompetitionLineupEdit> {
 
   Future<Iterable<Membership>> _getMemberships() async {
     if (_availableMemberships == null && _club != null) {
-      _availableMemberships = await ref.readAsync(
-        manyDataStreamProvider<Membership, Club>(ManyProviderData<Membership, Club>(filterObject: _club)).future,
-      );
+      _availableMemberships = await ref.readManyAsync<Membership, Club>(filterObject: _club);
     }
     return _availableMemberships ?? [];
   }

@@ -4,7 +4,6 @@ import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/localization/weight_class.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
-import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/bout_edit.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/form.dart';
@@ -39,15 +38,11 @@ class TeamMatchBoutEditState extends BoutEditState<TeamMatchBoutEdit> {
   }
 
   Future<Iterable<Membership>> _getMemberships(TeamLineup lineup) async {
-    final clubs = await ref.readAsync(
-      manyDataStreamProvider<Club, Team>(ManyProviderData<Club, Team>(filterObject: lineup.team)).future,
-    );
+    final clubs = await ref.readManyAsync<Club, Team>(filterObject: lineup.team);
 
     final clubMemberships = await Future.wait(
       clubs.map((club) async {
-        return await ref.readAsync(
-          manyDataStreamProvider<Membership, Club>(ManyProviderData<Membership, Club>(filterObject: club)).future,
-        );
+        return await ref.readManyAsync<Membership, Club>(filterObject: club);
       }),
     );
 

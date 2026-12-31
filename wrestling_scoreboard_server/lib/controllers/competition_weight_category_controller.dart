@@ -315,6 +315,9 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
         createdCompetitionBouts.addAll(poolCompetitionBouts);
       }
 
+      // Participants may have been eliminated.
+      CompetitionParticipationController().broadcastByWeightCategory(weightCategory.id);
+
       if (createdCompetitionBouts.isNotEmpty) {
         await CompetitionWeightCategoryController.createAndBroadcastBouts(createdCompetitionBouts);
 
@@ -441,7 +444,7 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
               // Index 0 means, participant never lost.
               nonEliminatedPoolParticipants.add(participation);
             } else {
-              await CompetitionParticipationController().updateSingle(
+              await CompetitionParticipationController().updateAndBroadcastSingle(
                 participation.copyWith(contestantStatus: ContestantStatus.eliminated),
               );
             }
@@ -477,7 +480,7 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
             looserBracket.add(nonEliminatedPoolParticipants.length);
             nonEliminatedPoolParticipants.add(participation);
           } else {
-            await CompetitionParticipationController().updateSingle(
+            await CompetitionParticipationController().updateAndBroadcastSingle(
               participation.copyWith(contestantStatus: ContestantStatus.eliminated),
             );
           }
@@ -551,7 +554,7 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
 
         // Set status of newly eliminated participants
         for (final participation in eliminatedPoolParticipants) {
-          await CompetitionParticipationController().updateSingle(
+          await CompetitionParticipationController().updateAndBroadcastSingle(
             participation.copyWith(contestantStatus: ContestantStatus.eliminated),
           );
         }
@@ -855,8 +858,9 @@ class CompetitionWeightCategoryController extends ShelfController<CompetitionWei
     await updateSingle(competitionWeightCategory);
 
     for (final participation in updatedParticipations) {
-      await CompetitionParticipationController().updateSingle(participation);
+      await CompetitionParticipationController().updateAndBroadcastSingle(participation);
     }
+    CompetitionParticipationController().broadcastByWeightCategory(competitionWeightCategory.id);
 
     await createAndBroadcastBouts(createdBouts);
   }

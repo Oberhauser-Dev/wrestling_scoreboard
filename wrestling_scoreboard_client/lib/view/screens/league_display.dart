@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/utils/provider.dart';
+import 'package:wrestling_scoreboard_client/view/screens/display/common.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/team_match/league_overview.dart';
 import 'package:wrestling_scoreboard_client/view/screens/overview/team_overview.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/consumer.dart';
-import 'package:wrestling_scoreboard_client/view/widgets/image.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/loading_builder.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/responsive_container.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/scaffold.dart';
@@ -255,13 +255,10 @@ class LeagueDisplay extends ConsumerWidget {
                                                   children:
                                                       [
                                                             Center(child: ScaledText('${index + 1}.', minFontSize: 10)),
-                                                            ManyConsumer<Club, Team>(
-                                                              filterObject: team,
-                                                              builder: (context, data) => OverlappingCircularImage(
-                                                                imageUris: data.map((e) => e.imageUri).toList(),
-                                                                size: width / 50,
-                                                                borderWidth: 0.5,
-                                                              ),
+                                                            TeamClubImages(
+                                                              team: team,
+                                                              size: width / 50,
+                                                              borderWidth: 0.5,
                                                             ),
                                                             ScaledText(
                                                               team.name,
@@ -372,9 +369,18 @@ class LeagueDisplay extends ConsumerWidget {
     );
   }
 
-  Future<List<TeamMatchBout>> _getTeamMatchBouts(WidgetRef ref, TeamMatch event) async => await ref.readAsync(
-    manyDataStreamProvider(ManyProviderData<TeamMatchBout, TeamMatch>(filterObject: event)).future,
-  );
+  Future<List<TeamMatchBout>> _getTeamMatchBouts(WidgetRef ref, TeamMatch event) async {
+    final teamMatchBouts = await ref.readManyAsync<TeamMatchBout, TeamMatch>(filterObject: event);
+    return await Future.wait(
+      teamMatchBouts.map(
+        (tmb) async => tmb.copyWith(
+          bout: await ref.readAsync(
+            singleDataStreamProvider<Bout>(SingleProviderData<Bout>(id: tmb.bout.id!, initialData: tmb.bout)).future,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class PointsDiffChip extends StatelessWidget {

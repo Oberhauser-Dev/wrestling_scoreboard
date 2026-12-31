@@ -184,23 +184,27 @@ class TeamMatchOverview extends ConsumerWidget {
                             builder: (context, lineup) {
                               return ManyConsumer<Club, Team>(
                                 filterObject: lineup.team,
-                                builder: (context, clubs) {
-                                  return ContentItem(
-                                    title: lineup.team.name,
-                                    // Do not wrap the loading animation in the icon, which leads to stuttering.
-                                    icon: clubs.firstOrNull?.imageUri == null
-                                        ? Icon(Icons.view_list)
-                                        : CircularImage(imageUri: clubs.first.imageUri!),
-                                    onTap: canEdit
-                                        ? () async => handleSelectedLineup(context, ref, lineup, match, navigator)
-                                        : null,
-                                    trailing: IconButton(
-                                      tooltip: localizations.print,
-                                      icon: const Icon(Icons.print),
-                                      onPressed: () => shareTeamMatchWeightList(context, ref, match, lineup),
-                                    ),
-                                  );
-                                },
+                                builder: (context, clubs) => NullableSingleConsumer<Club>(
+                                  id: clubs.firstOrNull?.id,
+                                  initialData: clubs.firstOrNull,
+                                  builder: (context, club) {
+                                    return ContentItem(
+                                      title: lineup.team.name,
+                                      // Do not wrap the loading animation in the icon, which leads to stuttering.
+                                      icon: club?.imageUri == null
+                                          ? Icon(Icons.view_list)
+                                          : CircularImage(imageUri: club!.imageUri!),
+                                      onTap: canEdit
+                                          ? () async => handleSelectedLineup(context, ref, lineup, match, navigator)
+                                          : null,
+                                      trailing: IconButton(
+                                        tooltip: localizations.print,
+                                        icon: const Icon(Icons.print),
+                                        onPressed: () => shareTeamMatchWeightList(context, ref, match, lineup),
+                                      ),
+                                    );
+                                  },
+                                ),
                               );
                             },
                           );
@@ -352,11 +356,7 @@ class TeamMatchOverview extends ConsumerWidget {
   }
 
   static Future<List<TeamMatchBout>> _getBouts(WidgetRef ref, {required TeamMatch match}) async {
-    final teamMatchBouts = await ref.readAsync(
-      manyDataStreamProvider<TeamMatchBout, TeamMatch>(
-        ManyProviderData<TeamMatchBout, TeamMatch>(filterObject: match),
-      ).future,
-    );
+    final teamMatchBouts = await ref.readManyAsync<TeamMatchBout, TeamMatch>(filterObject: match);
 
     return await Future.wait(
       teamMatchBouts.map((tmb) async {
@@ -406,56 +406,26 @@ class TeamMatchOverview extends ConsumerWidget {
     manyDataStreamProvider<BoutAction, Bout>(ManyProviderData<BoutAction, Bout>(filterObject: bout)).future,
   );
 
-  static Future<List<TeamLineupMembership>> _getLineupMemberships(WidgetRef ref, {required TeamLineup lineup}) async {
-    return await ref.readAsync(
-      manyDataStreamProvider<TeamLineupMembership, TeamLineup>(
-        ManyProviderData<TeamLineupMembership, TeamLineup>(filterObject: lineup),
-      ).future,
-    );
-  }
+  static Future<List<TeamLineupMembership>> _getLineupMemberships(WidgetRef ref, {required TeamLineup lineup}) =>
+      ref.readManyAsync<TeamLineupMembership, TeamLineup>(filterObject: lineup);
 
-  /// Get the participations of the [lineup].
-  /// The list is not updated, if only a participation changes, so each one is read from its own provider.
-  /// The initial data is only used, if the provider of the participation doesn't exist yet.
-  static Future<List<TeamLineupParticipation>> _getParticipations(WidgetRef ref, {required TeamLineup lineup}) async {
-    final participations = await ref.readAsync(
-      manyDataStreamProvider<TeamLineupParticipation, TeamLineup>(
-        ManyProviderData<TeamLineupParticipation, TeamLineup>(filterObject: lineup),
-      ).future,
-    );
-    return await Future.wait(
-      participations.map(
-        (p) => ref.readAsync(
-          singleDataStreamProvider<TeamLineupParticipation>(
-            SingleProviderData<TeamLineupParticipation>(id: p.id!, initialData: p),
-          ).future,
-        ),
-      ),
-    );
-  }
+  static Future<List<TeamLineupParticipation>> _getParticipations(WidgetRef ref, {required TeamLineup lineup}) =>
+      ref.readManyAsync<TeamLineupParticipation, TeamLineup>(filterObject: lineup);
 
   static Future<Map<Person, PersonRole>> _getOfficials(WidgetRef ref, {required TeamMatch match}) async {
-    final officials = await ref.readAsync(
-      manyDataStreamProvider<TeamMatchPerson, TeamMatch>(
-        ManyProviderData<TeamMatchPerson, TeamMatch>(filterObject: match),
-      ).future,
-    );
+    final officials = await ref.readManyAsync<TeamMatchPerson, TeamMatch>(filterObject: match);
 
     return Map.fromEntries(officials.map((tmp) => MapEntry(tmp.person, tmp.role)));
   }
 
   static Future<List<WeightClass>> _getWeightClasses(WidgetRef ref, TeamMatch match) async {
-    final leagueWeightClasses = (await ref.readAsync(
-      manyDataStreamProvider<LeagueWeightClass, League>(
-        ManyProviderData<LeagueWeightClass, League>(filterObject: match.league),
-      ).future,
+    final leagueWeightClasses = (await ref.readManyAsync<LeagueWeightClass, League>(
+      filterObject: match.league,
     )).where((element) => element.seasonPartition == match.seasonPartition).toList();
     var weightClasses = leagueWeightClasses.map((e) => e.weightClass).toList();
     if (weightClasses.isEmpty) {
-      final divisionWeightClasses = (await ref.readAsync(
-        manyDataStreamProvider<DivisionWeightClass, Division>(
-          ManyProviderData<DivisionWeightClass, Division>(filterObject: match.league!.division),
-        ).future,
+      final divisionWeightClasses = (await ref.readManyAsync<DivisionWeightClass, Division>(
+        filterObject: match.league!.division,
       )).where((element) => element.seasonPartition == match.seasonPartition).toList();
       weightClasses = divisionWeightClasses.map((e) => e.weightClass).toList();
     }
@@ -541,11 +511,7 @@ class TeamMatchOverview extends ConsumerWidget {
     final teamMatchBouts = await _getBouts(ref, match: match);
     final boutRules = match.league == null
         ? TeamMatch.defaultBoutResultRules
-        : await ref.readAsync(
-            manyDataStreamProvider<BoutResultRule, BoutConfig>(
-              ManyProviderData<BoutResultRule, BoutConfig>(filterObject: match.league!.division.boutConfig),
-            ).future,
-          );
+        : await ref.readManyAsync<BoutResultRule, BoutConfig>(filterObject: match.league!.division.boutConfig);
     final officials = await _getOfficials(ref, match: match);
     final teamMatchBoutActions = await _getBoutActionsOrPlaceholders(ref, match: match, teamMatchBouts: teamMatchBouts);
 
@@ -606,11 +572,7 @@ class TeamMatchOverview extends ConsumerWidget {
     List<TeamLineupParticipation>? proposedParticipations;
     if (participations.isEmpty) {
       // Load lineup from previous fight as proposal
-      var matches = await ref.readAsync(
-        manyDataStreamProvider<TeamMatch, League>(
-          ManyProviderData<TeamMatch, League>(filterObject: match.league),
-        ).future,
-      );
+      var matches = await ref.readManyAsync<TeamMatch, League>(filterObject: match.league);
       matches = matches
           .where((match) => match.date.isBefore(DateTime.now().subtract(const Duration(hours: 24))))
           .toList();

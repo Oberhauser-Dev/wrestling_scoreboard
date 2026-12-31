@@ -37,7 +37,9 @@ import 'package:wrestling_scoreboard_common/common.dart';
 /// Everything is live updated, except the timers are running locally, to reduce traffic and raise accuracy.
 class BoutScreen extends ConsumerStatefulWidget {
   final WrestlingEvent wrestlingEvent;
-  final Map<Person, PersonRole> officials;
+
+  /// Only needed for printing, so they are not loaded before.
+  final Future<Map<Person, PersonRole>> Function() getOfficials;
   final List<Bout> bouts;
   final Bout bout;
   final double? weightR;
@@ -69,7 +71,7 @@ class BoutScreen extends ConsumerStatefulWidget {
     required this.boutConfig,
     required this.boutRules,
     required this.wrestlingEvent,
-    required this.officials,
+    required this.getOfficials,
     this.weightClass,
     this.roundDescription,
     this.ageCategory,
@@ -707,13 +709,14 @@ class BoutState extends ConsumerState<BoutScreen> {
         final actions = await ref.readAsync(
           manyDataStreamProvider(ManyProviderData<BoutAction, Bout>(filterObject: bout)).future,
         );
+        final officials = await widget.getOfficials();
         if (context.mounted) {
           final bytes = await ScoreSheet(
             bout: bout,
             buildContext: context,
             boutActions: actions,
             wrestlingEvent: widget.wrestlingEvent,
-            officials: widget.officials,
+            officials: officials,
             boutConfig: boutConfig,
             boutRules: boutRules,
             weightClass: weightClass,

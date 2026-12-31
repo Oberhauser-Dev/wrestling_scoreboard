@@ -49,6 +49,39 @@ class ClassificationPointsDisplay extends ConsumerWidget {
   }
 }
 
+/// The overlapping images of all clubs of the [team].
+class TeamClubImages extends StatelessWidget {
+  final Team team;
+  final double size;
+  final double borderWidth;
+
+  const TeamClubImages({required this.team, required this.size, required this.borderWidth, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ManyConsumer<Club, Team>(
+      filterObject: team,
+      builder: (context, clubs) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: clubs
+            .map(
+              (club) => SingleConsumer<Club>(
+                id: club.id,
+                initialData: club,
+                builder: (context, club) => club.imageUri == null
+                    ? const SizedBox.shrink()
+                    : Align(
+                        widthFactor: 0.7,
+                        child: CircularImage(size: size, imageUri: club.imageUri!, borderWidth: borderWidth),
+                      ),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+}
+
 class CommonElements {
   static List<Widget> getTeamHeader(Team home, Team guest, List<Bout> bouts, BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -61,14 +94,7 @@ class CommonElements {
         padding: edgeInsets,
         child: Row(
           children: [
-            ManyConsumer<Club, Team>(
-              filterObject: home,
-              builder: (context, data) => OverlappingCircularImage(
-                imageUris: data.map((e) => e.imageUri).toList(),
-                size: width / 30,
-                borderWidth: 1,
-              ),
-            ),
+            TeamClubImages(team: home, size: width / 30, borderWidth: 1),
             Expanded(child: Center(child: ScaledText(home.name, fontSize: 28, minFontSize: 16))),
           ],
         ),
@@ -95,14 +121,7 @@ class CommonElements {
         child: Row(
           children: [
             Expanded(child: Center(child: ScaledText(guest.name, fontSize: 28, minFontSize: 16))),
-            ManyConsumer<Club, Team>(
-              filterObject: guest,
-              builder: (context, data) => OverlappingCircularImage(
-                imageUris: data.map((e) => e.imageUri).toList(),
-                size: width / 30,
-                borderWidth: 1,
-              ),
-            ),
+            TeamClubImages(team: guest, size: width / 30, borderWidth: 1),
           ],
         ),
       ),

@@ -27,33 +27,3 @@ class CircularImage extends StatelessWidget {
     );
   }
 }
-
-class OverlappingCircularImage extends StatelessWidget {
-  final List<String?> imageUris;
-  final double size;
-  final double? borderWidth;
-  final Color? borderColor;
-
-  const OverlappingCircularImage({
-    super.key,
-    required this.imageUris,
-    this.size = 24,
-    this.borderWidth,
-    this.borderColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: imageUris.nonNulls
-          .map(
-            (e) => Align(
-              widthFactor: 0.7,
-              child: CircularImage(size: size, imageUri: e, borderWidth: borderWidth, borderColor: borderColor),
-            ),
-          )
-          .toList(),
-    );
-  }
-}

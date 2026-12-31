@@ -4,7 +4,6 @@ import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/localization/season.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
-import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/edit.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/form.dart';
@@ -216,8 +215,8 @@ class TeamMatchEditState extends ConsumerState<TeamMatchEdit> {
 
   Future<List<Team>> _getTeams() async {
     if (_availableTeams == null && _league != null) {
-      _availableTeams = (await ref.readAsync(
-        manyDataStreamProvider(ManyProviderData<LeagueTeamParticipation, League>(filterObject: _league)).future,
+      _availableTeams = (await ref.readManyAsync<LeagueTeamParticipation, League>(
+        filterObject: _league,
       )).map((e) => e.team).toList();
     }
     return _availableTeams ?? [];
