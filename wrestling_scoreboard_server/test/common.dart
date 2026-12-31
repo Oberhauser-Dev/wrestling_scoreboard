@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_common/src/mocked_data.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 
 /// Creates the [single] via POST, or updates it via PUT, if it has an id. The [url] is the one of its table.
@@ -12,7 +13,7 @@ Future<http.Response> postOrPut(String url, DataObject single, {Map<String, Stri
     : http.put(Uri.parse('$url/${single.id}'), headers: headers, body: jsonEncode(single));
 
 /// Data types without mocked data, which the tests skip when iterating over all data types.
-const ignoredDataTypes = [User, SecuredUser, ScratchBout];
+const ignoredDataTypes = [User, SecuredUser, UserPermission, ScratchBout];
 
 Future<Map<String, String>> getAuthHeaders(
   String apiUrl, {
@@ -52,3 +53,8 @@ Future<void> createMockedData(PostgresDb db, MockedData mockedData) async {
   }
   await syncIdSequences(db, types);
 }
+
+/// Creates an account, whose password is the same as the [username].
+Future<User> createUser(String username) async => (await SecuredUserController().createSingleReturn(
+  User(username: username, password: username, createdAt: DateTime(2024)).toSecuredUser(),
+)).toUser();

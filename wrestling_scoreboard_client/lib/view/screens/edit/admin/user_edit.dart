@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
-import 'package:wrestling_scoreboard_client/view/widgets/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/edit.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/form.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/loading_builder.dart';
@@ -24,7 +23,6 @@ class UserEditState extends ConsumerState<UserEdit> {
 
   String? _username;
   String? _email;
-  late UserPrivilege _userPrivilege;
   Person? _person;
   String? _password;
 
@@ -33,7 +31,6 @@ class UserEditState extends ConsumerState<UserEdit> {
     _username = widget.user?.username;
     _email = widget.user?.email;
     _person = widget.user?.person;
-    _userPrivilege = widget.user?.privilege ?? UserPrivilege.none;
     super.initState();
   }
 
@@ -63,17 +60,6 @@ class UserEditState extends ConsumerState<UserEdit> {
       ),
       if (widget.user?.id == null)
         PasswordInput(isMandatory: true, onSaved: (String? value) => _password = value, isNewPassword: true),
-      ListTile(
-        leading: const Icon(Icons.key),
-        title: SimpleDropdown<UserPrivilege>(
-          isNullable: false,
-          label: localizations.privilege,
-          isExpanded: true,
-          options: UserPrivilege.values.map((value) => DropdownMenuEntry(value: value, label: value.name)),
-          selected: _userPrivilege,
-          onSaved: (newValue) => _userPrivilege = newValue!,
-        ),
-      ),
     ];
 
     return Form(
@@ -95,7 +81,6 @@ class UserEditState extends ConsumerState<UserEdit> {
         username: _username!,
         createdAt: widget.user?.createdAt ?? DateTime.now(),
         email: _email,
-        privilege: _userPrivilege,
         person: _person,
         // Disallow changing the password of already existing users (for now).
         // One should delete and recreate an account in such edge cases.

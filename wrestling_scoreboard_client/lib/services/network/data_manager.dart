@@ -216,6 +216,9 @@ abstract class AuthManager {
 
   Future<User?> getUser();
 
+  /// READ: get the scoped permissions of the signed in user.
+  Future<List<UserPermission>> getUserPermissions();
+
   Future<String> updateUser(User user);
 
   Future<void> deleteUser();

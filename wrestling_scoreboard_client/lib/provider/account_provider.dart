@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:wrestling_scoreboard_client/provider/local_preferences_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
+import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 
 part 'account_provider.g.dart';
@@ -49,4 +50,21 @@ class UserNotifier extends _$UserNotifier {
     await dataManager.deleteUser();
     await signOut();
   }
+}
+
+/// The global and scoped permissions of the signed in user.
+/// They are cached, so changes of them may be noticed with a delay.
+@Riverpod(dependencies: [UserNotifier, DataManagerNotifier])
+Future<List<UserPermission>> userPermissions(Ref ref) async {
+  ref.cache();
+  final user = await ref.watch(userProvider);
+  if (user == null) return [];
+  final dataManager = await ref.watch(dataManagerProvider);
+  return await dataManager.getUserPermissions();
+}
+
+/// The privilege of the user on all entities, by its global permission.
+@Riverpod(dependencies: [userPermissions])
+Future<UserPrivilege> effectivePrivilege(Ref ref) async {
+  return (await ref.watch(userPermissionsProvider.future)).globalPrivilege;
 }

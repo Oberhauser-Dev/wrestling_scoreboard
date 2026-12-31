@@ -14,7 +14,6 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
   password: json['password'] as String?,
   person: json['person'] == null ? null : Person.fromJson(json['person'] as Map<String, dynamic>),
   createdAt: DateTime.parse(json['createdAt'] as String),
-  privilege: $enumDecodeNullable(_$UserPrivilegeEnumMap, json['privilege']) ?? UserPrivilege.none,
 );
 
 Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
@@ -25,14 +24,6 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
   'password': instance.password,
   'person': instance.person?.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
-  'privilege': _$UserPrivilegeEnumMap[instance.privilege]!,
-};
-
-const _$UserPrivilegeEnumMap = {
-  UserPrivilege.none: 'none',
-  UserPrivilege.read: 'read',
-  UserPrivilege.write: 'write',
-  UserPrivilege.admin: 'admin',
 };
 
 _SecuredUser _$SecuredUserFromJson(Map<String, dynamic> json) => _SecuredUser(
@@ -48,7 +39,6 @@ _SecuredUser _$SecuredUserFromJson(Map<String, dynamic> json) => _SecuredUser(
   salt: json['salt'] as String?,
   person: json['person'] == null ? null : Person.fromJson(json['person'] as Map<String, dynamic>),
   createdAt: DateTime.parse(json['createdAt'] as String),
-  privilege: $enumDecodeNullable(_$UserPrivilegeEnumMap, json['privilege']) ?? UserPrivilege.none,
 );
 
 Map<String, dynamic> _$SecuredUserToJson(_SecuredUser instance) => <String, dynamic>{
@@ -62,5 +52,4 @@ Map<String, dynamic> _$SecuredUserToJson(_SecuredUser instance) => <String, dyna
   'salt': instance.salt,
   'person': instance.person?.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
-  'privilege': _$UserPrivilegeEnumMap[instance.privilege]!,
 };

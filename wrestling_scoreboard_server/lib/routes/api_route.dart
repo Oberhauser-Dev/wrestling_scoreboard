@@ -79,6 +79,7 @@ class ApiRoute {
 
     final authController = AuthController();
     router.restrictedGet('/auth/user', authController.requestUser);
+    router.restrictedGet('/auth/user/${UserPermission.cTableName}s', authController.requestUserPermissions);
     router.post('/auth/sign_in', authController.signIn);
     router.post('/auth/${UserVerification.cTableName}', authController.signInVerification);
     router.post('/auth/sign_up', authController.signUp);

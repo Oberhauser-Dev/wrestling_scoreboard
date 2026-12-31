@@ -81,7 +81,7 @@ DO UPDATE SET last_import = EXCLUDED.last_import;
 
       // Only admins can call a subjacent import, to prevent overwriting critical entities.
       final includeSubjacent =
-          bool.parse(queryParams['subjacent'] ?? 'false') && access.globalPrivilege >= UserPrivilege.admin;
+          bool.parse(queryParams['subjacent'] ?? 'false') && await access.globalPrivilege >= UserPrivilege.admin;
       final entity = await getSingle(entityId, obfuscate: false);
 
       final organization = getOrganization(entity);
