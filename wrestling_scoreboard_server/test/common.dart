@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:wrestling_scoreboard_common/common.dart';
+import 'package:wrestling_scoreboard_common/src/mocked_data.dart';
+import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 
 /// Creates the [single] via POST, or updates it via PUT, if it has an id. The [url] is the one of its table.
@@ -40,4 +42,13 @@ Future<void> syncIdSequences(PostgresDb db, Iterable<Type> dataTypes) async {
       'COALESCE((SELECT MAX(id) FROM public.$tableName), 0) + 1, false);',
     );
   }
+}
+
+/// Creates the entities of all data types of the [mockedData], referenced ones first, and syncs the id sequences.
+Future<void> createMockedData(PostgresDb db, MockedData mockedData) async {
+  final types = dataTypes.where((t) => !ignoredDataTypes.contains(t)).toList();
+  for (final dataType in types.reversed) {
+    await ShelfController.getControllerFromDataType(dataType)!.createMany(mockedData.getByType(dataType));
+  }
+  await syncIdSequences(db, types);
 }

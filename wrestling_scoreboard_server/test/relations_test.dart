@@ -6,7 +6,6 @@ import 'package:postgres/postgres.dart' as psql;
 import 'package:test/test.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_common/src/mocked_data.dart';
-import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/server.dart' as server;
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 
@@ -24,10 +23,7 @@ void main() {
       db = PostgresDb();
       await db.open();
       await db.reset();
-      final types = dataTypes.where((t) => !ignoredDataTypes.contains(t)).toList();
-      for (final dataType in types.reversed) {
-        await ShelfController.getControllerFromDataType(dataType)!.createMany(mockedData.getByType(dataType));
-      }
+      await createMockedData(db, mockedData);
       instance = await server.init();
       apiUrl = 'http://${instance.address.address}:${instance.port}/api';
       headers = await getAuthHeaders(apiUrl);

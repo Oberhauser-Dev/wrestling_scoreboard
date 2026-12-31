@@ -22,11 +22,7 @@ void main() {
       db = PostgresDb();
       await db.open();
       await db.reset();
-      final types = dataTypes.where((t) => !ignoredDataTypes.contains(t)).toList();
-      for (final dataType in types.reversed) {
-        await ShelfController.getControllerFromDataType(dataType)!.createMany(mockedData.getByType(dataType));
-      }
-      await syncIdSequences(db, types);
+      await createMockedData(db, mockedData);
       instance = await server.init();
       apiUrl = 'http://${instance.address.address}:${instance.port}/api';
       headers = await getAuthHeaders(apiUrl);
