@@ -191,6 +191,163 @@ void main() {
       expect(await requestOwnPermissions({}), isEmpty);
     });
 
+    test('Scoped admins can manage permissions within their scope', () async {
+      final scopedAdmin = await createUser('scoped');
+      final headers = await getAuthHeaders(apiUrl, username: 'scoped', password: 'scoped');
+      final otherClub = mockedData.getClubs().last;
+      expect(otherClub, isNot(club));
+
+      Future<int> getStatus(String path) async =>
+          (await http.get(Uri.parse('$apiUrl/$path'), headers: headers)).statusCode;
+
+      final own = UserPermission(user: scopedAdmin, privilege: UserPrivilege.write, club: club);
+      final ownId = jsonDecode((await post(own, headers: adminHeaders)).body) as int;
+      final ofClub = UserPermission(user: user, privilege: UserPrivilege.admin, club: club);
+      final ofMatch = UserPermission(user: user, privilege: UserPrivilege.write, teamMatch: teamMatch);
+
+      // Having write permission is not sufficient
+      expect((await post(ofClub, headers: headers)).statusCode, 403);
+      expect(
+        (await post(
+          own.copyWith(id: ownId, privilege: UserPrivilege.admin),
+          headers: headers,
+        )).statusCode,
+        403,
+      );
+      expect(await getStatus('club/${club.id}/user_permissions'), 403);
+      expect(await getStatus('users'), 403);
+
+      await post(
+        own.copyWith(id: ownId, privilege: UserPrivilege.admin),
+        headers: adminHeaders,
+      );
+
+      // In the same scope, or below it
+      for (final permission in [ofClub, ofMatch]) {
+        final res = await post(permission, headers: headers);
+        expect(res.statusCode, 200, reason: res.body);
+        final saved = permission.copyWith(id: jsonDecode(res.body) as int);
+        final scope = '${permission.scope!.tableName}/${permission.scope!.id}';
+        expect(await getStatus('$scope/user_permissions'), 200);
+        expect(await getStatus('user_permission/${saved.id}'), 200);
+
+        // Permissions cannot be moved out of the scope
+        final moved = saved.copyWith(club: null, teamMatch: null, organization: organization);
+        expect((await post(moved, headers: headers)).statusCode, 403);
+        expect((await post(saved.copyWith(privilege: UserPrivilege.read), headers: headers)).statusCode, 200);
+        final uri = Uri.parse('$apiUrl/user_permission/${saved.id}');
+        expect((await http.delete(uri, headers: headers)).statusCode, 200);
+      }
+
+      // Outside of the scope
+      for (final permission in [
+        UserPermission(user: scopedAdmin, privilege: UserPrivilege.read, organization: organization),
+        UserPermission(user: scopedAdmin, privilege: UserPrivilege.read, club: otherClub),
+        UserPermission(user: scopedAdmin, privilege: UserPrivilege.read, competition: competition),
+      ]) {
+        expect((await post(permission, headers: headers)).statusCode, 403);
+        final id = jsonDecode((await post(permission.copyWith(user: user), headers: adminHeaders)).body) as int;
+        final saved = permission.copyWith(id: id, user: user);
+        final scope = '${permission.scope!.tableName}/${permission.scope!.id}';
+        expect(await getStatus('$scope/user_permissions'), 403);
+        expect(await getStatus('user_permission/$id'), 403);
+        expect((await post(saved, headers: headers)).statusCode, 403);
+        // Nor can they be taken over into the own scope
+        final moved = saved.copyWith(organization: null, competition: null, club: club);
+        expect((await post(moved, headers: headers)).statusCode, 403);
+        final uri = Uri.parse('$apiUrl/user_permission/$id');
+        expect((await http.delete(uri, headers: headers)).statusCode, 403);
+      }
+      for (final path in ['user_permissions', 'user/${user.id}/user_permissions']) {
+        expect(await getStatus(path), 403, reason: path);
+      }
+    });
+
+    test('Scoped admins can read users without credentials', () async {
+      final person = mockedData.getPersons().first;
+      final membership = mockedData.getMemberships().firstWhere((m) => m.person == person);
+      await SecuredUserController().createSingle(
+        User(
+          username: 'private',
+          password: 'private',
+          email: 'private@example.com',
+          person: person,
+          createdAt: DateTime(2024),
+        ).toSecuredUser(),
+      );
+      final scopedAdmin = await createUser('scoped');
+      final headers = await getAuthHeaders(apiUrl, username: 'scoped', password: 'scoped');
+      await post(
+        UserPermission(user: scopedAdmin, privilege: UserPrivilege.admin, club: membership.club),
+        headers: adminHeaders,
+      );
+
+      final res = await http.get(Uri.parse('$apiUrl/users'), headers: headers);
+      expect(res.statusCode, 200, reason: res.body);
+      final users = (jsonDecode(res.body) as List).map((e) => User.fromJson(e)).toList();
+      expect(users.map((user) => user.username), containsAll(['admin', 'writer', 'private', 'scoped']));
+      final listed = users.singleWhere((user) => user.username == 'private');
+      expect((listed.email, listed.person?.id), ('private@example.com', person.id));
+      for (final hidden in ['passwordHash', 'salt']) {
+        expect(res.body, isNot(contains(hidden)), reason: hidden);
+      }
+
+      final single = await http.get(Uri.parse('$apiUrl/user/${listed.id}'), headers: headers);
+      expect(single.statusCode, 200, reason: single.body);
+      expect(User.fromJson(jsonDecode(single.body)).email, 'private@example.com');
+      for (final hidden in ['passwordHash', 'salt']) {
+        expect(single.body, isNot(contains(hidden)), reason: hidden);
+      }
+      for (final path in ['users', 'user/${user.id}']) {
+        expect((await http.get(Uri.parse('$apiUrl/$path'))).statusCode, 401, reason: path);
+      }
+    });
+
+    test('Live updates are only sent to admins of the scope', () async {
+      for (final (username, scope) in [('scoped', club), ('foreign', mockedData.getClubs().last)]) {
+        final admin = await createUser(username);
+        await UserPermissionController().createSingle(
+          UserPermission(user: admin, privilege: UserPrivilege.admin, club: scope),
+        );
+      }
+      final messages = <String, List<String>>{};
+      final webSockets = <WebSocket>[];
+      for (final (name, headers) in [
+        ('admin', adminHeaders),
+        ('writer', await getAuthHeaders(apiUrl, username: 'writer', password: 'writer')),
+        ('scoped', await getAuthHeaders(apiUrl, username: 'scoped', password: 'scoped')),
+        ('foreign', await getAuthHeaders(apiUrl, username: 'foreign', password: 'foreign')),
+        ('anonymous', null),
+      ]) {
+        final webSocket = await WebSocket.connect('${apiUrl.replaceFirst('http', 'ws').replaceFirst('/api', '')}/ws');
+        final received = messages[name] = [];
+        webSocket.listen((message) => received.add(message as String));
+        if (headers != null) webSocket.add(jsonEncode(headers));
+        webSockets.add(webSocket);
+      }
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      final permission = UserPermission(user: user, privilege: UserPrivilege.write, club: club);
+      final id = jsonDecode((await post(permission, headers: adminHeaders)).body) as int;
+      await post(
+        permission.copyWith(id: id, privilege: UserPrivilege.read),
+        headers: adminHeaders,
+      );
+      await http.delete(Uri.parse('$apiUrl/user_permission/$id'), headers: adminHeaders);
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      // Creating and deleting updates the lists of the user and the club, and updating the permission itself.
+      expect(messages['admin'], hasLength(5));
+      // The updated permission, and the list of the club, but not the one of the user.
+      expect(messages['scoped'], hasLength(3));
+      for (final name in ['writer', 'foreign', 'anonymous']) {
+        expect(messages[name], isEmpty, reason: name);
+      }
+      for (final webSocket in webSockets) {
+        await webSocket.close();
+      }
+    });
+
     test('Reject invalid permissions', () async {
       final valid = UserPermission(user: user, privilege: UserPrivilege.write, club: club);
       expect((await post(valid, headers: adminHeaders)).statusCode, 200);

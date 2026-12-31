@@ -201,6 +201,7 @@ abstract class EntityController<T extends DataObject> {
       await updateSingle(dataObject);
       broadcastUpdateSingle(
         (obfuscate) async => obfuscate ? await getSingle(dataObject.id!, obfuscate: true) : dataObject,
+        id: dataObject.id!,
       );
     }
     return dataObject;

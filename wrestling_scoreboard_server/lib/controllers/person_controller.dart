@@ -164,6 +164,7 @@ class PersonController extends ShelfController<Person> with OrganizationalContro
       // Broadcast the updated information
       broadcastUpdateSingle<Person>(
         (obfuscate) async => obfuscate ? await getSingle(keepPerson.id!, obfuscate: true) : keepPerson,
+        id: keepPerson.id!,
       );
 
       return Response.ok('{"status": "success"}');

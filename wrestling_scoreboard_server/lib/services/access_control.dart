@@ -63,22 +63,37 @@ class AccessControl {
   }
 
   /// How the user can read entities of the [controller], both when requesting and when receiving broadcasts.
-  Future<ReadAccess> getReadAccess(EntityOperations controller) async {
-    if (await globalPrivilege < controller.controllerPrivilege) return ReadAccess.denied;
+  ///
+  /// The [entity] is the requested one, or the one whose list is requested.
+  Future<ReadAccess> getReadAccess(EntityOperations controller, [EntityRef? entity]) async {
+    if (!await _canRead(controller, entity)) return ReadAccess.denied;
     return await mustObfuscate() ? ReadAccess.obfuscated : ReadAccess.full;
   }
 
   /// Throws, if the user must not read entities of the [controller], see [getReadAccess].
   /// Returns, whether personal data has to be hidden from the user.
-  Future<bool> checkRead(EntityOperations controller) async {
-    final readAccess = await getReadAccess(controller);
+  Future<bool> checkRead(EntityOperations controller, [EntityRef? entity]) async {
+    final readAccess = await getReadAccess(controller, entity);
     if (readAccess == ReadAccess.denied) _deny('read ${controller.tableName}s');
     return readAccess == ReadAccess.obfuscated;
+  }
+
+  /// Restricted entities can be read within the scopes, on which the user has their privilege,
+  /// e.g. the permissions of a club by its admins. Accounts do not belong to any scope, so they require it globally.
+  Future<bool> _canRead(EntityOperations controller, EntityRef? entity) async {
+    if (await globalPrivilege >= controller.controllerPrivilege) return true;
+    return entity != null && await _hasAccess(entity, await _getScopes(controller.controllerPrivilege));
   }
 
   /// Throws, if the global privilege of the user is lower than the [privilege].
   Future<void> checkGlobal(UserPrivilege privilege) async {
     if (await globalPrivilege < privilege) _deny('perform this request without the ${privilege.name} privilege');
+  }
+
+  /// Throws, if the user is neither a global nor a scoped admin, who can grant permissions to other users.
+  Future<void> checkAnyAdmin() async {
+    if (await globalPrivilege >= UserPrivilege.admin) return;
+    if ((await _getScopes(UserPrivilege.admin)).isEmpty) _deny('read ${User.cTableName}s');
   }
 
   Never _deny(String action) {

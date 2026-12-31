@@ -71,8 +71,6 @@ void main() {
         (UserPrivilege.admin, (access) => database.reset(post('database/reset'), access)),
         (UserPrivilege.admin, (access) => database.restore(post('database/restore'), access)),
         (UserPrivilege.admin, (access) => database.restorePrepopulated(post('database/restore_default'), access)),
-        (UserPrivilege.admin, (access) => users.getRequestMany(post('users'), access)),
-        (UserPrivilege.admin, (access) => users.getRequestSingle(post('user/${user.id}'), access, '${user.id}')),
         (UserPrivilege.admin, (access) => users.postRequestSingle(post('user'), access)),
         (UserPrivilege.admin, (access) => users.putRequestSingle(post('user/${user.id}'), access, '${user.id}')),
         (UserPrivilege.admin, (access) => users.deleteRequestSingle(post('user/${user.id}'), access, '${user.id}')),
