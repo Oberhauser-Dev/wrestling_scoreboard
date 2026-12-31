@@ -31,6 +31,10 @@ Values for `APP_ENVIRONMENT`:
 - `production`: connect to API
 - `development`: debug and connect to API
 
+### Scoped user permissions
+
+See [User permissions](../docs/user-permissions.md).
+
 ### Icons & AppName
 
 Generate launcher icons with: `flutter pub run flutter_launcher_icons`

@@ -39,6 +39,7 @@ import 'package:wrestling_scoreboard_server/controllers/team_match_bout_controll
 import 'package:wrestling_scoreboard_server/controllers/team_match_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/team_match_person_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/user_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/user_permission_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/weight_class_controller.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
 import 'package:wrestling_scoreboard_server/services/access_control.dart';
@@ -220,6 +221,8 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
         return PersonController();
       case const (SecuredUser):
         return SecuredUserController();
+      case const (UserPermission):
+        return UserPermissionController();
       case const (Team):
         return TeamController();
       case const (TeamClubAffiliation):

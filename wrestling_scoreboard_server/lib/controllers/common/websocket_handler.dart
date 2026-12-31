@@ -370,7 +370,7 @@ void broadcastDependantsRaw<T extends DataObject>(Map<String, dynamic> single) a
 
 final websocketHandler = webSocketHandler((WebSocketChannel webSocket, String? subProtocol) {
   _logger.fine('New websocket connection: ${webSocket.hashCode}');
-  webSocketPool[webSocket] = const AccessControl(null);
+  webSocketPool[webSocket] = AccessControl(null);
   webSocket.stream.listen(
     (message) async {
       // The WebSocket only pushes data to clients. Requests, which need an answer, e.g. to read or write data,

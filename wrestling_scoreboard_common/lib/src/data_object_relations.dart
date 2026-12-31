@@ -146,4 +146,12 @@ const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations =
     League: [DataObjectRelation('league_id')],
     WeightClass: [DataObjectRelation('weight_class_id', isListed: false)],
   },
+  UserPermission: {
+    // Clients only know users without credentials, see [SecuredUserController].
+    User: [DataObjectRelation('user_id')],
+    Organization: [DataObjectRelation('organization_id')],
+    Club: [DataObjectRelation('club_id')],
+    Competition: [DataObjectRelation('competition_id')],
+    TeamMatch: [DataObjectRelation('team_match_id')],
+  },
 };

@@ -88,7 +88,6 @@ class SecuredUserController extends ShelfController<SecuredUser> {
       username: user.username,
       email: user.email,
       person: user.person,
-      privilege: user.privilege,
     );
     await updateSingle(securedUser);
     if (needsEmailVerification) {
@@ -147,7 +146,6 @@ class SecuredUserController extends ShelfController<SecuredUser> {
       passwordHash: dataObject.passwordHash ?? existingSecuredUser.passwordHash,
       salt: dataObject.salt ?? existingSecuredUser.salt,
       isEmailVerified: needsEmailVerification ? false : existingSecuredUser.isEmailVerified,
-      // privilege: Do not allow raising privileges for oneself.
       // createdAt: Do not allow to set the createdAt property.
       // emailVerificationCode: Do not allow to set the emailVerificationCode property.
       // emailVerificationCodeExpirationDate: Do not allow to change.
@@ -249,11 +247,7 @@ class SecuredUserController extends ShelfController<SecuredUser> {
 
   @override
   Map<String, psql.Type?> getPostgresDataTypes() {
-    return {
-      // 'privilege': null,
-      'password_hash': psql.Type.byteArray,
-      'email_verification_code_expiration_date': psql.Type.timestampTz,
-    };
+    return {'password_hash': psql.Type.byteArray, 'email_verification_code_expiration_date': psql.Type.timestampTz};
   }
 
   @override

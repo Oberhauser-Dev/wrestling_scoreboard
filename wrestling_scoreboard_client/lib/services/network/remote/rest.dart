@@ -354,6 +354,15 @@ class RestDataManager extends DataManager {
   }
 
   @override
+  Future<List<UserPermission>> getUserPermissions() async {
+    final uri = Uri.parse('$_apiUrl/auth/user/${UserPermission.cTableName}s');
+    final response = await http.get(uri, headers: _headers);
+    await _handleResponse(response, errorMessage: 'Failed to READ the permissions of the user');
+    final List<dynamic> json = jsonDecode(response.body);
+    return json.map((e) => UserPermission.fromJson(e)).toList();
+  }
+
+  @override
   Future<String> updateUser(User user) async {
     final body = jsonEncode(user);
     final uri = Uri.parse('$_apiUrl/auth/user');
