@@ -34,6 +34,11 @@ User parseAndCheckUser(String message) {
   return user;
 }
 
+/// Admins must not delete their own account, regardless of the route.
+const deleteOwnAdminAccountMessage = '''As admin you cannot delete your own account.
+This prevents accidentally excluding access to the system.
+Ask another admin to remove you.''';
+
 class SecuredUserController extends ShelfController<SecuredUser> {
   static final SecuredUserController _singleton = SecuredUserController._internal();
 
@@ -99,11 +104,13 @@ class SecuredUserController extends ShelfController<SecuredUser> {
     return Response.ok(jsonEncode(securedUser.id));
   }
 
-  /// Deletes an account as admin.
+  /// Deletes an account as admin, except the own one.
   @override
   Future<Response> deleteRequestSingle(Request request, AccessControl access, String id) async {
     await access.checkGlobal(controllerPrivilege);
-    await deleteSingle(int.parse(id));
+    final userId = int.parse(id);
+    if (userId == access.checkSignedIn().id) throw InvalidParameterException(deleteOwnAdminAccountMessage);
+    await deleteSingle(userId);
     _broadcastUsers();
     return Response.ok(jsonEncode(true));
   }

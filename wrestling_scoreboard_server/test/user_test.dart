@@ -91,6 +91,16 @@ void main() {
       expect(await SecuredUserController().getSingleByUsername('private'), isNull);
     });
 
+    test('Admins cannot delete their own account', () async {
+      final admin = (await SecuredUserController().getSingleByUsername('admin'))!;
+      for (final path in ['user/${admin.id}', 'auth/user']) {
+        final res = await http.delete(Uri.parse('$apiUrl/$path'), headers: adminHeaders);
+        expect(res.statusCode, 400, reason: path);
+        expect(res.body, contains('cannot delete your own account'), reason: path);
+      }
+      expect(await SecuredUserController().getSingleByUsername('admin'), isNotNull);
+    });
+
     test('Changing the own account requires to sign in', () async {
       final url = Uri.parse('$apiUrl/auth/user');
       final updated = private.toUser().copyWith(username: 'changed');
