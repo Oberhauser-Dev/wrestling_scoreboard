@@ -49,7 +49,7 @@ class BoutMainControlsState extends ConsumerState<BoutMainControls> {
                 },
               )
             : DelayedTooltip(
-                message: '${localizations.previous} (←)',
+                message: localizations.previous,
                 child: IconButton(
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () {
@@ -110,7 +110,7 @@ class BoutMainControlsState extends ConsumerState<BoutMainControls> {
                 },
               )
             : DelayedTooltip(
-                message: '${localizations.next} (→)',
+                message: localizations.next,
                 child: IconButton(
                   icon: const Icon(Icons.arrow_forward),
                   onPressed: () {

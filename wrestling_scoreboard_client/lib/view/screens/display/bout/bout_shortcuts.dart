@@ -2,7 +2,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 
-enum BoutScreenActionType { startStop, reset, addOneSec, rmOneSec, undo, nextBout, previousBout, horn, quit }
+enum BoutScreenActionType {
+  startStop,
+  reset,
+  addOneSec,
+  rmOneSec,
+  addTenSec,
+  rmTenSec,
+  undo,
+  nextBout,
+  previousBout,
+  horn,
+  quit,
+}
 
 enum RoleScreenActionType { roleAction, activityTime, injuryTime, bleedingInjuryTime, undo }
 
@@ -16,6 +28,10 @@ class BoutScreenActionIntent extends Intent {
   const BoutScreenActionIntent.addOneSec() : type = BoutScreenActionType.addOneSec;
 
   const BoutScreenActionIntent.rmOneSec() : type = BoutScreenActionType.rmOneSec;
+
+  const BoutScreenActionIntent.addTenSec() : type = BoutScreenActionType.addTenSec;
+
+  const BoutScreenActionIntent.rmTenSec() : type = BoutScreenActionType.rmTenSec;
 
   const BoutScreenActionIntent.undo() : type = BoutScreenActionType.undo;
 
@@ -143,11 +159,11 @@ const blueFiveIntent = RolePointBoutActionIntent.blueFive();
 
 final shortcuts = <LogicalKeySet, Intent>{
   LogicalKeySet(LogicalKeyboardKey.space): const BoutScreenActionIntent.startStop(),
-  LogicalKeySet(LogicalKeyboardKey.arrowUp): const BoutScreenActionIntent.addOneSec(),
-  LogicalKeySet(LogicalKeyboardKey.arrowDown): const BoutScreenActionIntent.rmOneSec(),
+  LogicalKeySet(LogicalKeyboardKey.arrowUp): const BoutScreenActionIntent.addTenSec(),
+  LogicalKeySet(LogicalKeyboardKey.arrowDown): const BoutScreenActionIntent.rmTenSec(),
   LogicalKeySet(LogicalKeyboardKey.backspace): const BoutScreenActionIntent.undo(),
-  LogicalKeySet(LogicalKeyboardKey.arrowRight): const BoutScreenActionIntent.nextBout(),
-  LogicalKeySet(LogicalKeyboardKey.arrowLeft): const BoutScreenActionIntent.previousBout(),
+  LogicalKeySet(LogicalKeyboardKey.arrowRight): const BoutScreenActionIntent.addOneSec(),
+  LogicalKeySet(LogicalKeyboardKey.arrowLeft): const BoutScreenActionIntent.rmOneSec(),
   LogicalKeySet(LogicalKeyboardKey.keyQ, LogicalKeyboardKey.control): const BoutScreenActionIntent.quit(),
   LogicalKeySet(LogicalKeyboardKey.numpad1): blueOneIntent,
   LogicalKeySet(LogicalKeyboardKey.numpad2): blueTwoIntent,

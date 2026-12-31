@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,6 @@ import 'package:wrestling_scoreboard_client/view/widgets/responsive_container.da
 import 'package:wrestling_scoreboard_client/view/widgets/scaffold.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/scaled_text.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/themed.dart';
-import 'package:wrestling_scoreboard_client/view/widgets/tooltip.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 
 /// Everything is live updated, except the timers are running locally, to reduce traffic and raise accuracy.
@@ -606,6 +606,22 @@ class BoutState extends ConsumerState<BoutScreen> {
     }
   }
 
+  /// Adds the [duration] to the elapsed time, but neither goes below zero, nor beyond the end of the period or break.
+  void _adjustTime(Duration duration) {
+    final stopwatch = mainStopwatch.stopwatch;
+    final elapsed = stopwatch.elapsed;
+    var end = boutConfig.breakDuration;
+    if (!mainStopwatch.isBreak.value) {
+      final periodIndex = elapsed.inMicroseconds ~/ boutConfig.periodDuration.inMicroseconds;
+      end = boutConfig.periodDuration * min(periodIndex + 1, boutConfig.periodCount);
+    }
+    var adjusted = elapsed + duration;
+    if (adjusted > end) adjusted = end;
+    if (adjusted < Duration.zero) adjusted = Duration.zero;
+    // Do not use reset for zero, as it stops the timer.
+    stopwatch.add(adjusted - elapsed);
+  }
+
   Future<void> _handleBoutScreenActionIntent(
     BoutScreenActionIntent intent,
     Future<void> Function(BoutAction action) deleteAction,
@@ -616,14 +632,16 @@ class BoutState extends ConsumerState<BoutScreen> {
         mainStopwatch.stopwatch.startStop();
         break;
       case BoutScreenActionType.addOneSec:
-        mainStopwatch.stopwatch.add(const Duration(seconds: 1));
+        _adjustTime(const Duration(seconds: 1));
         break;
       case BoutScreenActionType.rmOneSec:
-        if (mainStopwatch.stopwatch.elapsed > const Duration(seconds: 1)) {
-          mainStopwatch.stopwatch.add(-const Duration(seconds: 1));
-        } else {
-          mainStopwatch.stopwatch.add(-mainStopwatch.stopwatch.elapsed);
-        } // Do not reset, as it will may stop the timer
+        _adjustTime(-const Duration(seconds: 1));
+        break;
+      case BoutScreenActionType.addTenSec:
+        _adjustTime(const Duration(seconds: 10));
+        break;
+      case BoutScreenActionType.rmTenSec:
+        _adjustTime(-const Duration(seconds: 10));
         break;
       case BoutScreenActionType.reset:
         mainStopwatch.stopwatch.reset();
@@ -807,20 +825,17 @@ class BoutState extends ConsumerState<BoutScreen> {
                         Expanded(
                           flex: 50,
                           child: Center(
-                            child: DelayedTooltip(
-                              message: '${localizations.edit} ${localizations.duration} (↑ | ↓)',
-                              child: ValueListenableBuilder(
-                                valueListenable: mainStopwatch.isBreak,
-                                builder: (context, isBreak, _) {
-                                  return TimeDisplay(
-                                    showDeciSecond: true,
-                                    mainStopwatch.stopwatch,
-                                    color: isBreak ? Colors.orange : Theme.of(context).colorScheme.onSurface,
-                                    fontSize: 128,
-                                    maxDuration: isBreak ? boutConfig.breakDuration : boutConfig.totalPeriodDuration,
-                                  );
-                                },
-                              ),
+                            child: ValueListenableBuilder(
+                              valueListenable: mainStopwatch.isBreak,
+                              builder: (context, isBreak, _) {
+                                return TimeDisplay(
+                                  showDeciSecond: true,
+                                  mainStopwatch.stopwatch,
+                                  color: isBreak ? Colors.orange : Theme.of(context).colorScheme.onSurface,
+                                  fontSize: 128,
+                                  maxDuration: isBreak ? boutConfig.breakDuration : boutConfig.totalPeriodDuration,
+                                );
+                              },
                             ),
                           ),
                         ),
