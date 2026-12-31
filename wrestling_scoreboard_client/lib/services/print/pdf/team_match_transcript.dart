@@ -294,24 +294,19 @@ class TeamMatchTranscript extends PdfSheet {
       Iterable<TeamLineupParticipation> participations,
     ) {
       final borderColor = role.pdfColor;
-      final teamMatchParticipation = TeamLineupParticipation.fromParticipationsAndWeightClass(
-        participations: participations,
-        weightClass: weightClass,
-      );
       final boutState = role == BoutRole.red ? bout.r : bout.b;
       final membership = boutState?.membership;
-      assert(teamMatchParticipation?.membership == membership, 'Memberships do not match');
       // The wrestler of the bout may differ from the participation of the weight class, e.g. a substitute.
-      final eligibilityStatusText = membership == null
+      final participation = membership == null
           ? null
           : TeamLineupParticipation.fromParticipationsAndMembership(
               participations: participations,
               membership: membership,
               weightClass: weightClass,
-            )?.eligibilityStatusText;
+            );
       return [
         buildTextCell(
-          teamMatchParticipation?.weight?.toString() ?? '',
+          participation?.weight?.toString() ?? '',
           height: cellHeight,
           alignment: Alignment.centerRight,
           borderColor: borderColor,
@@ -334,7 +329,7 @@ class TeamMatchTranscript extends PdfSheet {
           alignment: Alignment.center,
         ),
         buildTextCell(
-          eligibilityStatusText ?? '',
+          participation?.eligibilityStatusText ?? '',
           height: cellHeight,
           alignment: Alignment.center,
           borderColor: borderColor,

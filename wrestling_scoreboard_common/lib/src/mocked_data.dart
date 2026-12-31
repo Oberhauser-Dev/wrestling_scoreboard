@@ -188,7 +188,7 @@ class MockedData {
       TeamLineupParticipation(id: 5, membership: b1, lineup: menRpwGuestTeamLineup, weightClass: wc57, weight: 57.0),
     );
     _teamLineupParticipations.add(
-      TeamLineupParticipation(id: 6, membership: b2, lineup: menRpwGuestTeamLineup, weightClass: wc66),
+      TeamLineupParticipation(id: 6, membership: b2, lineup: menRpwGuestTeamLineup, weightClass: wc61),
     );
     _teamLineupParticipations.add(
       TeamLineupParticipation(id: 7, membership: b3, lineup: menRpwGuestTeamLineup, weightClass: wc75A, weight: 72.4),

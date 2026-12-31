@@ -320,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @warningMissingAttributes.
   ///
   /// In en, this message translates to:
-  /// **'Attention! Information is missing:\n'**
+  /// **'Attention! Information is missing or inconsistent:\n'**
   String get warningMissingAttributes;
 
   /// No description provided for @report.
@@ -970,6 +970,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This action will overwrite bouts in the modified weight classes. To edit individual bouts, use the bout editing page. Are you sure you want to continue?'**
   String get warningBoutGenerate;
+
+  /// No description provided for @boutLineupMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Bouts differ from the lineups'**
+  String get boutLineupMismatch;
 
   /// No description provided for @warningBoutLineupMismatch.
   ///

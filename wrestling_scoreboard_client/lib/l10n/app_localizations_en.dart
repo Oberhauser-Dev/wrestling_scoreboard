@@ -134,7 +134,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warningMissingReporter => 'Please provide a Report Provider for this organization.';
 
   @override
-  String get warningMissingAttributes => 'Attention! Information is missing:\n';
+  String get warningMissingAttributes => 'Attention! Information is missing or inconsistent:\n';
 
   @override
   String get report => 'Report';
@@ -471,6 +471,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warningBoutGenerate =>
       'This action will overwrite bouts in the modified weight classes. To edit individual bouts, use the bout editing page. Are you sure you want to continue?';
+
+  @override
+  String get boutLineupMismatch => 'Bouts differ from the lineups';
 
   @override
   String get warningBoutLineupMismatch =>
