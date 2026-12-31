@@ -20,30 +20,62 @@ Set<EntityRef> getReferencesOfRaw(
 class ScopeResolver {
   const ScopeResolver();
 
+  /// The prepared [_buildScopesSql], as planning its many branches takes longer than running it.
+  static late psql.Statement _scopesStmt;
+
+  /// Prepares the statements, see [PostgresDb].
+  static Future<void> init() async {
+    _scopesStmt = await PostgresDb().connection.prepare(psql.Sql.named(_buildScopesSql()));
+  }
+
   /// Returns all scopes, which contain the [entity], including the [entity] itself if it is a scope.
   ///
   /// It is empty, if the entity is global (e.g. a user) or not (yet) linked to a scope. A missing scope entity only
   /// contains itself, which matches no permission.
   Future<Set<EntityRef>> getScopes(EntityRef entity) async {
-    final visited = {entity};
-    var current = {entity};
-    // Go up level by level. Skip visited entities, as a match and its lineups pass access to each other.
-    while (current.isNotEmpty) {
-      final idsByType = <Type, List<int>>{};
-      for (final ref in current) {
-        (idsByType[ref.type] ??= []).add(ref.id);
-      }
-      final parents = <EntityRef>{};
-      for (final MapEntry(key: type, value: ids) in idsByType.entries) {
-        parents.addAll(await getParents(type, ids));
-      }
-      current = parents.difference(visited);
-      visited.addAll(current);
-    }
-    return visited.where(_isScope).toSet();
+    final rows = await _scopesStmt.run({
+      'type': psql.TypedValue(psql.Type.text, getTableNameFromType(entity.type)),
+      'id': psql.TypedValue(psql.Type.integer, entity.id),
+    });
+    return {for (final [type as String, id as int] in rows) (type: _scopeTypes[type]!, id: id)};
   }
 
-  static bool _isScope(EntityRef entity) => PermissionScopeType.values.any((scope) => scope.dataType == entity.type);
+  static final _scopeTypes = {
+    for (final dataType in PermissionScopeType.values.map((scope) => scope.dataType).nonNulls)
+      getTableNameFromType(dataType): dataType,
+  };
+
+  /// Walks from an entity up to its scopes in a single query.
+  ///
+  /// Each relation, which passes on access, is an edge to the entity, from which access is received. The walk starts with
+  /// the entity of the type (by its table name) and the id. The edges of each visited entity are looked up laterally, so
+  /// only those of its type are queried, by their indexes. UNION skips visited entities, as a match and its lineups pass
+  /// access to each other.
+  static String _buildScopesSql() {
+    final edges = [
+      for (final MapEntry(key: type, value: relationsByTarget) in directDataObjectRelations.entries)
+        for (final MapEntry(key: target, value: relations) in relationsByTarget.entries)
+          for (final DataObjectRelation(:foreignKey, :inheritsAccess, :grantsAccess) in relations) ...[
+            // E.g. a membership receives the access from its club.
+            if (inheritsAccess)
+              "SELECT '${getTableNameFromType(target)}', $foreignKey FROM ${getTableNameFromType(type)} "
+                  "WHERE walk.type = '${getTableNameFromType(type)}' AND id = walk.id AND $foreignKey IS NOT NULL",
+            // E.g. a person receives the access from its memberships.
+            if (grantsAccess)
+              "SELECT '${getTableNameFromType(type)}', id FROM ${getTableNameFromType(type)} "
+                  "WHERE walk.type = '${getTableNameFromType(target)}' AND $foreignKey = walk.id",
+          ],
+    ];
+    final scopes = _scopeTypes.keys.map((tableName) => "'$tableName'").join(', ');
+    return """
+WITH RECURSIVE walk(type, id) AS (
+  SELECT @type::text, @id::int
+  UNION
+  SELECT edge.type, edge.id
+  FROM walk, LATERAL (${edges.join('\n    UNION ALL ')}) AS edge(type, id)
+)
+SELECT type, id FROM walk WHERE type IN ($scopes);""";
+  }
 
   /// Returns the entities, from which the entities of the [type] with the [ids] directly receive their access.
   Future<Set<EntityRef>> getParents(Type type, List<int> ids) async => {
