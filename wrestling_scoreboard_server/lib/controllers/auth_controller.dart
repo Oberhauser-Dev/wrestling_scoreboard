@@ -89,11 +89,7 @@ class AuthController {
   Future<Response> deleteSingle(Request request, AccessControl access) async {
     final user = access.checkSignedIn();
     if (await access.globalPrivilege >= UserPrivilege.admin) {
-      return Response.badRequest(
-        body: '''As admin you cannot delete your own account.
-This prevents accidentally excluding access to the system.
-Ask another admin to remove you.''',
-      );
+      return Response.badRequest(body: deleteOwnAdminAccountMessage);
     }
     await SecuredUserController().deleteSingle(user.id!);
     return Response.ok('{"status": "success"}');
