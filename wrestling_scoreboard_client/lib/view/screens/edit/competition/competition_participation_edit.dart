@@ -5,7 +5,6 @@ import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/localization/contestant_status.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
-import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/components/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/edit.dart';
@@ -178,11 +177,7 @@ class CompetitionParticipationEditState extends ConsumerState<CompetitionPartici
 
   Future<Iterable<Membership>> _getMemberships() async {
     if (_availableMemberships == null && _lineup != null) {
-      _availableMemberships = await ref.readAsync(
-        manyDataStreamProvider<Membership, Club>(
-          ManyProviderData<Membership, Club>(filterObject: _lineup!.club),
-        ).future,
-      );
+      _availableMemberships = await ref.readManyAsync<Membership, Club>(filterObject: _lineup!.club);
     }
     return _availableMemberships ?? [];
   }

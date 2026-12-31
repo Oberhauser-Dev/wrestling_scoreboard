@@ -4,7 +4,6 @@ import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/localization/weight_class.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
-import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/bout_edit.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dropdown.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
@@ -54,10 +53,8 @@ class ScratchBoutEditState extends BoutEditState<ScratchBoutEdit> {
           ),
         ),
       ],
-      getRedMemberships: () async =>
-          await ref.readAsync(manyDataStreamProvider<Membership, Null>(ManyProviderData()).future),
-      getBlueMemberships: () async =>
-          await ref.readAsync(manyDataStreamProvider<Membership, Null>(ManyProviderData()).future),
+      getRedMemberships: () async => await ref.readManyAsync<Membership, Null>(),
+      getBlueMemberships: () async => await ref.readManyAsync<Membership, Null>(),
     );
   }
 

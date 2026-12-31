@@ -5,7 +5,6 @@ import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/localization/competition.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
-import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/bout_edit.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/form.dart';
@@ -47,19 +46,11 @@ class CompetitionBoutEditState extends BoutEditState<CompetitionBoutEdit> {
   }
 
   Future<Iterable<Membership>> _getMemberships() async {
-    final lineups = await ref.readAsync(
-      manyDataStreamProvider<CompetitionLineup, Competition>(
-        ManyProviderData<CompetitionLineup, Competition>(filterObject: widget.initialCompetition),
-      ).future,
-    );
+    final lineups = await ref.readManyAsync<CompetitionLineup, Competition>(filterObject: widget.initialCompetition);
 
     final participations = await Future.wait(
       lineups.map((lineup) async {
-        return await ref.readAsync(
-          manyDataStreamProvider<CompetitionParticipation, CompetitionLineup>(
-            ManyProviderData<CompetitionParticipation, CompetitionLineup>(filterObject: lineup),
-          ).future,
-        );
+        return await ref.readManyAsync<CompetitionParticipation, CompetitionLineup>(filterObject: lineup);
       }),
     );
 

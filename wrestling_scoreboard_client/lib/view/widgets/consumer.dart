@@ -71,6 +71,8 @@ class SingleConsumer<T extends DataObject> extends StatelessWidget {
   }
 }
 
+/// Rebuilds, if items are added, removed or reordered, but not, if only an item itself changes.
+/// So listen to the items separately, e.g. by a [SingleConsumer].
 class ManyConsumer<T extends DataObject, S extends DataObject?> extends ConsumerWidget {
   final S? filterObject;
   final Widget Function(BuildContext context, List<T> data) builder;

@@ -50,18 +50,12 @@ class TeamMatchBoutOverview extends ConsumerWidget with BoutOverview<TeamMatchBo
             final actions = await getActions();
             final boutRules = teamMatchBout.teamMatch.league == null
                 ? TeamMatch.defaultBoutResultRules
-                : await ref.readAsync(
-                    manyDataStreamProvider<BoutResultRule, BoutConfig>(
-                      ManyProviderData<BoutResultRule, BoutConfig>(
-                        filterObject: teamMatchBout.teamMatch.league!.division.boutConfig,
-                      ),
-                    ).future,
+                : await ref.readManyAsync<BoutResultRule, BoutConfig>(
+                    filterObject: teamMatchBout.teamMatch.league!.division.boutConfig,
                   );
 
-            final officials = await ref.readAsync(
-              manyDataStreamProvider<TeamMatchPerson, TeamMatch>(
-                ManyProviderData<TeamMatchPerson, TeamMatch>(filterObject: teamMatchBout.teamMatch),
-              ).future,
+            final officials = await ref.readManyAsync<TeamMatchPerson, TeamMatch>(
+              filterObject: teamMatchBout.teamMatch,
             );
 
             if (context.mounted) {

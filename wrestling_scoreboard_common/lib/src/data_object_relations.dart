@@ -11,6 +11,7 @@ const Map<Type, List<String>> dataObjectOrder = {
   BoutAction: ['duration_millis'],
   Person: ['prename', 'surname'],
   CompetitionSystemAffiliation: ['max_contestants'],
+  CompetitionParticipation: ['pool_groups', 'pool_draw_numbers'],
 };
 
 /// Types, of which a single entity may be used by multiple others, e.g. one bout config by two divisions.

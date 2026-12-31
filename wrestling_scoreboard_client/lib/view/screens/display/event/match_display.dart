@@ -139,9 +139,14 @@ class MatchDisplay extends ConsumerWidget {
                                         official.role == PersonRole.judge,
                                   )
                                   .map(
-                                    (tmp) => Expanded(
+                                    (official) => Expanded(
                                       child: Center(
-                                        child: Text('${tmp.role.localize(context)}: ${tmp.person.fullName}'),
+                                        child: SingleConsumer<TeamMatchPerson>(
+                                          id: official.id,
+                                          initialData: official,
+                                          builder: (context, official) =>
+                                              Text('${official.role.localize(context)}: ${official.person.fullName}'),
+                                        ),
                                       ),
                                     ),
                                   )

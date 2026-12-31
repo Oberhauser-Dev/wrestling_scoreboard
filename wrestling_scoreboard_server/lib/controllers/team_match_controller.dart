@@ -166,6 +166,30 @@ class TeamMatchController extends ShelfController<TeamMatch>
     return Response.ok('{"status": "success"}');
   }
 
+  @override
+  Future<void> afterUpdate(TeamMatch single, {required TeamMatch previous}) async {
+    final hasMoved = previous.league?.id != single.league?.id;
+    // The matches are ordered by date, and the league table depends on the teams.
+    if (hasMoved ||
+        previous.date != single.date ||
+        previous.home.id != single.home.id ||
+        previous.guest.id != single.guest.id) {
+      broadcastByLeague(single.league?.id);
+      if (hasMoved) broadcastByLeague(previous.league?.id);
+    }
+  }
+
+  /// Broadcasts the list of the league with the [id].
+  void broadcastByLeague(int? id) {
+    if (id == null) return;
+    broadcastUpdateMany<TeamMatch>(
+      (obfuscate) async =>
+          await getMany(conditions: ['league_id = @id'], substitutionValues: {'id': id}, obfuscate: obfuscate),
+      filterType: League,
+      filterId: id,
+    );
+  }
+
   Future<void> generateSubsequence(TeamMatch teamMatch) async {
     final obfuscate = false;
     final teamMatchBouts = await TeamMatchBoutController().getByTeamMatch(teamMatch.id!, obfuscate: obfuscate);
@@ -196,6 +220,8 @@ class TeamMatchController extends ShelfController<TeamMatch>
               obfuscate ? (await TeamMatchController().getSingle(teamMatch.id!, obfuscate: obfuscate)) : teamMatch,
           id: teamMatch.id!,
         );
+        // The result changes the league table.
+        broadcastByLeague(teamMatch.league?.id);
       }
     }
   }

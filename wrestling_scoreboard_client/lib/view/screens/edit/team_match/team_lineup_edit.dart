@@ -9,7 +9,6 @@ import 'package:wrestling_scoreboard_client/localization/wrestling_style.dart';
 import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/services/network/data_manager.dart';
-import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/components/dropdown.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/membership_edit.dart';
 import 'package:wrestling_scoreboard_client/view/widgets/card.dart';
@@ -129,10 +128,8 @@ class LineupEditState extends ConsumerState<TeamLineupEdit> {
 
       // Ask to generate bouts, if opponent also has saved their participants
       final opponentLineup = widget.teamMatch.home == widget.lineup ? widget.teamMatch.guest : widget.teamMatch.home;
-      final opponentParticipations = await ref.readAsync(
-        manyDataStreamProvider<TeamLineupParticipation, TeamLineup>(
-          ManyProviderData<TeamLineupParticipation, TeamLineup>(filterObject: opponentLineup),
-        ).future,
+      final opponentParticipations = await ref.readManyAsync<TeamLineupParticipation, TeamLineup>(
+        filterObject: opponentLineup,
       );
       final bool isPairBouts;
       if (opponentParticipations.isNotEmpty && mounted) {
@@ -225,9 +222,7 @@ class LineupEditState extends ConsumerState<TeamLineupEdit> {
   }
 
   Future<Iterable<Club>> _getClubs() async {
-    _clubs ??= await ref.readAsync(
-      manyDataStreamProvider<Club, Team>(ManyProviderData<Club, Team>(filterObject: widget.lineup.team)).future,
-    );
+    _clubs ??= await ref.readManyAsync<Club, Team>(filterObject: widget.lineup.team);
     return _clubs!;
   }
 
@@ -236,9 +231,7 @@ class LineupEditState extends ConsumerState<TeamLineupEdit> {
       final clubs = await _getClubs();
       final clubMemberships = await Future.wait(
         clubs.map((club) async {
-          return await ref.readAsync(
-            manyDataStreamProvider<Membership, Club>(ManyProviderData<Membership, Club>(filterObject: club)).future,
-          );
+          return await ref.readManyAsync<Membership, Club>(filterObject: club);
         }),
       );
 

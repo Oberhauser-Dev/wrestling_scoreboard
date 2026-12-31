@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:wrestling_scoreboard_client/provider/account_provider.dart';
+import 'package:wrestling_scoreboard_client/provider/data_provider.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/utils/provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/display/bout/bout_display.dart';
@@ -40,93 +41,90 @@ class TeamMatchBoutDisplay extends ConsumerWidget {
       id: matchId,
       initialData: initialMatch,
       builder: (context, match) {
-        return ManyConsumer<TeamMatchPerson, TeamMatch>(
-          filterObject: match,
-          builder: (context, officials) {
+        return ManyConsumer<TeamLineupParticipation, TeamLineup>(
+          filterObject: match.home,
+          builder: (context, homeParticipations) {
             return ManyConsumer<TeamLineupParticipation, TeamLineup>(
-              filterObject: match.home,
-              builder: (context, homeParticipations) {
-                return ManyConsumer<TeamLineupParticipation, TeamLineup>(
-                  filterObject: match.guest,
-                  builder: (context, guestParticipations) {
-                    return ManyConsumer<TeamMatchBout, TeamMatch>(
-                      filterObject: match,
-                      builder: (context, teamMatchBouts) {
-                        if (teamMatchBouts.isEmpty) {
-                          return Center(
-                            child: Text(localizations.noItems, style: Theme.of(context).textTheme.bodySmall),
-                          );
-                        }
-                        teamMatchBouts = TeamMatchBout.sortChronologically(teamMatchBouts);
-                        final teamMatchBout = teamMatchBouts.singleWhere((element) => element.id == teamMatchBoutId);
-                        final teamMatchBoutIndex = teamMatchBouts.indexOf(teamMatchBout);
-                        // Use bout to get the actual state, but use teamMatchBout for navigation.
-                        return ManyConsumer<BoutResultRule, BoutConfig>(
-                          filterObject: teamMatchBout.teamMatch.league!.division.boutConfig,
-                          builder: (BuildContext context, List<BoutResultRule> boutResultRules) {
-                            final bouts = teamMatchBouts.map((e) => e.bout).toList();
-                            return SingleConsumer<TeamMatchBout>(
-                              id: teamMatchBout.id,
-                              builder: (context, teamMatchBout) {
-                                return SingleConsumer<Bout>(
-                                  id: teamMatchBout.bout.id,
-                                  builder: (context, bout) {
-                                    final homeParticipation = TeamLineupParticipation.fromParticipationsAndWeightClass(
-                                      participations: homeParticipations,
-                                      weightClass: teamMatchBout.weightClass,
-                                    );
-                                    final guestParticipation = TeamLineupParticipation.fromParticipationsAndWeightClass(
-                                      participations: guestParticipations,
-                                      weightClass: teamMatchBout.weightClass,
-                                    );
+              filterObject: match.guest,
+              builder: (context, guestParticipations) {
+                return ManyConsumer<TeamMatchBout, TeamMatch>(
+                  filterObject: match,
+                  builder: (context, teamMatchBouts) {
+                    if (teamMatchBouts.isEmpty) {
+                      return Center(child: Text(localizations.noItems, style: Theme.of(context).textTheme.bodySmall));
+                    }
+                    teamMatchBouts = TeamMatchBout.sortChronologically(teamMatchBouts);
+                    final teamMatchBout = teamMatchBouts.singleWhere((element) => element.id == teamMatchBoutId);
+                    final teamMatchBoutIndex = teamMatchBouts.indexOf(teamMatchBout);
+                    // Use bout to get the actual state, but use teamMatchBout for navigation.
+                    return ManyConsumer<BoutResultRule, BoutConfig>(
+                      filterObject: teamMatchBout.teamMatch.league!.division.boutConfig,
+                      builder: (BuildContext context, List<BoutResultRule> boutResultRules) {
+                        final bouts = teamMatchBouts.map((e) => e.bout).toList();
+                        return SingleConsumer<TeamMatchBout>(
+                          id: teamMatchBout.id,
+                          builder: (context, teamMatchBout) {
+                            return SingleConsumer<Bout>(
+                              id: teamMatchBout.bout.id,
+                              builder: (context, bout) {
+                                final homeParticipation = TeamLineupParticipation.fromParticipationsAndWeightClass(
+                                  participations: homeParticipations,
+                                  weightClass: teamMatchBout.weightClass,
+                                );
+                                final guestParticipation = TeamLineupParticipation.fromParticipationsAndWeightClass(
+                                  participations: guestParticipations,
+                                  weightClass: teamMatchBout.weightClass,
+                                );
 
-                                    // Watch the single participations, to also get updates when they change participants.
-                                    return NullableSingleConsumer<TeamLineupParticipation>(
-                                      id: homeParticipation?.id,
-                                      builder: (context, home) => NullableSingleConsumer<TeamLineupParticipation>(
-                                        id: guestParticipation?.id,
-                                        builder: (context, guest) => _LineupMismatchGuard(
-                                          match: match,
-                                          hasMismatch:
-                                              home?.membership != bout.r?.membership ||
-                                              guest?.membership != bout.b?.membership,
-                                          child: BoutScreen(
-                                            wrestlingEvent: match,
-                                            officials: Map.fromEntries(
-                                              officials.map((tmp) => MapEntry(tmp.person, tmp.role)),
-                                            ),
-                                            boutConfig:
-                                                match.league?.division.boutConfig ?? TeamMatch.defaultBoutConfig,
-                                            boutRules: boutResultRules,
-                                            bouts: bouts,
-                                            boutIndex: teamMatchBoutIndex,
-                                            bout: bout,
-                                            actions: [
-                                              DefaultResponsiveScaffoldActionItem(
-                                                label: localizations.info,
-                                                icon: const Icon(Icons.info),
-                                                onTap: () => TeamMatchBoutOverview.navigateTo(context, teamMatchBout),
-                                              ),
-                                            ],
-                                            navigateToBoutByIndex: (context, index) {
-                                              context.pushReplacement(
-                                                TeamMatchBoutDisplay.fullRoute(teamMatchBouts[index]),
-                                              );
-                                            },
-                                            headerItems: CommonElements.getTeamHeader(
-                                              match.home.team,
-                                              match.guest.team,
-                                              bouts,
-                                              context,
-                                            ),
-                                            weightClass: teamMatchBout.weightClass,
-                                            weightR: home?.weight,
-                                            weightB: guest?.weight,
+                                // Watch the single participations, to also get updates when they change participants.
+                                return NullableSingleConsumer<TeamLineupParticipation>(
+                                  id: homeParticipation?.id,
+                                  builder: (context, home) => NullableSingleConsumer<TeamLineupParticipation>(
+                                    id: guestParticipation?.id,
+                                    builder: (context, guest) => _LineupMismatchGuard(
+                                      match: match,
+                                      hasMismatch:
+                                          home?.membership != bout.r?.membership ||
+                                          guest?.membership != bout.b?.membership,
+                                      child: BoutScreen(
+                                        wrestlingEvent: match,
+                                        getOfficials: () async {
+                                          final officials = await ref.readManyAsync<TeamMatchPerson, TeamMatch>(
+                                            filterObject: match,
+                                          );
+                                          return Map.fromEntries(
+                                            officials.map((tmp) => MapEntry(tmp.person, tmp.role)),
+                                          );
+                                        },
+                                        boutConfig: match.league?.division.boutConfig ?? TeamMatch.defaultBoutConfig,
+                                        boutRules: boutResultRules,
+                                        bouts: bouts,
+                                        boutIndex: teamMatchBoutIndex,
+                                        bout: bout,
+                                        actions: [
+                                          DefaultResponsiveScaffoldActionItem(
+                                            label: localizations.info,
+                                            icon: const Icon(Icons.info),
+                                            onTap: () => TeamMatchBoutOverview.navigateTo(context, teamMatchBout),
                                           ),
+                                        ],
+                                        navigateToBoutByIndex: (context, index) {
+                                          context.pushReplacement(
+                                            TeamMatchBoutDisplay.fullRoute(teamMatchBouts[index]),
+                                          );
+                                        },
+                                        headerItems: CommonElements.getTeamHeader(
+                                          match.home.team,
+                                          match.guest.team,
+                                          bouts,
+                                          context,
                                         ),
+                                        weightClass: teamMatchBout.weightClass,
+                                        weightR: home?.weight,
+                                        weightB: guest?.weight,
                                       ),
-                                    );
-                                  },
+                                    ),
+                                  ),
                                 );
                               },
                             );

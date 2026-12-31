@@ -46,7 +46,7 @@ class _ScratchBoutDisplayState extends State<ScratchBoutDisplay> {
                       builder: (context, bout) {
                         return BoutScreen(
                           wrestlingEvent: ScratchEvent(),
-                          officials: {},
+                          getOfficials: () async => {},
                           boutConfig: boutConfig,
                           boutRules: boutResultRules,
                           bouts: [bout],
