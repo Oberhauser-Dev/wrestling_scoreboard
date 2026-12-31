@@ -16,6 +16,8 @@ extension TeamMatchLocalization on TeamMatch {
     Iterable<TeamMatchBout> teamMatchBouts, {
     required Iterable<TeamLineupMembership> homeLineupMemberships,
     required Iterable<TeamLineupMembership> guestLineupMemberships,
+    required Iterable<TeamLineupParticipation> homeParticipations,
+    required Iterable<TeamLineupParticipation> guestParticipations,
   }) {
     final missingAttr = <String>[];
     final localizations = context.l10n;
@@ -55,9 +57,29 @@ extension TeamMatchLocalization on TeamMatch {
         '${localizations.boutResult} (${teamMatchBouts.where((tmb) => tmb.bout.result == null).map((tmb) => tmb.weightClass?.abbreviation(context)).join(', ')})',
       );
     }
+    final mismatchingBouts = teamMatchBouts.where(
+      (tmb) =>
+          !_matchesLineup(tmb.bout.r, tmb.weightClass, homeParticipations) ||
+          !_matchesLineup(tmb.bout.b, tmb.weightClass, guestParticipations),
+    );
+    if (mismatchingBouts.isNotEmpty) {
+      missingAttr.add(
+        '${localizations.boutLineupMismatch} (${mismatchingBouts.map((tmb) => tmb.weightClass?.abbreviation(context) ?? '-').join(', ')})',
+      );
+    }
 
     if (missingAttr.isEmpty) return null;
     return missingAttr.map((e) => '• $e').join('\n');
+  }
+
+  /// Whether the wrestler of the bout is the one, who is lined up for the [weightClass].
+  bool _matchesLineup(
+    AthleteBoutState? boutState,
+    WeightClass? weightClass,
+    Iterable<TeamLineupParticipation> participations,
+  ) {
+    final participation = participations.where((p) => p.weightClass == weightClass && !p.isSubstitute).firstOrNull;
+    return participation?.membership == boutState?.membership;
   }
 
   List<String> _missingLineupAttributes(

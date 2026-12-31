@@ -294,6 +294,8 @@ class TeamMatchOverview extends ConsumerWidget {
                         final officials = await _getOfficials(ref, match: match);
                         final homeLineupMemberships = await _getLineupMemberships(ref, lineup: match.home);
                         final guestLineupMemberships = await _getLineupMemberships(ref, lineup: match.guest);
+                        final homeParticipations = await _getParticipations(ref, lineup: match.home);
+                        final guestParticipations = await _getParticipations(ref, lineup: match.guest);
 
                         if (!context.mounted) return;
                         final missingAttributes = match.missingAttributes(
@@ -302,6 +304,8 @@ class TeamMatchOverview extends ConsumerWidget {
                           teamMatchBouts,
                           homeLineupMemberships: homeLineupMemberships,
                           guestLineupMemberships: guestLineupMemberships,
+                          homeParticipations: homeParticipations,
+                          guestParticipations: guestParticipations,
                         );
                         if (missingAttributes != null) {
                           final continueExport = await showOkCancelDialog(
@@ -316,8 +320,8 @@ class TeamMatchOverview extends ConsumerWidget {
                           teamMatch: match,
                           boutMap: boutMap,
                           officials: officials,
-                          homeParticipations: await _getParticipations(ref, lineup: match.home),
-                          guestParticipations: await _getParticipations(ref, lineup: match.guest),
+                          homeParticipations: homeParticipations,
+                          guestParticipations: guestParticipations,
                         );
                         await exportRDB(fileBaseName: match.fileBaseName, rdbString: reportStr);
                       },
@@ -506,6 +510,8 @@ class TeamMatchOverview extends ConsumerWidget {
       teamMatchBouts,
       homeLineupMemberships: homeLineupMemberships,
       guestLineupMemberships: guestLineupMemberships,
+      homeParticipations: homeParticipations,
+      guestParticipations: guestParticipations,
     );
     if (missingAttributes != null) {
       final continueExport = await showOkCancelDialog(

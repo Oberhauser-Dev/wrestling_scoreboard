@@ -135,7 +135,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get warningMissingReporter => 'Bitte gib einen Report-Anbieter für diese Organisation an.';
 
   @override
-  String get warningMissingAttributes => 'Vorsicht! Es fehlen Informationen:\n';
+  String get warningMissingAttributes => 'Vorsicht! Informationen fehlen oder sind widersprüchlich:\n';
 
   @override
   String get report => 'Report';
@@ -475,6 +475,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get warningBoutGenerate =>
       'Diese Aktion überschreibt Kämpfe der geänderten Gewichtsklassen. Um einzelne Kämpfe zu bearbeiten, nutze die Seite zur Kampf-Bearbeitung. Bist du sicher, dass du fortfahren möchtest?';
+
+  @override
+  String get boutLineupMismatch => 'Kämpfe weichen von den Aufstellungen ab';
 
   @override
   String get warningBoutLineupMismatch =>
