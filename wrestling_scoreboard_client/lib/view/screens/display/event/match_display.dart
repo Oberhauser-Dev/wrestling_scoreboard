@@ -110,6 +110,7 @@ class MatchDisplay extends ConsumerWidget {
                                         return Column(
                                           children: [
                                             InkWell(
+                                              mouseCursor: WidgetStateMouseCursor.clickable,
                                               onTap: () => TeamMatchBoutDisplay.navigateTo(context, teamMatchBout),
                                               child: IntrinsicHeight(
                                                 child: BoutListItem(

@@ -117,6 +117,7 @@ class CompetitionDisplay extends StatelessWidget {
                           Widget matDisplay;
                           if (matCompetitionBout != null) {
                             matDisplay = InkWell(
+                              mouseCursor: WidgetStateMouseCursor.clickable,
                               onTap: () => CompetitionBoutDisplay.navigateTo(context, matCompetitionBout!),
                               child: SingleConsumer<Bout>(
                                 id: matCompetitionBout.bout.id,
@@ -215,6 +216,7 @@ class _CompetitionBoutListItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final width = MediaQuery.of(context).size.width;
     return InkWell(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       onTap: () => CompetitionBoutDisplay.navigateTo(context, competitionBout),
       child: IntrinsicHeight(
         child: DefaultTextStyle.merge(

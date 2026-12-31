@@ -247,6 +247,7 @@ class LeagueDisplay extends ConsumerWidget {
                                         return Column(
                                           children: [
                                             InkWell(
+                                              mouseCursor: WidgetStateMouseCursor.clickable,
                                               onTap: () => TeamOverview.navigateTo(context, team),
                                               child: IntrinsicHeight(
                                                 child: Row(

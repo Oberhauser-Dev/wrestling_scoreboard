@@ -64,6 +64,7 @@ class ActionsWidget extends ConsumerWidget {
                         return MenuAnchor(
                           builder: (context, controller, child) {
                             return InkWell(
+                              mouseCursor: WidgetStateMouseCursor.clickable,
                               child: child,
                               onTap: () {
                                 if (controller.isOpen) {
