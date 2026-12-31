@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
+import 'package:wrestling_scoreboard_client/localization/country.dart';
 import 'package:wrestling_scoreboard_client/localization/date_time.dart';
 import 'package:wrestling_scoreboard_client/localization/gender.dart';
 import 'package:wrestling_scoreboard_client/localization/person_role.dart';
@@ -88,9 +89,7 @@ mixin AbstractPersonOverview<T extends DataObject> implements AbstractOverview<P
               iconData: Icons.description,
             ),
             ContentItem.icon(
-              title: person.nationality == null
-                  ? '-'
-                  : '${person.nationality?.nationality} (${person.nationality?.isoShortName})',
+              title: person.nationality?.localizeWithNativeName(context) ?? '-',
               subtitle: localizations.nationality,
               iconData: Icons.location_on,
             ),

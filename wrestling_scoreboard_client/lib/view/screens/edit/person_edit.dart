@@ -2,6 +2,7 @@ import 'package:country/country.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
+import 'package:wrestling_scoreboard_client/localization/country.dart';
 import 'package:wrestling_scoreboard_client/localization/gender.dart';
 import 'package:wrestling_scoreboard_client/provider/network_provider.dart';
 import 'package:wrestling_scoreboard_client/view/screens/edit/common.dart';
@@ -105,13 +106,12 @@ abstract class AbstractPersonEditState<T extends AbstractPersonEdit> extends Con
           onSaved: (Country? value) => setState(() {
             _nationality = value;
           }),
-          itemAsString: (u) => '${u.nationality} (${u.isoShortName})',
+          itemAsString: (u) => u.localizeWithNativeName(context),
+          sortBy: (a, b) => a.compareLocalizedTo(context, b),
           asyncItems: (String filter) async {
             return Countries.values;
           },
-          onFilter: (Country item, String filter) {
-            return (item.nationality ?? '').toLowerCase().contains(filter);
-          },
+          onFilter: (Country item, String filter) => item.matches(context, filter),
         ),
       ),
     ];
