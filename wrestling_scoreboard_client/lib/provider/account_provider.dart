@@ -63,8 +63,15 @@ Future<List<UserPermission>> userPermissions(Ref ref) async {
   return await dataManager.getUserPermissions();
 }
 
-/// The privilege of the user on all entities, by its global permission.
-@Riverpod(dependencies: [userPermissions])
-Future<UserPrivilege> effectivePrivilege(Ref ref) async {
-  return (await ref.watch(userPermissionsProvider.future)).globalPrivilege;
+/// The effective privilege of the user on the [entity], or the global privilege, if there is no [entity].
+/// The entity is identified by its table and id, so that the privilege is not requested again on each change of it.
+@Riverpod(dependencies: [DataManagerNotifier, userPermissions])
+Future<UserPrivilege> effectivePrivilege(Ref ref, {({String tableName, int id})? entity}) async {
+  final permissions = await ref.watch(userPermissionsProvider.future);
+  final globalPrivilege = permissions.globalPrivilege;
+  if (entity == null || globalPrivilege >= UserPrivilege.admin) return globalPrivilege;
+  // Scoped permissions only extend the global privilege, so avoid the request, if none of them grants more.
+  if (permissions.every((permission) => permission.privilege <= globalPrivilege)) return globalPrivilege;
+  final dataManager = await ref.watch(dataManagerProvider);
+  return await dataManager.getPrivilege(tableName: entity.tableName, id: entity.id);
 }

@@ -562,6 +562,9 @@ class MockDataManager extends DataManager {
   ];
 
   @override
+  Future<UserPrivilege> getPrivilege({required String tableName, required int id}) async => UserPrivilege.admin;
+
+  @override
   Future<String> updateUser(User user) {
     // TODO: implement changePassword
     throw UnimplementedError();

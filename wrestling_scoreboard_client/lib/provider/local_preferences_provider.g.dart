@@ -1002,7 +1002,7 @@ final class BackupEnabledNotifierProvider extends $NotifierProvider<BackupEnable
   }
 }
 
-String _$backupEnabledNotifierHash() => r'1a15930737167f7b4c881b3870b905c231648a0c';
+String _$backupEnabledNotifierHash() => r'9225969e1e9d42006d24059710a63449f2e17267';
 
 abstract class _$BackupEnabledNotifier extends $Notifier<Raw<Future<bool>>> {
   Raw<Future<bool>> build();

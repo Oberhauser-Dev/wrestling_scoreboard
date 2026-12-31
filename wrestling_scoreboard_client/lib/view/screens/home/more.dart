@@ -24,7 +24,7 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localizations = context.l10n;
-    final isAdmin = ref.watch(effectivePrivilegeProvider).value == UserPrivilege.admin;
+    final isAdmin = ref.watch(effectivePrivilegeProvider()).value == UserPrivilege.admin;
 
     return WindowStateScaffold(
       appBarTitle: Text(localizations.more),
