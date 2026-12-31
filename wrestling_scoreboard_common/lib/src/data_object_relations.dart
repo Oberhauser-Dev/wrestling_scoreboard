@@ -137,7 +137,8 @@ const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations =
   CompetitionParticipation: {
     CompetitionLineup: [DataObjectRelation('competition_lineup_id', inheritsAccess: true)],
     Membership: [DataObjectRelation('membership_id')],
-    CompetitionWeightCategory: [DataObjectRelation('weight_category_id')],
+    // The weight category belongs to a competition, too, so it must not be the one of another.
+    CompetitionWeightCategory: [DataObjectRelation('weight_category_id', inheritsAccess: true)],
   },
   TeamMatchBout: {
     TeamMatch: [DataObjectRelation('team_match_id', inheritsAccess: true)],
@@ -150,7 +151,7 @@ const Map<Type, Map<Type, List<DataObjectRelation>>> directDataObjectRelations =
   },
   CompetitionBout: {
     Competition: [DataObjectRelation('competition_id', inheritsAccess: true)],
-    CompetitionWeightCategory: [DataObjectRelation('weight_category_id')],
+    CompetitionWeightCategory: [DataObjectRelation('weight_category_id', inheritsAccess: true)],
     Bout: [DataObjectRelation('bout_id', isListed: false, grantsAccess: true)],
   },
   CompetitionLineup: {

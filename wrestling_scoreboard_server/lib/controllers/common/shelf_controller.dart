@@ -54,6 +54,12 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     return Response.ok(jsonEncode(await readWithAccess(int.parse(id), access: access)));
   }
 
+  /// The effective privilege of the user on the entity, e.g. to only offer permitted actions.
+  Future<Response> getRequestPrivilege(Request request, AccessControl access, String id) async {
+    final privilege = await access.getPrivilege(this, int.parse(id));
+    return Response.ok(jsonEncode(privilege.name));
+  }
+
   Future<Response> getRequestMany(Request request, AccessControl access) async {
     if (request.isRaw) return Response.ok(rawJsonEncode(await readManyRawWithAccess(access: access)));
     return Response.ok(jsonEncode(await readManyWithAccess(access: access)));

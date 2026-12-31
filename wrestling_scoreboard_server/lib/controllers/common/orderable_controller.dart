@@ -4,6 +4,7 @@ import 'package:postgres/postgres.dart' as psql;
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/shelf_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
 import 'package:wrestling_scoreboard_server/request.dart';
@@ -13,24 +14,32 @@ import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
 mixin OrderableController<T extends PosOrderable> on ShelfController<T> {
   Future<Response> postRequestReorder(Request request, AccessControl access, String idAsStr) async {
     final id = int.tryParse(idAsStr);
-    if (id == null) {
-      return Response.badRequest(body: 'Id "$idAsStr" cannot be parsed');
-    }
-
-    await access.checkUpdate(this, id);
+    if (id == null) throw InvalidParameterException('Id "$idAsStr" cannot be parsed');
 
     final newPos = jsonDecode(await request.readAsString());
-    if (newPos is! int) {
-      return Response.badRequest(body: 'newPos "$newPos" cannot be parsed');
-    }
+    if (newPos is! int) throw InvalidParameterException('newPos "$newPos" cannot be parsed');
 
     final filterTypes = request.filterTypes.map((ft) => getTypeFromTableName(ft)).toList();
     final filterIds = request.filterIds;
     if (filterTypes.length != filterIds.length) {
-      return Response.badRequest(body: 'FilterIds and FilterTypes have a different length');
+      throw InvalidParameterException('FilterIds and FilterTypes have a different length');
+    }
+
+    // Other filters could select the entities of several lists, e.g. the age categories of all competitions.
+    final parentTypes = (directDataObjectRelations[T] ?? const {}).entries
+        .where((entry) => entry.value.any((relation) => relation.inheritsAccess))
+        .map((entry) => entry.key);
+    if (!filterTypes.every(parentTypes.contains)) {
+      throw InvalidParameterException('Only the parents of $T (${parentTypes.join(', ')}) can be used as filters');
     }
 
     final indexedFilter = Iterable<int>.generate(filterTypes.length);
+
+    await access.checkUpdate(this, id);
+    // The other entities of the list are moved, too.
+    for (final i in indexedFilter) {
+      await access.checkUpdate(ShelfController.getControllerFromDataType(filterTypes[i])!, filterIds[i]);
+    }
     final conditions = indexedFilter
         .map((i) => '${directDataObjectRelations[T]![filterTypes[i]]!.first.foreignKey} = @fid$i')
         .toList();
