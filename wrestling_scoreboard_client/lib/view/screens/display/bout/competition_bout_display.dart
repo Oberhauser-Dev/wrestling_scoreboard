@@ -74,6 +74,15 @@ class CompetitionBoutDisplay extends ConsumerWidget {
                               weightCategory: competitionBout.weightCategory,
                             );
 
+                        // Participants are only paired within their pool before the (semi-)finals.
+                        final poolGroup = switch (competitionBout.roundType) {
+                          RoundType.elimination ||
+                          RoundType.repechage => (homeParticipation ?? guestParticipation)?.poolGroups.elementAtOrNull(
+                            competitionBout.phasePos,
+                          ),
+                          RoundType.semiFinals || RoundType.finals => null,
+                        };
+
                         return BoutScreen(
                           wrestlingEvent: competition,
                           // TODO: Need to be able to define official per bout
@@ -83,6 +92,9 @@ class CompetitionBoutDisplay extends ConsumerWidget {
                           bouts: matCompetitionBouts.map((e) => e.bout).toList(),
                           boutIndex: matCompetitionBoutIndex,
                           bout: bout,
+                          pool: poolGroup?.toLetter(),
+                          round: competitionBout.displayRound,
+                          rank: competitionBout.displayRanks,
                           mat: competitionBout.displayMat,
                           actions: [
                             DefaultResponsiveScaffoldActionItem(
