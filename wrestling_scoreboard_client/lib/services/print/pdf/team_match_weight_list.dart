@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart';
+import 'package:wrestling_scoreboard_client/localization/date_time.dart';
 import 'package:wrestling_scoreboard_client/localization/wrestling_style.dart';
 import 'package:wrestling_scoreboard_client/services/print/pdf/components.dart';
 import 'package:wrestling_scoreboard_client/services/print/pdf/pdf_sheet.dart';
@@ -134,13 +135,15 @@ class TeamMatchWeightList extends PdfSheet {
 
     List<TableColumnWidth> participantStateColumnWidths() => [
       const FlexColumnWidth(0.8), // Weight
-      const FlexColumnWidth(2.2), // Name
+      const FlexColumnWidth(2), // Name
+      const FlexColumnWidth(1), // Date of birth
       const FlexColumnWidth(1), // No
       const FlexColumnWidth(0.5), // Status
     ];
 
     List<Widget> buildTeamFooter(BoutRole role) {
       return [
+        Container(color: role.pdfColor, height: cellHeight),
         Container(color: role.pdfColor, height: cellHeight),
         Container(color: role.pdfColor, height: cellHeight),
         Container(color: role.pdfColor, height: cellHeight),
@@ -163,6 +166,15 @@ class TeamMatchWeightList extends PdfSheet {
         ),
         buildTextCell(
           localizations.name,
+          height: headerCellHeight,
+          color: color,
+          fontSize: headerFontSize,
+          textColor: textColor,
+          borderColor: textColor,
+          margin: marginBottom,
+        ),
+        buildTextCell(
+          localizations.dateOfBirth,
           height: headerCellHeight,
           color: color,
           fontSize: headerFontSize,
@@ -204,7 +216,13 @@ class TeamMatchWeightList extends PdfSheet {
       final membership = teamMatchParticipation?.membership;
       return [
         buildTextCell(teamMatchParticipation?.weight?.toString() ?? '', height: cellHeight, fontSize: cellFontSize),
-        buildTextCell(membership?.person.fullName ?? '', height: cellHeight, fontSize: cellFontSize),
+        buildTextCell(membership?.person.fullName ?? '', height: cellHeight, fontSize: cellFontSize, singleLine: true),
+        buildTextCell(
+          membership?.person.birthDate?.toDateStringFromLocaleName(localizations.localeName) ?? '',
+          height: cellHeight,
+          fontSize: cellFontSize,
+          singleLine: true,
+        ),
         buildTextCell(membership?.no ?? '', height: cellHeight, fontSize: cellFontSize),
         buildTextCell(teamMatchParticipation?.eligibilityStatusText ?? '', height: cellHeight, fontSize: cellFontSize),
       ];
@@ -224,7 +242,7 @@ class TeamMatchWeightList extends PdfSheet {
             Container(height: titleCellHeight),
             Container(height: titleCellHeight),
             Container(height: titleCellHeight),
-            ...teamMatchPdfCommon.buildTeamHeader(lineup.team, lineupRole, columnSpan: 4),
+            ...teamMatchPdfCommon.buildTeamHeader(lineup.team, lineupRole, columnSpan: 5),
             Container(height: titleCellHeight),
           ],
         ),
@@ -289,7 +307,7 @@ class TeamMatchWeightList extends PdfSheet {
         TableRow(
           children: [
             TableCell(
-              columnSpan: 4 + 4,
+              columnSpan: 4 + 5,
               child: buildTextCell(
                 localizations.substitutes,
                 borderWidth: 0,
