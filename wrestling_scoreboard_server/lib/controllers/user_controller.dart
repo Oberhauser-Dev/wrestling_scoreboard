@@ -46,18 +46,18 @@ class SecuredUserController extends ShelfController<SecuredUser> {
   // The handlers are overridden, so that no entry point of this controller exposes credentials:
   // accounts are only received and sent as [User].
 
-  /// The accounts of all users as [User] for admins.
+  /// The accounts of all users as [User], so that global and scoped admins can grant them permissions.
   @override
   Future<Response> getRequestMany(Request request, AccessControl access) async {
-    await access.checkGlobal(controllerPrivilege);
+    await access.checkAnyAdmin();
     final users = await getMany(obfuscate: false);
     return Response.ok(jsonEncode(users.map((user) => user.toUser()).toList()));
   }
 
-  /// A single account as [User] for admins.
+  /// A single account as [User] for global and scoped admins, like the list of all accounts.
   @override
   Future<Response> getRequestSingle(Request request, AccessControl access, String id) async {
-    await access.checkGlobal(controllerPrivilege);
+    await access.checkAnyAdmin();
     final user = await getSingle(int.parse(id), obfuscate: false);
     return Response.ok(jsonEncode(user.toUser()));
   }
@@ -111,6 +111,7 @@ class SecuredUserController extends ShelfController<SecuredUser> {
   /// Sends the account to admins, but only without credentials.
   void _broadcastUser(int id) => broadcastUpdateSingle<User>(
     (obfuscate) async => (await getSingle(id, obfuscate: obfuscate)).toUser(),
+    id: id,
     controller: this,
   );
 

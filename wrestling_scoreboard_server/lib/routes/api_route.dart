@@ -60,6 +60,7 @@ class ApiRoute {
             request,
             access,
             id,
+            propertyType: propertyType,
             // The path only contains the types, so combine all foreign keys, e.g. of the red and the blue athlete.
             foreignKeys: listedRelations.map((relation) => relation.foreignKey).toList(),
           ),
@@ -91,6 +92,7 @@ class ApiRoute {
 
     final userController = SecuredUserController();
     // Admin: Accounts are only exposed as users without credentials, never as secured users.
+    // Global and scoped admins, see the handler.
     router.restrictedGet('/${User.cTableName}s', userController.getRequestMany);
     router.restrictedGetOne('/${User.cTableName}/<id|[0-9]+>', userController.getRequestSingle);
     router.restrictedPost('/${User.cTableName}', userController.postRequestSingle);

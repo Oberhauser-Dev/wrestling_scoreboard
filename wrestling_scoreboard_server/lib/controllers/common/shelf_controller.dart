@@ -65,17 +65,20 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     return Response.ok(jsonEncode(await readManyWithAccess(access: access)));
   }
 
-  /// Lists the entities, which reference the entity with the [id] by any of the [foreignKeys].
+  /// Lists the entities, which reference the entity of the [propertyType] with the [id] by any of the [foreignKeys].
   Future<Response> getRequestManyOf(
     Request request,
     AccessControl access,
     String id, {
+    required Type propertyType,
     required List<String> foreignKeys,
   }) async {
+    final of = (type: propertyType, id: int.parse(id));
     final conditions = foreignKeys.map((foreignKey) => '$foreignKey = @id').toList();
     if (request.isRaw) {
       final many = await readManyRawWithAccess(
         access: access,
+        of: of,
         conditions: conditions,
         conjunction: Conjunction.or,
         substitutionValues: {'id': id},
@@ -84,6 +87,7 @@ abstract class ShelfController<T extends DataObject> extends EntityController<T>
     }
     final many = await readManyWithAccess(
       access: access,
+      of: of,
       conditions: conditions,
       conjunction: Conjunction.or,
       substitutionValues: {'id': id},

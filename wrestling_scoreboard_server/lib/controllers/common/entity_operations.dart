@@ -5,6 +5,7 @@ import 'package:wrestling_scoreboard_server/controllers/common/entity_controller
 import 'package:wrestling_scoreboard_server/controllers/common/exceptions.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
 import 'package:wrestling_scoreboard_server/services/access_control.dart';
+import 'package:wrestling_scoreboard_server/services/scope_resolver.dart';
 
 final _logger = Logger('EntityOperations');
 
@@ -52,17 +53,20 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
 
   /// Reads the entity with the [id]. Personal data is obfuscated, if the user must not see it.
   Future<T> readWithAccess(int id, {required AccessControl access}) async {
-    return await getSingle(id, obfuscate: await access.checkRead(this));
+    return await getSingle(id, obfuscate: await access.checkRead(this, (type: T, id: id)));
   }
 
   /// Like [readWithAccess], but as raw data.
   Future<Map<String, dynamic>> readRawWithAccess(int id, {required AccessControl access}) async {
-    return await getSingleRaw(id, obfuscate: await access.checkRead(this));
+    return await getSingleRaw(id, obfuscate: await access.checkRead(this, (type: T, id: id)));
   }
 
   /// Reads the entities, which match the [conditions]. Personal data is obfuscated, if the user must not see it.
+  ///
+  /// If the entities belong to another entity, it is given by [of], e.g. the club of its teams.
   Future<List<T>> readManyWithAccess({
     required AccessControl access,
+    EntityRef? of,
     List<String>? conditions,
     Conjunction conjunction = Conjunction.and,
     Map<String, dynamic>? substitutionValues,
@@ -71,13 +75,14 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
       conditions: conditions,
       conjunction: conjunction,
       substitutionValues: substitutionValues,
-      obfuscate: await access.checkRead(this),
+      obfuscate: await access.checkRead(this, of),
     );
   }
 
   /// Like [readManyWithAccess], but as raw data.
   Future<List<Map<String, dynamic>>> readManyRawWithAccess({
     required AccessControl access,
+    EntityRef? of,
     List<String>? conditions,
     Conjunction conjunction = Conjunction.and,
     Map<String, dynamic>? substitutionValues,
@@ -86,7 +91,7 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
       conditions: conditions,
       conjunction: conjunction,
       substitutionValues: substitutionValues,
-      obfuscate: await access.checkRead(this),
+      obfuscate: await access.checkRead(this, of),
     );
   }
 
@@ -128,7 +133,10 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
     // TODO: Only broadcast the raw entity, as nested entities sent along by the client are neither checked nor saved.
     //  Clients mostly listen to the nested entities themselves anyway, see https://github.com/Oberhauser-Dev/wrestling_scoreboard/issues/323
     // Reuse the received entity, if it does not need to be obfuscated.
-    broadcastUpdateSingle<T>((obfuscate) async => obfuscate ? await getSingle(single.id!, obfuscate: true) : single);
+    broadcastUpdateSingle<T>(
+      (obfuscate) async => obfuscate ? await getSingle(single.id!, obfuscate: true) : single,
+      id: single.id!,
+    );
     if (single is Bout /* Bout result changes ranking */ ||
         single is BoutAction /* Order of BoutAction changes */ ||
         single is CompetitionBout /* Mat changes in display */ ) {
@@ -148,6 +156,7 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
     broadcastUpdateSingleRaw(
       (obfuscate) async => obfuscate ? await getSingleRaw(single['id'], obfuscate: true) : single,
       dataType: T,
+      id: single['id'] as int,
     );
     if (T == BoutAction /* Order of BoutAction changes */ || T == CompetitionBout /* Mat changes in display */ ) {
       // Lists only need an update, if the order of their items has changed, as clients listen to the entity itself.
