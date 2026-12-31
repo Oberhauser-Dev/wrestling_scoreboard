@@ -21,6 +21,10 @@ class ScoreSheet extends PdfSheet {
     required this.boutConfig,
     required this.boutRules,
     required this.weightClass,
+    this.pool,
+    this.round,
+    this.rank,
+    this.mat,
     super.baseColor,
     super.accentColor,
     required super.buildContext,
@@ -33,6 +37,18 @@ class ScoreSheet extends PdfSheet {
   final List<BoutResultRule> boutRules;
   final WrestlingEvent wrestlingEvent;
   final Map<Person, PersonRole> officials;
+
+  /// The pool group of the participants, e.g. `A`. Is null, if the pool doesn't matter, e.g. in finals.
+  final String? pool;
+
+  /// The round of the competition, starting at 1.
+  final int? round;
+
+  /// The ranks, which are fought for in a competition, e.g. `1+2`.
+  final String? rank;
+
+  /// The mat number, starting at 1.
+  final int? mat;
 
   WrestlingEvent get event => wrestlingEvent;
 
@@ -194,29 +210,34 @@ class ScoreSheet extends PdfSheet {
               color: PdfColors.grey300,
               pencilColor: PdfSheet.pencilColor,
             ),
-            // buildFormCell(
-            //     title: localizations.pool.toUpperCase(),
-            //     content: bout.pool?.toString() ?? '',
-            //     color: PdfColors.grey300,
-            //     pencilColor: PdfSheet.pencilColor),
-            buildFormCell(
-              title: localizations.round.toUpperCase(),
-              content: '',
-              color: PdfColors.grey300,
-              pencilColor: PdfSheet.pencilColor,
-            ),
-            buildFormCell(
-              title: localizations.place.toUpperCase(),
-              content: '',
-              color: PdfColors.grey300,
-              pencilColor: PdfSheet.pencilColor,
-            ),
-            buildFormCell(
-              title: localizations.mat.toUpperCase(),
-              content: '',
-              color: PdfColors.grey300,
-              pencilColor: PdfSheet.pencilColor,
-            ),
+            // Team matches have neither pools, rounds nor placements, and take place on a single mat.
+            if (wrestlingEvent is Competition) ...[
+              if (pool != null)
+                buildFormCell(
+                  title: localizations.pool.toUpperCase(),
+                  content: pool,
+                  color: PdfColors.grey300,
+                  pencilColor: PdfSheet.pencilColor,
+                ),
+              buildFormCell(
+                title: localizations.round.toUpperCase(),
+                content: round?.toString() ?? '',
+                color: PdfColors.grey300,
+                pencilColor: PdfSheet.pencilColor,
+              ),
+              buildFormCell(
+                title: localizations.rank.toUpperCase(),
+                content: rank ?? '',
+                color: PdfColors.grey300,
+                pencilColor: PdfSheet.pencilColor,
+              ),
+              buildFormCell(
+                title: localizations.mat.toUpperCase(),
+                content: mat?.toString() ?? '',
+                color: PdfColors.grey300,
+                pencilColor: PdfSheet.pencilColor,
+              ),
+            ],
           ],
         ),
       ],

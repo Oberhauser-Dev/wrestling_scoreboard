@@ -45,6 +45,9 @@ class BoutScreen extends ConsumerStatefulWidget {
   final WeightClass? weightClass;
   final AgeCategory? ageCategory;
   final String? roundDescription;
+  final String? pool;
+  final int? round;
+  final String? rank;
   final int? mat;
 
   // TODO: may overwrite in settings to be more flexible
@@ -72,6 +75,9 @@ class BoutScreen extends ConsumerStatefulWidget {
     this.ageCategory,
     this.weightR,
     this.weightB,
+    this.pool,
+    this.round,
+    this.rank,
     this.mat,
   });
 
@@ -693,6 +699,10 @@ class BoutState extends ConsumerState<BoutScreen> {
             boutConfig: boutConfig,
             boutRules: boutRules,
             weightClass: weightClass,
+            pool: widget.pool,
+            round: widget.round,
+            rank: widget.rank,
+            mat: widget.mat,
           ).buildPdf();
           await Printing.sharePdf(bytes: bytes, filename: '${bout.getFileBaseName(widget.wrestlingEvent)}.pdf');
         }
