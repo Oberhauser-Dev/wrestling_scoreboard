@@ -44,6 +44,8 @@ class ApiRoute {
       router.restrictedDeleteOne('$typeRoute/<id|[0-9]+>', controller.deleteRequestSingle);
       router.restrictedGet('${typeRoute}s', controller.getRequestMany);
       router.restrictedGetOne('$typeRoute/<id|[0-9]+>', controller.getRequestSingle);
+      // Everyone can ask, the privilege is none without a permission.
+      router.restrictedGetOne('$typeRoute/<id|[0-9]+>/privilege', controller.getRequestPrivilege);
     }
 
     // Generate GET endpoints simple object relations

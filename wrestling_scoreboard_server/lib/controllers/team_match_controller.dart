@@ -56,6 +56,8 @@ class TeamMatchController extends ShelfController<TeamMatch>
 
   /// isReset: delete all previous Bouts and TeamMatchBouts, else reuse the states
   Future<Response> generateInitialBouts(Request request, AccessControl access, String id) async {
+    // The bouts belong to the match.
+    await access.checkUpdate(this, int.parse(id));
     final isReset = (request.url.queryParameters['isReset'] ?? '').parseBool();
     final teamMatch = (await getSingle(int.parse(id), obfuscate: false));
     final oldTmBouts = (await TeamMatchBoutController().getByTeamMatch(teamMatch.id!, obfuscate: false));

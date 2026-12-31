@@ -97,7 +97,7 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   /// Creates the [single] entity and broadcasts the lists, which contain it. Returns its id.
   Future<int> createWithAccess(T single, {required AccessControl access}) async {
     _log('create');
-    await access.checkCreate(this);
+    await access.checkCreate(this, single.toRaw());
     await beforeCreate(single);
     single = single.copyWithId(await createSingle(single)) as T;
     await afterCreate(single);
@@ -108,8 +108,8 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   /// Like [createWithAccess], but for raw data.
   Future<int> createRawWithAccess(Map<String, dynamic> single, {required AccessControl access}) async {
     _log('create');
-    await access.checkCreate(this);
     _validateRaw(single);
+    await access.checkCreate(this, single);
     single['id'] = await createSingleRaw(single);
     broadcastDependantsRaw<T>(single);
     return single['id'];
@@ -118,13 +118,15 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   /// Updates the [single] entity and broadcasts it. Returns its id.
   Future<int> updateWithAccess(T single, {required AccessControl access}) async {
     _log('update', single.id);
-    await access.checkUpdate(this, single.id!);
+    await access.checkUpdate(this, single.id!, raw: single.toRaw());
     final previous = await getSingle(single.id!, obfuscate: false);
     // Nothing changed, so there is nothing to write and to broadcast.
     if (previous == single) return single.id!;
     await beforeUpdate(single, previous: previous);
     await updateSingle(single);
     await afterUpdate(single, previous: previous);
+    // TODO: Only broadcast the raw entity, as nested entities sent along by the client are neither checked nor saved.
+    //  Clients mostly listen to the nested entities themselves anyway, see https://github.com/Oberhauser-Dev/wrestling_scoreboard/issues/323
     // Reuse the received entity, if it does not need to be obfuscated.
     broadcastUpdateSingle<T>((obfuscate) async => obfuscate ? await getSingle(single.id!, obfuscate: true) : single);
     if (single is Bout /* Bout result changes ranking */ ||
@@ -140,7 +142,7 @@ mixin EntityOperations<T extends DataObject> on EntityController<T> {
   Future<int> updateRawWithAccess(Map<String, dynamic> single, {required AccessControl access}) async {
     _log('update', single['id']);
     _validateRaw(single);
-    await access.checkUpdate(this, single['id']);
+    await access.checkUpdate(this, single['id'], raw: single);
     await updateSingleRaw(single);
     // Reuse the received data, if it does not need to be obfuscated.
     broadcastUpdateSingleRaw(
