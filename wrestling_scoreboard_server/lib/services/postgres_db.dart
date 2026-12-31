@@ -9,6 +9,7 @@ import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/entity_controller.dart';
 import 'package:wrestling_scoreboard_server/services/base_dir.dart';
 import 'package:wrestling_scoreboard_server/services/environment.dart';
+import 'package:wrestling_scoreboard_server/services/scope_resolver.dart';
 
 const _isReleaseMode = bool.fromEnvironment('dart.vm.product');
 
@@ -236,6 +237,7 @@ extension DatabaseExt on PostgresDb {
   /// as DataObjects may not in sync with the tables.
   Future<void> _prepare() async {
     await EntityController.initAll();
+    await ScopeResolver.init();
   }
 
   Future<String> export() async {
