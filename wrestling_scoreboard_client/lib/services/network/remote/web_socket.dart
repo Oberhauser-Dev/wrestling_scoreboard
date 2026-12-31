@@ -130,7 +130,7 @@ class WebSocketManager {
                   (l10n) => l10n.webSocketConnectionFailed,
                   clearSnackBars: true,
                   actionBuilder: (l10n) => SnackBarAction(
-                    label: l10n.changeWebSocketSettings,
+                    label: l10n.settings,
                     onPressed: () =>
                         rootNavigatorKey.currentContext?.push('/${MoreScreen.route}/${CustomSettingsScreen.route}'),
                   ),

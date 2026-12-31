@@ -464,9 +464,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get webSocketConnectionRefused => 'Websocket-Verbindung vom Server abgelehnt.';
 
   @override
-  String get changeWebSocketSettings => 'Einstellung für Websocket-Verbindung ändern';
-
-  @override
   String get errorOccurred => 'Etwas ist schief gelaufen :/';
 
   @override

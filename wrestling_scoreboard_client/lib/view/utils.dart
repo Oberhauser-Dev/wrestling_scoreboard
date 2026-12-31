@@ -32,7 +32,7 @@ void showAppSnackBar(
   if (clearSnackBars) scaffoldMessengerKey.currentState?.clearSnackBars();
   final l10n = context.l10n;
   scaffoldMessengerKey.currentState?.showSnackBar(
-    SnackBar(content: Text(messageBuilder(l10n)), action: actionBuilder?.call(l10n), actionOverflowThreshold: 1),
+    SnackBar(content: Text(messageBuilder(l10n)), action: actionBuilder?.call(l10n)),
   );
 }
 

@@ -460,9 +460,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webSocketConnectionRefused => 'Websocket connection refused by server.';
 
   @override
-  String get changeWebSocketSettings => 'Change Websocket connection settings';
-
-  @override
   String get errorOccurred => 'Something went wrong :/';
 
   @override
