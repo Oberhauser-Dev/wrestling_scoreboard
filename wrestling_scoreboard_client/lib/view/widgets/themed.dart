@@ -29,6 +29,10 @@ class ThemedContainer extends StatelessWidget {
   }
 }
 
+/// The theme of the display screens.
+///
+/// Buttons show the click cursor on all platforms, as Flutter only does it on the web by default.
+/// The cursor of an [InkWell] cannot be themed, so it has to be set separately.
 class DisplayTheme extends StatelessWidget {
   final Widget child;
 
@@ -36,9 +40,15 @@ class DisplayTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const buttonStyle = ButtonStyle(mouseCursor: WidgetStateMouseCursor.clickable);
     return Theme(
       data: Theme.of(context).copyWith(
         scaffoldBackgroundColor: Theme.of(context).brightness == Brightness.light ? Colors.white : Colors.black,
+        elevatedButtonTheme: const ElevatedButtonThemeData(style: buttonStyle),
+        iconButtonTheme: const IconButtonThemeData(style: buttonStyle),
+        menuButtonTheme: const MenuButtonThemeData(style: buttonStyle),
+        outlinedButtonTheme: const OutlinedButtonThemeData(style: buttonStyle),
+        textButtonTheme: const TextButtonThemeData(style: buttonStyle),
       ),
       child: child,
     );

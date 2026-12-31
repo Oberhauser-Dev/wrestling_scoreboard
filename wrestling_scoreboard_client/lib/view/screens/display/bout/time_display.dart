@@ -96,50 +96,53 @@ class TimeDisplayState extends ConsumerState<TimeDisplay> {
         // In high contrast mode, outline the paused time instead of lowering its contrast.
         final outlined = !_stopwatch.isRunning && MediaQuery.highContrastOf(context);
         final textColor = _stopwatch.isRunning || outlined ? color : context.emphasis.onSurfaceVariant(color);
-        return GestureDetector(
-          onTap: () async {
-            final val = await showDurationDialog(
-              context: context,
-              initialDuration: adjustedTime(),
-              maxValue: widget.maxDuration,
-            );
-            if (val != null) {
-              _stopwatch.elapsed = val.invertIf(isTimeCountDown, max: widget.maxDuration);
-            }
-          },
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ScaledText(
-                adjustedTime().formatMinutesAndSeconds(),
-                fontSize: widget.fontSize ?? 14,
-                color: textColor,
-                outlined: outlined,
-                minFontSize: widget.minFontSize ?? 12,
-                softWrap: false,
-                fontWeight: FontWeight.w600,
-              ),
-              if (widget.showDeciSecond)
-                Padding(
-                  // Align deci seconds to the text baseline
-                  padding: EdgeInsets.symmetric(
-                    vertical: ((widget.fontSize ?? 14) / 4) * MediaQuery.of(context).size.width / 1000,
-                  ),
-                  // Avoid jumping of the deci seconds by using a fixed width container, e.g. see font "Albert Sans".
-                  child: ScaledContainer(
-                    width: 0.02,
-                    child: ScaledText(
-                      adjustedTime().formatDeciSeconds(),
-                      fontSize: (widget.fontSize ?? 14) / 4,
-                      color: textColor,
-                      outlined: outlined,
-                      minFontSize: 8,
-                      softWrap: false,
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: () async {
+              final val = await showDurationDialog(
+                context: context,
+                initialDuration: adjustedTime(),
+                maxValue: widget.maxDuration,
+              );
+              if (val != null) {
+                _stopwatch.elapsed = val.invertIf(isTimeCountDown, max: widget.maxDuration);
+              }
+            },
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ScaledText(
+                  adjustedTime().formatMinutesAndSeconds(),
+                  fontSize: widget.fontSize ?? 14,
+                  color: textColor,
+                  outlined: outlined,
+                  minFontSize: widget.minFontSize ?? 12,
+                  softWrap: false,
+                  fontWeight: FontWeight.w600,
+                ),
+                if (widget.showDeciSecond)
+                  Padding(
+                    // Align deci seconds to the text baseline
+                    padding: EdgeInsets.symmetric(
+                      vertical: ((widget.fontSize ?? 14) / 4) * MediaQuery.of(context).size.width / 1000,
+                    ),
+                    // Avoid jumping of the deci seconds by using a fixed width container, e.g. see font "Albert Sans".
+                    child: ScaledContainer(
+                      width: 0.02,
+                      child: ScaledText(
+                        adjustedTime().formatDeciSeconds(),
+                        fontSize: (widget.fontSize ?? 14) / 4,
+                        color: textColor,
+                        outlined: outlined,
+                        minFontSize: 8,
+                        softWrap: false,
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },

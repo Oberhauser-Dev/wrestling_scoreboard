@@ -50,6 +50,7 @@ class CompetitionParticipationItem extends ConsumerWidget {
             ScaledContainer(
               width: CompetitionParticipationItem.nameRelativeWidth,
               child: InkWell(
+                mouseCursor: WidgetStateMouseCursor.clickable,
                 onTap: () => CompetitionParticipationOverview.navigateTo(context, participation),
                 child: ScaledText(
                   participation.membership.person.fullName,
@@ -105,6 +106,7 @@ class CompetitionParticipationItem extends ConsumerWidget {
                   }
                   final technicalPoints = AthleteBoutState.getTechnicalPoints(competitionBoutsOfRound[cBout]!, role);
                   item = InkWell(
+                    mouseCursor: WidgetStateMouseCursor.clickable,
                     onTap: () => CompetitionBoutDisplay.navigateTo(context, cBout),
                     child: Container(
                       decoration: BoxDecoration(border: Border.all(color: role.color(context))),
