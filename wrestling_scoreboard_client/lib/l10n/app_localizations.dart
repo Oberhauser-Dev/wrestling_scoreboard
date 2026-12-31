@@ -947,12 +947,6 @@ abstract class AppLocalizations {
   /// **'Websocket connection refused by server.'**
   String get webSocketConnectionRefused;
 
-  /// No description provided for @changeWebSocketSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Change Websocket connection settings'**
-  String get changeWebSocketSettings;
-
   /// No description provided for @errorOccurred.
   ///
   /// In en, this message translates to:

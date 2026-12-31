@@ -189,7 +189,6 @@
   "webSocketConnectionFailed": "Websocket connection could not be established or was closed by server.",
   "webSocketConnectionLost": "Websocket connection closed by server.",
   "webSocketConnectionRefused": "Websocket connection refused by server.",
-  "changeWebSocketSettings": "Change Websocket connection settings",
   "errorOccurred": "Something went wrong :/",
   "notFoundException": "Element was not found :/",
   "invalidParameterException": "The change was not successful, please check your input parameters.",
