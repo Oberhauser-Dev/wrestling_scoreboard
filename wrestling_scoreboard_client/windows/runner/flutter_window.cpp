@@ -27,14 +27,17 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
-  flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
-  });
-
-  // Flutter can complete the first frame before the "show window" callback is
-  // registered. The following call ensures a frame is pending to ensure the
-  // window is shown. It is a no-op if the first frame hasn't completed yet.
-  flutter_controller_->ForceRedraw();
+  // CUSTOM: Do not show this window, it has to stay hidden, see flutter_window.h.
+  // Template: https://github.com/flutter/flutter/blob/493b58a7f990b9f69491a0116208c713946ece77/packages/flutter_tools/templates/app/windows.tmpl/runner/flutter_window.cpp#L30-L37
+  //
+  // flutter_controller_->engine()->SetNextFrameCallback([&]() {
+  //   this->Show();
+  // });
+  //
+  // // Flutter can complete the first frame before the "show window" callback is
+  // // registered. The following call ensures a frame is pending to ensure the
+  // // window is shown. It is a no-op if the first frame hasn't completed yet.
+  // flutter_controller_->ForceRedraw();
 
   return true;
 }
@@ -62,6 +65,23 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case WM_ENABLE:
+      // CUSTOM: Native dialogs disable their owner while they are open. Plugins
+      // use this hidden window as owner, so forward it to the visible window.
+      // Needed as long as this window exists, see flutter_window.h.
+      // Template: https://github.com/flutter/flutter/blob/493b58a7f990b9f69491a0116208c713946ece77/packages/flutter_tools/templates/app/windows.tmpl/runner/flutter_window.cpp#L64-L68
+      if (!wparam) {
+        HWND active_window = ::GetActiveWindow();
+        if (active_window && active_window != hwnd) {
+          disabled_window_ = active_window;
+          ::EnableWindow(disabled_window_, FALSE);
+        }
+      } else if (disabled_window_) {
+        ::EnableWindow(disabled_window_, TRUE);
+        ::SetForegroundWindow(disabled_window_);
+        disabled_window_ = nullptr;
+      }
+      break;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;

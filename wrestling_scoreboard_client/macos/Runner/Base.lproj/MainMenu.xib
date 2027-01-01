@@ -16,7 +16,9 @@
         <customObject id="Voe-Tx-rLC" customClass="AppDelegate" customModule="Runner" customModuleProvider="target">
             <connections>
                 <outlet property="applicationMenu" destination="uQy-DD-JDr" id="XBo-yE-nKs"/>
+                <!-- CUSTOM: Not used, see AppDelegate.swift. Template: https://github.com/flutter/flutter/blob/493b58a7f990b9f69491a0116208c713946ece77/packages/flutter_tools/templates/app/macos.tmpl/Runner/Base.lproj/MainMenu.xib#L19
                 <outlet property="mainFlutterWindow" destination="QvC-M9-y7g" id="gIp-Ho-8D9"/>
+                -->
             </connections>
         </customObject>
         <customObject id="YLy-65-1bz" customClass="NSFontManager"/>
@@ -330,6 +332,7 @@
             </items>
             <point key="canvasLocation" x="142" y="-258"/>
         </menu>
+        <!-- CUSTOM: Not used, see AppDelegate.swift. Template: https://github.com/flutter/flutter/blob/493b58a7f990b9f69491a0116208c713946ece77/packages/flutter_tools/templates/app/macos.tmpl/Runner/Base.lproj/MainMenu.xib#L333-L341
         <window title="APP_NAME" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" animationBehavior="default" id="QvC-M9-y7g" customClass="MainFlutterWindow" customModule="Runner" customModuleProvider="target">
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <rect key="contentRect" x="335" y="390" width="800" height="600"/>
@@ -339,5 +342,6 @@
                 <autoresizingMask key="autoresizingMask"/>
             </view>
         </window>
+        -->
     </objects>
 </document>
