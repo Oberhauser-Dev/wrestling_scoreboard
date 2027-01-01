@@ -144,7 +144,10 @@ Future<void> showExceptionDialog({
   );
 }
 
-Future<void> showLoadingDialog({
+/// Shows a loading dialog, until [runAsync] is completed.
+///
+/// Returns `false`, if the user closed the dialog before. This does not abort [runAsync].
+Future<bool> showLoadingDialog({
   required BuildContext context,
   required Future<void> Function() runAsync,
   String? label,
@@ -152,6 +155,7 @@ Future<void> showLoadingDialog({
   bool showSuccess = true,
 }) async {
   final localizations = context.l10n;
+  var isOpen = true;
   final futureLoading = showDialog(
     useRootNavigator: false, // Pop from outside of this dialog.
     context: context,
@@ -170,21 +174,27 @@ Future<void> showLoadingDialog({
         ),
       ),
     ),
-  );
+  ).whenComplete(() => isOpen = false);
+
+  Future<void> closeLoading() async {
+    // Do not pop the page below, if the user already closed the dialog.
+    if (isOpen) Navigator.of(context).pop();
+    await futureLoading;
+  }
+
   try {
     await runAsync();
-    if (!context.mounted) return;
-    // Pop loading dialog
-    Navigator.of(context).pop();
-    await futureLoading;
-    if (!context.mounted) return;
-    if (showSuccess) await showOkDialog(context: context, child: Text(localizations.actionSuccessful));
+    if (!context.mounted) return false;
+    final isCompleted = isOpen;
+    await closeLoading();
+    if (showSuccess && context.mounted) {
+      await showOkDialog(context: context, child: Text(localizations.actionSuccessful));
+    }
+    return isCompleted;
   } catch (exception, stackTrace) {
-    if (!context.mounted) return;
-    // Pop loading dialog
-    Navigator.of(context).pop();
-    await futureLoading;
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
+    await closeLoading();
+    if (!context.mounted) return false;
     await showExceptionDialog(context: context, exception: exception, stackTrace: stackTrace, onRetry: onRetry);
     rethrow;
   }
