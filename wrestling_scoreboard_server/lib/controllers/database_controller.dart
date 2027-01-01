@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:logging/logging.dart';
 import 'package:shelf/shelf.dart';
 import 'package:wrestling_scoreboard_common/common.dart';
+import 'package:wrestling_scoreboard_server/controllers/image_controller.dart';
 import 'package:wrestling_scoreboard_server/services/access_control.dart';
 import 'package:wrestling_scoreboard_server/services/mail.dart';
 import 'package:wrestling_scoreboard_server/services/postgres_db.dart';
@@ -36,6 +37,7 @@ class DatabaseController {
       final message = await request.readAsString();
       await PostgresDb().restoreFromString(message, prepare: false);
       await PostgresDb().migrate();
+      await ImageController().deleteUnused();
       return Response.ok('{"status": "success"}');
     } catch (err, stackTrace) {
       _logger.severe('Restoring the database FAILED', err, stackTrace);

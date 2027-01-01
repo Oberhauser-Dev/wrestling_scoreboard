@@ -983,6 +983,22 @@ ALTER SEQUENCE public.event_person_id_seq OWNED BY public.competition_person.id;
 
 
 --
+-- Name: image; Type: TABLE; Schema: public; Owner: wrestling
+--
+
+CREATE TABLE public.image (
+    hash character varying(64) NOT NULL,
+    mime_type character varying(127) NOT NULL,
+    data bytea NOT NULL,
+    file_name character varying(255),
+    created_by integer,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.image OWNER TO wrestling;
+
+--
 -- Name: league; Type: TABLE; Schema: public; Owner: wrestling
 --
 
@@ -2114,6 +2130,14 @@ COPY public.division_weight_class (id, division_id, weight_class_id, pos, season
 
 
 --
+-- Data for Name: image; Type: TABLE DATA; Schema: public; Owner: wrestling
+--
+
+COPY public.image (hash, mime_type, data, file_name, created_by, created_at) FROM stdin;
+\.
+
+
+--
 -- Data for Name: league; Type: TABLE DATA; Schema: public; Owner: wrestling
 --
 
@@ -2150,7 +2174,7 @@ COPY public.membership (id, person_id, club_id, no, org_sync_id, organization_id
 --
 
 COPY public.migration (semver, min_client_version) FROM stdin;
-0.3.17-pre.5	0.3.15
+0.3.17-pre.6	0.3.15
 \.
 
 
@@ -2736,6 +2760,14 @@ ALTER TABLE ONLY public.competition_person
 
 
 --
+-- Name: image image_pk; Type: CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.image
+    ADD CONSTRAINT image_pk PRIMARY KEY (hash);
+
+
+--
 -- Name: league league_org_sync_id_pk; Type: CONSTRAINT; Schema: public; Owner: wrestling
 --
 
@@ -3270,6 +3302,13 @@ CREATE INDEX division_weight_class_weight_class_id_index ON public.division_weig
 --
 
 CREATE UNIQUE INDEX event_person_id_uindex ON public.competition_person USING btree (id);
+
+
+--
+-- Name: image_created_by_index; Type: INDEX; Schema: public; Owner: wrestling
+--
+
+CREATE INDEX image_created_by_index ON public.image USING btree (created_by);
 
 
 --
@@ -3811,6 +3850,14 @@ ALTER TABLE ONLY public.division_weight_class
 
 ALTER TABLE ONLY public.competition_person
     ADD CONSTRAINT event_person_person_id_fk FOREIGN KEY (person_id) REFERENCES public.person(id) ON DELETE CASCADE;
+
+
+--
+-- Name: image image_created_by_fk; Type: FK CONSTRAINT; Schema: public; Owner: wrestling
+--
+
+ALTER TABLE ONLY public.image
+    ADD CONSTRAINT image_created_by_fk FOREIGN KEY (created_by) REFERENCES public.secured_user(id) ON DELETE SET NULL;
 
 
 --

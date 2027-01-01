@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:wrestling_scoreboard_client/models/organization_import_type.dart';
 import 'package:wrestling_scoreboard_client/services/network/remote/web_socket.dart';
@@ -93,6 +94,10 @@ abstract class DataManager implements AuthManager {
   /// CREATE: generate bouts of a wrestling event
   /// If [isReset] is true, then delete all previous Bouts and TeamMatchBouts, else reuse the states.
   Future<void> generateBouts<S extends DataObject>(S dataObject, [bool isReset = false]);
+
+  /// CREATE: upload an image in one of the supported formats
+  /// Returns the path of the image relative to the API, which can be used as image URI of an entity.
+  Future<String> uploadImage(Uint8List data, {String? fileName});
 
   Future<RemoteConfig> getRemoteConfig();
 

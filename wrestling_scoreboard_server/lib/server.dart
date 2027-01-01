@@ -12,6 +12,7 @@ import 'package:shelf_static/shelf_static.dart' as shelf_static;
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:wrestling_scoreboard_common/common.dart';
 import 'package:wrestling_scoreboard_server/controllers/common/websocket_handler.dart';
+import 'package:wrestling_scoreboard_server/controllers/image_controller.dart';
 import 'package:wrestling_scoreboard_server/middleware/cors.dart';
 import 'package:wrestling_scoreboard_server/middleware/logging.dart';
 import 'package:wrestling_scoreboard_server/routes/api_route.dart';
@@ -42,6 +43,8 @@ Future<HttpServer> init() async {
   final db = PostgresDb();
   await db.open();
   await db.migrate();
+
+  await ImageController().deleteUnused();
 
   final webSocketLog = Logger('Websocket');
 

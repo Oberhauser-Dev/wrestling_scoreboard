@@ -34,6 +34,11 @@ and on everything below it. They only extend the global privilege:
     Lists without such an entity, e.g. the search without selecting an organization, stay obfuscated.
   - Any scoped `write` reveals them in all organizations, e.g. to select the athletes of a match. As scoped admins can
     grant `write`, they decide on their own, who can see personal data. It may be limited to the own organization later.
+- **Images:** An uploaded image belongs to no entity, so any global or scoped `write` is sufficient to upload one. Using
+  it requires access to the entity, as it is set by its `image_uri`. Images can be loaded without signing in, but only by
+  their unguessable path, which is hidden together with the other personal data of a person. Only global admins can list
+  them and see who uploaded them (`GET /images`). Unused images are deleted when
+  the server starts or a database is restored, 24 hours after their upload at the earliest.
 - **Delegation:** A scoped `admin` can manage the permissions of the same scope or below, but never global privileges.
   To select a user, scoped admins can list and read all accounts without their credentials.
 - **Client:** Asks the server for the effective privilege on an entity (`GET /<type>/<id>/privilege`), instead of

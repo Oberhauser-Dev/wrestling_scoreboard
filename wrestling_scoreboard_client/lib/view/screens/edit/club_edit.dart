@@ -41,13 +41,7 @@ class ClubEditState extends ConsumerState<ClubEdit> {
     final navigator = Navigator.of(context);
 
     final items = [
-      CustomTextInput(
-        icon: _imageUri == null ? null : CircularImage(imageUri: _imageUri!),
-        label: localizations.image,
-        initialValue: widget.club?.imageUri,
-        isMandatory: false,
-        onSaved: (value) => _imageUri = value,
-      ),
+      ImageInput(initialValue: widget.club?.imageUri, onSaved: (value) => _imageUri = value),
       CustomTextInput.icon(
         iconData: Icons.description,
         label: localizations.name,

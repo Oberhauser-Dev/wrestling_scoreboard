@@ -589,16 +589,14 @@ class _CardBackgroundImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: imageUri != null
-              ? getImageProviderFromString(imageUri!)
-              : AssetImage('assets/images/icons/launcher.png'),
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-        ),
-      ),
-    );
+    final imageUri = this.imageUri;
+    if (imageUri == null) return _buildImage(const AssetImage('assets/images/icons/launcher.png'));
+    return ImageUriBuilder(imageUri: imageUri, builder: (context, image) => _buildImage(image));
   }
+
+  Widget _buildImage(ImageProvider? image) => Container(
+    decoration: BoxDecoration(
+      image: image == null ? null : DecorationImage(image: image, fit: BoxFit.cover, alignment: Alignment.topCenter),
+    ),
+  );
 }

@@ -119,6 +119,12 @@ class AccessControl {
     if ((await _getScopes(UserPrivilege.admin)).isEmpty) _deny('read ${User.cTableName}s');
   }
 
+  /// Throws, if the user has neither a global nor a scoped write privilege.
+  Future<void> checkAnyWrite() async {
+    if (await globalPrivilege >= UserPrivilege.write) return;
+    if ((await _getScopes(UserPrivilege.write)).isEmpty) _deny('perform this request without any write privilege');
+  }
+
   Never _deny(String action) {
     if (user == null) throw UnauthorizedException('Sign in to $action');
     throw ForbiddenException('Not allowed to $action');

@@ -376,6 +376,8 @@
   "launchScratchBout": "Launch Scratch Bout",
   "searchResults": "Search results",
   "image": "Image",
+  "uploadImage": "Upload image",
+  "unsupportedImageFormat": "The image format is not supported. Use JPEG, PNG, WebP or SVG.",
 
   "red": "Red",
   "blue": "Blue",

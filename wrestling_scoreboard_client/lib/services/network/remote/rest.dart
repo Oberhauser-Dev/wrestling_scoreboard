@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:wrestling_scoreboard_client/models/organization_import_type.dart';
@@ -138,6 +139,16 @@ class RestDataManager extends DataManager {
     final uri = Uri.parse('$_apiUrl/${getTableNameFromType(T)}s/merge');
     final response = await http.post(uri, headers: _headers, body: body);
     await _handleResponse(response, errorMessage: 'Failed to merge objects ${getTableNameFromType(T)}');
+    return jsonDecode(response.body);
+  }
+
+  @override
+  Future<String> uploadImage(Uint8List data, {String? fileName}) async {
+    final uri = Uri.parse('$_apiUrl/image').replace(queryParameters: fileName == null ? null : {'file_name': fileName});
+    // The server detects the format by the content.
+    final headers = {..._headers, 'Content-Type': 'application/octet-stream'};
+    final response = await http.post(uri, headers: headers, body: data);
+    await _handleResponse(response, errorMessage: 'Failed to upload the image $fileName');
     return jsonDecode(response.body);
   }
 

@@ -976,6 +976,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get image => 'Bild';
 
   @override
+  String get uploadImage => 'Bild hochladen';
+
+  @override
+  String get unsupportedImageFormat => 'Das Bildformat wird nicht unterstützt. Verwende JPEG, PNG, WebP oder SVG.';
+
+  @override
   String get red => 'Rot';
 
   @override
