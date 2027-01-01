@@ -100,24 +100,38 @@ class ScratchBoutOverview extends ConsumerWidget with BoutOverview<ScratchBout>,
   }
 }
 
-class ScratchBoutProviderScope extends StatelessWidget {
+/// Holds the providers of the scratch bout, as long as any [ScratchBoutProviderScope] is mounted.
+final _scratchBoutContainerProvider = Provider.autoDispose<ProviderContainer>((ref) {
+  final container = ProviderContainer(
+    parent: ref.container,
+    // Never retry any provider
+    retry: (retryCount, error) => null,
+    overrides: [
+      dataManagerProvider.overrideWith(() {
+        return LocalDataManagerNotifier();
+      }),
+      webSocketManagerProvider.overrideWith(() {
+        return LocalWebsocketManagerNotifier();
+      }),
+    ],
+  );
+  ref.onDispose(container.dispose);
+  return container;
+});
+
+/// Provides the local data of the scratch bout to the [child].
+///
+/// All scopes share the same providers, so screens in different navigators (e.g. the overview and the display) receive
+/// the updates of each other.
+class ScratchBoutProviderScope extends ConsumerWidget {
   final Widget child;
 
   const ScratchBoutProviderScope({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    return ProviderScope(
-      // Never retry any provider
-      retry: (retryCount, error) => null,
-      overrides: [
-        dataManagerProvider.overrideWith(() {
-          return LocalDataManagerNotifier();
-        }),
-        webSocketManagerProvider.overrideWith(() {
-          return LocalWebsocketManagerNotifier();
-        }),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    return UncontrolledProviderScope(
+      container: ref.watch(_scratchBoutContainerProvider),
       child: Container(padding: const EdgeInsets.all(1.0), color: Theme.of(context).colorScheme.primary, child: child),
     );
   }

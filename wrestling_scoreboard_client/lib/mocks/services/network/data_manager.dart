@@ -78,6 +78,13 @@ class MockDataManager extends DataManager {
         if (filterObject is Organization) {
           return all.where((e) => (e as Club).organization.id == filterObject.id).toList();
         }
+        if (filterObject is Team) {
+          return (await getListOfType<TeamClubAffiliation>())
+              .where((e) => e.team.id == filterObject.id)
+              .map((e) => e.club)
+              .cast<T>()
+              .toList();
+        }
       case const (Competition):
         if (filterObject is Organization) {
           return all.where((e) => (e as Competition).organization?.id == filterObject.id).toList();
@@ -181,6 +188,10 @@ class MockDataManager extends DataManager {
       case const (TeamMatchBout):
         if (filterObject is TeamMatch) {
           return all.where((e) => (e as TeamMatchBout).teamMatch.id == filterObject.id).toList();
+        }
+      case const (TeamMatchPerson):
+        if (filterObject is TeamMatch) {
+          return all.where((e) => (e as TeamMatchPerson).teamMatch.id == filterObject.id).toList();
         }
       case const (TeamLineupParticipation):
         if (filterObject is TeamLineup) {
@@ -463,6 +474,10 @@ class MockDataManager extends DataManager {
         return mockedData.getTeamMatches().cast<T>();
       case const (TeamMatchBout):
         return mockedData.getTeamMatchBouts().cast<T>();
+      case const (TeamClubAffiliation):
+      case const (TeamMatchPerson):
+        // Not mocked yet
+        return <T>[];
       case const (WeightClass):
         return mockedData.getWeightClasses().cast<T>();
       default:
