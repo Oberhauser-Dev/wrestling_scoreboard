@@ -61,7 +61,6 @@ class _ScratchBoutDisplayState extends State<ScratchBoutDisplay> {
                                   child: Text('${localizations.reset}?'),
                                 );
                                 if (result && context.mounted) {
-                                  // FIXME: Entity is not reset when leaving the scratch provider scope (#187)
                                   // Only reset entities which are displayed, but keep e.g. BoutResultRules
                                   await ref.read(localDataProvider<BoutAction>().notifier).setState([]);
                                   await ref.read(localDataProvider<AthleteBoutState>().notifier).setState([]);
