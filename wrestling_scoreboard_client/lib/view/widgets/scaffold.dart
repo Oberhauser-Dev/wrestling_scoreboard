@@ -40,6 +40,22 @@ class WindowStateScaffold extends ConsumerWidget {
   final Widget body;
   final List<ResponsiveScaffoldActionItemBuilder>? actions;
 
+  /// Whether there is a page below the one of the [context], also considering the parent navigators.
+  ///
+  /// In contrast to `context.canPop()`, this doesn't depend on the currently visible page. So it is also correct for
+  /// pages, which are rebuilt in the background, e.g. in an inactive tab.
+  // FIXME: For a scratch bout the route is nested in a ShellRoute, which does hide the back button.
+  // https://github.com/flutter/flutter/issues/144687
+  static bool _hasPreviousPage(BuildContext context) {
+    var route = ModalRoute.of(context);
+    while (route != null) {
+      if (!route.isFirst) return true;
+      final navigator = route.navigator;
+      route = navigator == null ? null : ModalRoute.of(navigator.context);
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localizations = context.l10n;
@@ -52,9 +68,7 @@ class WindowStateScaffold extends ConsumerWidget {
           builder: (BuildContext context, WindowState data) {
             final hideAppBar = data == WindowState.fullscreen;
             final appBar = AppBar(
-              // FIXME: For a scratch bout the route is nested in a ShellRoute, which does hide the back button.
-              // https://github.com/flutter/flutter/issues/144687
-              leading: context.canPop() ? BackButton(onPressed: () => Navigator.of(context).pop()) : null,
+              leading: _hasPreviousPage(context) ? BackButton(onPressed: () => Navigator.of(context).pop()) : null,
               title: appBarTitle,
               bottom: appBarBottom,
               actions: [

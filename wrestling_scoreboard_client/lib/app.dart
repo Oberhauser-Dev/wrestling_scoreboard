@@ -119,7 +119,9 @@ class WrestlingScoreboardAppState extends ConsumerState<WrestlingScoreboardApp> 
                             builder: (context, child) =>
                                 // ignore: deprecated_member_use
                                 MaterialUiCompatibilityBridge(
-                                  child: GlobalWidget(child: child ?? const CircularProgressIndicator()),
+                                  child: GlobalWidget(
+                                    child: ConnectionWidget(child: child ?? const CircularProgressIndicator()),
+                                  ),
                                 ),
                             locale: locale,
                             routerConfig: routerConfig,
@@ -281,6 +283,9 @@ class _GlobalWidgetState extends ConsumerState<GlobalWidget> {
   }
 }
 
+/// Informs about the connection state and incompatible versions.
+///
+/// It is placed above the router, so that it exists only once, regardless of the current navigation stack.
 class ConnectionWidget extends ConsumerStatefulWidget {
   final Widget child;
 
@@ -295,6 +300,9 @@ class _ConnectionWidgetState extends ConsumerState<ConnectionWidget> {
   late final ProviderSubscription<Future<WebSocketConnectionState>> _websocketStateSubscription;
   late final ProviderSubscription<Future<DataManager>> _dataManagerSubscription;
 
+  /// The [context] itself is located above the navigator, which is required to show dialogs.
+  BuildContext get _navigatorContext => rootNavigatorKey.currentContext ?? context;
+
   @override
   void initState() {
     super.initState();
@@ -306,7 +314,7 @@ class _ConnectionWidgetState extends ConsumerState<ConnectionWidget> {
 
     // Listen to the websocket provider as soon as possible to not miss any state changes.
     _websocketStateSubscription = ref.listenManual(webSocketStateStreamProvider.future, (previous, next) async {
-      await catchAsync(context, () async {
+      await catchAsync(_navigatorContext, () async {
         final connectionState = await next;
         if (!_isDialogShown && connectionState == WebSocketConnectionState.disconnected) {
           WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -314,7 +322,7 @@ class _ConnectionWidgetState extends ConsumerState<ConnectionWidget> {
               final localizations = context.l10n;
               _isDialogShown = true;
               await showExceptionDialog(
-                context: context,
+                context: _navigatorContext,
                 exception: localizations.noWebSocketConnection,
                 stackTrace: null,
                 onRetry: onRetry,
@@ -324,7 +332,7 @@ class _ConnectionWidgetState extends ConsumerState<ConnectionWidget> {
           });
         } else if (mounted && _isDialogShown && connectionState == WebSocketConnectionState.connected) {
           // Pop dialog, if reconnect was successful.
-          Navigator.of(context).pop();
+          Navigator.of(_navigatorContext).pop();
         }
       }, onRetry: onRetry);
     });
@@ -348,7 +356,7 @@ class _ConnectionWidgetState extends ConsumerState<ConnectionWidget> {
                 ? localizations.compatibleClientPhrase(migration.minClientVersion)
                 : localizations.compatibleServerPhrase(minSupportedServerVersion.canonicalizedVersion);
             showOkDialog(
-              context: context,
+              context: _navigatorContext,
               child: MarkdownBody(
                 shrinkWrap: true,
                 selectable: true,

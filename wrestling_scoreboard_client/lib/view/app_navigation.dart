@@ -1,46 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wrestling_scoreboard_client/localization/build_context.dart';
 import 'package:go_router/go_router.dart';
-import 'package:wrestling_scoreboard_client/view/screens/home/explore.dart';
-import 'package:wrestling_scoreboard_client/view/screens/home/home.dart';
-import 'package:wrestling_scoreboard_client/view/screens/home/more.dart';
 
-/// This is the stateful widget that the main application instantiates.
-class AppNavigation extends StatefulWidget {
-  final Widget child;
+/// Wraps the [navigationShell] with the bottom navigation bar.
+class AppNavigation extends StatelessWidget {
+  /// Contains a separate navigator for each tab, so that the tabs keep their state.
+  final StatefulNavigationShell navigationShell;
 
-  const AppNavigation({super.key, required this.child});
-
-  @override
-  State<AppNavigation> createState() => _AppNavigationState();
-}
-
-/// This is the private State class that goes with MyStatefulWidget.
-class _AppNavigationState extends State<AppNavigation> {
-  int _selectedIndex = 0;
+  const AppNavigation({super.key, required this.navigationShell});
 
   void _onItemTapped(int index) {
-    setState(() {
-      switch (index) {
-        case 0:
-          context.go('/${Home.route}');
-          break;
-        case 1:
-          context.go('/${Explore.route}');
-          break;
-        default:
-          context.go('/${MoreScreen.route}');
-          break;
-      }
-      _selectedIndex = index;
-    });
+    final isCurrentTab = index == navigationShell.currentIndex;
+    if (isCurrentTab) {
+      // Routes without a page (e.g. edit screens) are unknown to the router and would stay on top of the start page.
+      final navigatorKey = navigationShell.route.branches[index].navigatorKey;
+      navigatorKey.currentState?.popUntil((route) => route.settings is Page);
+    }
+    // Return to the start page, when tapping the current tab, otherwise restore the last state of the tab.
+    navigationShell.goBranch(index, initialLocation: isCurrentTab);
   }
 
   @override
   Widget build(BuildContext context) {
     final localizations = context.l10n;
     return Scaffold(
-      body: widget.child,
+      body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         items: <BottomNavigationBarItem>[
@@ -48,7 +32,7 @@ class _AppNavigationState extends State<AppNavigation> {
           BottomNavigationBarItem(icon: const Icon(Icons.explore), label: localizations.explore),
           BottomNavigationBarItem(icon: const Icon(Icons.more_horiz), label: localizations.more),
         ],
-        currentIndex: _selectedIndex,
+        currentIndex: navigationShell.currentIndex,
         onTap: _onItemTapped,
       ),
     );
