@@ -6,10 +6,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
   file_selector_windows
   printing
-  screen_retriever_windows
   url_launcher_windows
   share_plus
-  window_manager
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

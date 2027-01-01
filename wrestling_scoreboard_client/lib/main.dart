@@ -6,9 +6,9 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
-import 'package:window_manager/window_manager.dart';
 import 'package:wrestling_scoreboard_client/app.dart';
 import 'package:wrestling_scoreboard_client/mocks/main.dart';
+import 'package:wrestling_scoreboard_client/platform/desktop.dart';
 import 'package:wrestling_scoreboard_client/services/network/remote/rest.dart';
 import 'package:wrestling_scoreboard_client/utils/environment.dart';
 import 'package:wrestling_scoreboard_client/utils/package_info.dart';
@@ -56,13 +56,9 @@ void main() async {
   // The correct way would be to add all possible sub-routes of a base route.
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
+  if (isDesktop) enableDesktopWindowing();
   WidgetsFlutterBinding.ensureInitialized();
   await initializePackageInfo();
-
-  if (isDesktop) {
-    // Support fullscreen on Desktop
-    await windowManager.ensureInitialized();
-  }
 
   for (var fileName in ['Roboto-LICENSE.txt']) {
     LicenseRegistry.addLicense(() async* {
@@ -71,5 +67,10 @@ void main() async {
     });
   }
 
-  runApp(Env.appEnvironment.fromString() == 'mock' ? mockProviderScope : defaultProviderScope);
+  final app = Env.appEnvironment.fromString() == 'mock' ? mockProviderScope : defaultProviderScope;
+  if (isDesktop) {
+    runDesktopApp(app, title: 'Wrestling Scoreboard', size: const Size(1280, 720));
+  } else {
+    runApp(app);
+  }
 }

@@ -38,6 +38,13 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     ::DispatchMessage(&msg);
   }
 
+  // CUSTOM: The app quits without closing this hidden window. Destroy it before
+  // the destructor runs, otherwise the app crashes on exit, as the window still
+  // receives messages while the engine shuts down.
+  // Needed as long as this window exists, see flutter_window.h.
+  // Template: https://github.com/flutter/flutter/blob/493b58a7f990b9f69491a0116208c713946ece77/packages/flutter_tools/templates/app/windows.tmpl/runner/main.cpp.tmpl#L35-L41
+  window.Destroy();
+
   ::CoUninitialize();
   return EXIT_SUCCESS;
 }
