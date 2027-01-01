@@ -74,13 +74,7 @@ class _OrganizationEditState extends ConsumerState<_OrganizationEdit> {
     final navigator = Navigator.of(context);
 
     final items = [
-      CustomTextInput(
-        icon: _imageUri == null ? null : CircularImage(imageUri: _imageUri!),
-        label: localizations.image,
-        initialValue: widget.organization?.imageUri,
-        isMandatory: false,
-        onSaved: (value) => _imageUri = value,
-      ),
+      ImageInput(initialValue: widget.organization?.imageUri, onSaved: (value) => _imageUri = value),
       CustomTextInput.icon(
         iconData: Icons.description,
         label: localizations.name,

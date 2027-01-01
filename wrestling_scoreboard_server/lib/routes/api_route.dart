@@ -9,6 +9,7 @@ import 'package:wrestling_scoreboard_server/controllers/competition_controller.d
 import 'package:wrestling_scoreboard_server/controllers/competition_weight_category_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/database_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/division_controller.dart';
+import 'package:wrestling_scoreboard_server/controllers/image_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/league_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/membership_controller.dart';
 import 'package:wrestling_scoreboard_server/controllers/organization_controller.dart';
@@ -79,6 +80,12 @@ class ApiRoute {
     // ignore: deprecated_member_use_from_same_package
     router.get('/database/${Migration.cTableName}', databaseController.getMigration);
     router.get('/${RemoteConfig.cTableName}', databaseController.getRemoteConfig);
+
+    final imageController = ImageController();
+    router.restrictedPost('/${ImageController.tableName}', imageController.postRequestUpload);
+    router.restrictedGet('/${ImageController.tableName}s', imageController.getRequestMany);
+    // Public and not signed, as it is requested by the image widgets of the client.
+    router.get('/${ImageController.tableName}/<fileName|[0-9a-f]{64}\\.[a-z]+>', imageController.getRequestImage);
 
     final authController = AuthController();
     router.restrictedGet('/auth/user', authController.requestUser);

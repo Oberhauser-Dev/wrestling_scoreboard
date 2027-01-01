@@ -1955,6 +1955,18 @@ abstract class AppLocalizations {
   /// **'Image'**
   String get image;
 
+  /// No description provided for @uploadImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload image'**
+  String get uploadImage;
+
+  /// No description provided for @unsupportedImageFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'The image format is not supported. Use JPEG, PNG, WebP or SVG.'**
+  String get unsupportedImageFormat;
+
   /// No description provided for @red.
   ///
   /// In en, this message translates to:

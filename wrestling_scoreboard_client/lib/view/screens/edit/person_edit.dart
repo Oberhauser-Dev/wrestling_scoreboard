@@ -52,13 +52,7 @@ abstract class AbstractPersonEditState<T extends AbstractPersonEdit> extends Con
 
     final items = [
       ...fields,
-      CustomTextInput(
-        icon: _imageUri == null ? null : CircularImage(imageUri: _imageUri!),
-        label: localizations.image,
-        initialValue: widget.person?.imageUri,
-        isMandatory: false,
-        onSaved: (value) => _imageUri = value,
-      ),
+      ImageInput(initialValue: widget.person?.imageUri, onSaved: (value) => _imageUri = value),
       CustomTextInput.icon(
         iconData: Icons.person,
         label: localizations.prename,

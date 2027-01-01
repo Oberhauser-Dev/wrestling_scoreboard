@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:logging/logging.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -498,6 +499,12 @@ class MockDataManager extends DataManager {
         minClientVersion: Version(0, 3, 13).canonicalizedVersion,
       ),
     );
+  }
+
+  @override
+  Future<String> uploadImage(Uint8List data, {String? fileName}) {
+    // TODO: implement uploadImage
+    throw UnimplementedError();
   }
 
   @override

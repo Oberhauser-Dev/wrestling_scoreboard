@@ -373,6 +373,8 @@
   "launchScratchBout": "Starte Notiz-Kampf",
   "searchResults": "Suchresultate",
   "image": "Bild",
+  "uploadImage": "Bild hochladen",
+  "unsupportedImageFormat": "Das Bildformat wird nicht unterstützt. Verwende JPEG, PNG, WebP oder SVG.",
 
   "red": "Rot",
   "blue": "Blau",
